@@ -1,0 +1,448 @@
+/-
+  Translation of CakeML `semantics/gramScript.sml` (milestone 1).
+  Everything of HOL4 theory `gram` is in namespace `gram`. Ancestors: tokens grammar location
+  lexer_fun[qualified].
+  The nonterminal datatype `MMLnonT` and the constant `cmlG` are generated in HOL4 by
+  `mk_grammar_def` from a BNF quotation; they are translated from the saved definition
+  `gram.cmlG_def` and the theorem `gram.datatype_MMLnonT` (constructor order as there).
+  The type abbreviation `gram.NT` (= MMLnonT inf) has the same short name as the grammar
+  constructor `grammar.NT`; inside this file the constructor is written `grammar.NT`.
+-/
+import CakeML.Semantics.Tokens
+import CakeML.Semantics.LexerFun
+import CakeML.Prelude.Grammar
+open Classical
+
+noncomputable section
+
+namespace gram
+open HOL tokens mlstring location
+
+/- HOL4: Definition validMultSym_def:
+  validMultSym s ⇔ "/" ≼ s ∨ "*" ≼ s ∨ "%" ≼ s ∨ "&" ≼ s -/
+def validMultSym (s : string) : Prop :=
+  isPREFIX (lit "/") s ∨ isPREFIX (lit "*") s ∨ isPREFIX (lit "%") s ∨ isPREFIX (lit "&") s
+
+/- HOL4: Definition validAddSym_def:
+  validAddSym s ⇔ s ≠ "" ∧ HD s ∈ {#"+"; #"-"; #"\094" (* caret *)} ∨
+                  2 ≤ LENGTH s ∧ HD s = #"|" -/
+def validAddSym (s : string) : Prop :=
+  (s ≠ lit "" ∧ IN (HD s) (INSERT (chr '+') (INSERT (chr '-') (INSERT (CHR 94) EMPTY)))) ∨
+  (2 ≤ LENGTH s ∧ HD s = chr '|')
+
+/- HOL4: Definition validRelSym_def:
+  validRelSym s ⇔ "<" ≼ s ∨ ">" ≼ s ∨ (2 ≤ LENGTH s ∧ ("=" ≼ s ∨ "~" ≼ s)) -/
+def validRelSym (s : string) : Prop :=
+  isPREFIX (lit "<") s ∨ isPREFIX (lit ">") s ∨
+  (2 ≤ LENGTH s ∧ (isPREFIX (lit "=") s ∨ isPREFIX (lit "~") s))
+
+/- HOL4: Definition validListSym_def:
+  validListSym s ⇔ "@" ≼ s ∨ (":" ≼ s ∧ 2 ≤ LENGTH s ∧ s ≠ ":=") -/
+def validListSym (s : string) : Prop :=
+  isPREFIX (lit "@") s ∨ (isPREFIX (lit ":") s ∧ 2 ≤ LENGTH s ∧ s ≠ lit ":=")
+
+/- HOL4: Definition validPrefixSym_def:
+  validPrefixSym s ⇔ s = "~" ∨ "!" ≼ s ∨ "?" ≼ s -/
+def validPrefixSym (s : string) : Prop :=
+  s = lit "~" ∨ isPREFIX (lit "!") s ∨ isPREFIX (lit "?") s
+
+/- HOL4: Definition validModName_def:
+  validModName s ⇔ lexer_fun$get_token (explode s) = AlphaT s -/
+def validModName (s : mlstring) : Prop :=
+  lexer_fun.get_token (explode s) = AlphaT s
+
+/- HOL4: Definition validModPath_def:
+  validModPath End = T ∧
+  validModPath (Mod s path) = (validModName s ∧ validModPath path) -/
+def validModPath : path → Prop
+  | .End => True
+  | .Mod s path => validModName s ∧ validModPath path
+
+/- HOL4: Definition isLongModidT_def[simp]:
+  isLongModidT (LongidT path s) = (validModPath path ∧ validModName s) ∧
+  isLongModidT _ = F -/
+def isLongModidT : token → Prop
+  | LongidT path s => validModPath path ∧ validModName s
+  | _ => False
+
+/- HOL4: Theorem disjneq:
+  x ≠ y ∨ P ⇔ x = y ⇒ P -/
+theorem disjneq {α : Type} (x y : α) (P : Prop) : (x ≠ y ∨ P) ↔ (x = y → P) := by
+  by_cases h : x = y <;> simp [h]
+
+/- HOL4: Theorem validSym_incompatibility:
+  ¬(validAddSym s ∧ validRelSym s) ∧
+  ¬(validAddSym s ∧ validListSym s) ∧
+  ¬(validAddSym s ∧ validPrefixSym s) ∧
+  ¬(validAddSym s ∧ validMultSym s) ∧
+  ¬(validRelSym s ∧ validListSym s) ∧
+  ¬(validRelSym s ∧ validPrefixSym s) ∧
+  ¬(validRelSym s ∧ validMultSym s) ∧
+  ¬(validListSym s ∧ validPrefixSym s) ∧
+  ¬(validListSym s ∧ validMultSym s) ∧
+  ¬(validPrefixSym s ∧ validMultSym s) -/
+theorem validSym_incompatibility (s : string) :
+    ¬(validAddSym s ∧ validRelSym s) ∧
+    ¬(validAddSym s ∧ validListSym s) ∧
+    ¬(validAddSym s ∧ validPrefixSym s) ∧
+    ¬(validAddSym s ∧ validMultSym s) ∧
+    ¬(validRelSym s ∧ validListSym s) ∧
+    ¬(validRelSym s ∧ validPrefixSym s) ∧
+    ¬(validRelSym s ∧ validMultSym s) ∧
+    ¬(validListSym s ∧ validPrefixSym s) ∧
+    ¬(validListSym s ∧ validMultSym s) ∧
+    ¬(validPrefixSym s ∧ validMultSym s) := by
+  have e1 : lit "<" = [CHR 60] := rfl
+  have e2 : lit ">" = [CHR 62] := rfl
+  have e3 : lit "=" = [CHR 61] := rfl
+  have e4 : lit "~" = [CHR 126] := rfl
+  have e5 : lit "@" = [CHR 64] := rfl
+  have e6 : lit ":" = [CHR 58] := rfl
+  have e7 : lit ":=" = [CHR 58, CHR 61] := rfl
+  have e8 : lit "!" = [CHR 33] := rfl
+  have e9 : lit "?" = [CHR 63] := rfl
+  have e10 : lit "/" = [CHR 47] := rfl
+  have e11 : lit "*" = [CHR 42] := rfl
+  have e12 : lit "%" = [CHR 37] := rfl
+  have e13 : lit "&" = [CHR 38] := rfl
+  have e14 : lit "" = [] := rfl
+  have c1 : chr '+' = CHR 43 := rfl
+  have c2 : chr '-' = CHR 45 := rfl
+  have c3 : chr '|' = CHR 124 := rfl
+  simp only [validAddSym, validRelSym, validListSym, validPrefixSym, validMultSym,
+    e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, c1, c2, c3]
+  cases s with
+  | nil => simp [isPREFIX]
+  | cons c t =>
+    obtain ⟨⟨v, hv⟩⟩ := c
+    simp only [isPREFIX, CHR, HD, IN, INSERT, EMPTY, List.length_cons, ne_eq, List.cons.injEq,
+      char.mk.injEq, Fin.ext_iff, dite_true, Nat.reduceLT, and_true]
+    by_cases ht : t = [] <;> by_cases ht2 : t = [⟨61, by omega⟩] <;> simp [ht, ht2] <;> omega
+
+/- HOL4 (generated by mk_grammar_def; theorem gram.datatype_MMLnonT):
+  DATATYPE
+    (MMLnonT nV nUQTyOp nUQConstructorName nTyvarN nTypeName nTypeList2 nTypeList1 nTypeDec nTypeAbbrevDec nType
+       nTyVarList nTyOp nTopLevelDecs nTbaseList nTbase nStructure nStructName nSpecLineList nSpecLine nSignatureValue
+       nRelOps nPtuple nPcons nPbaseList1 nPbase nPatternList nPattern nPas nPapp nPType nPTbase nPEsfx nPEs nPE
+       nPConApp nOptionalSignatureAscription nOptTypEqn nOpID nNonETopLevelDecs nMultOps nModPath nListOps nLetDecs
+       nLetDec nFQV nFDecl nEtyped nEtuple nEseq nErel nEmult nElogicOR nElogicAND nEliteral nElistop nElist2 nElist1
+       nEhandle nEcomp nEbefore nEbase nEapp nEadd nE nDtypeDecls nDtypeDecl nDtypeCons nDecls nDecl nDconstructor
+       nDType nConstructorName nCompOps nAndFDecls nAddOps) -/
+inductive MMLnonT where
+  | nV | nUQTyOp | nUQConstructorName | nTyvarN | nTypeName | nTypeList2 | nTypeList1 | nTypeDec
+  | nTypeAbbrevDec | nType | nTyVarList | nTyOp | nTopLevelDecs | nTbaseList | nTbase | nStructure
+  | nStructName | nSpecLineList | nSpecLine | nSignatureValue | nRelOps | nPtuple | nPcons | nPbaseList1
+  | nPbase | nPatternList | nPattern | nPas | nPapp | nPType | nPTbase | nPEsfx | nPEs | nPE | nPConApp
+  | nOptionalSignatureAscription | nOptTypEqn | nOpID | nNonETopLevelDecs | nMultOps | nModPath
+  | nListOps | nLetDecs | nLetDec | nFQV | nFDecl | nEtyped | nEtuple | nEseq | nErel | nEmult
+  | nElogicOR | nElogicAND | nEliteral | nElistop | nElist2 | nElist1 | nEhandle | nEcomp | nEbefore
+  | nEbase | nEapp | nEadd | nE | nDtypeDecls | nDtypeDecl | nDtypeCons | nDecls | nDecl
+  | nDconstructor | nDType | nConstructorName | nCompOps | nAndFDecls | nAddOps
+  deriving Inhabited, DecidableEq
+
+export MMLnonT (nV nUQTyOp nUQConstructorName nTyvarN nTypeName nTypeList2 nTypeList1 nTypeDec
+  nTypeAbbrevDec nType nTyVarList nTyOp nTopLevelDecs nTbaseList nTbase nStructure
+  nStructName nSpecLineList nSpecLine nSignatureValue nRelOps nPtuple nPcons nPbaseList1
+  nPbase nPatternList nPattern nPas nPapp nPType nPTbase nPEsfx nPEs nPE nPConApp
+  nOptionalSignatureAscription nOptTypEqn nOpID nNonETopLevelDecs nMultOps nModPath
+  nListOps nLetDecs nLetDec nFQV nFDecl nEtyped nEtuple nEseq nErel nEmult
+  nElogicOR nElogicAND nEliteral nElistop nElist2 nElist1 nEhandle nEcomp nEbefore
+  nEbase nEapp nEadd nE nDtypeDecls nDtypeDecl nDtypeCons nDecls nDecl
+  nDconstructor nDType nConstructorName nCompOps nAndFDecls nAddOps)
+
+/- HOL4: Type NT = ``:MMLnonT inf`` -/
+abbrev NT : Type := grammar.inf MMLnonT
+
+/- HOL4: Overload mkNT = ``INL : MMLnonT -> NT`` -/
+abbrev mkNT (n : MMLnonT) : NT := Sum.inl n
+
+/- HOL4: Overload NN = ``\nt. NT (mkNT nt)`` -/
+abbrev NN {α : Type} (nt : MMLnonT) : grammar.symbol α MMLnonT := grammar.NT (mkNT nt)
+
+/- HOL4: Overload TK = ``TOK : token -> (token,MMLnonT)grammar$symbol`` -/
+abbrev TK (t : token) : grammar.symbol token MMLnonT := grammar.TOK t
+
+/- HOL4: Type mlptree = ``:(token, MMLnonT, locs) parsetree`` -/
+abbrev mlptree : Type := grammar.parsetree token MMLnonT locs
+
+/-- `{x}` (HOL4 singleton set), used only to write `cmlG` below. -/
+local notation "⦃" x "⦄" => HOL.INSERT x HOL.EMPTY
+local infixl:65 " ∪ " => HOL.UNION
+
+/- HOL4 (generated by mk_grammar_def; saved definition gram.cmlG_def):
+  cmlG =
+  <|start := mkNT nTopLevelDecs;
+    rules :=
+      FEMPTY⟨
+        mkNT nNonETopLevelDecs ↦ {[NN nDecl; NN nNonETopLevelDecs]} ∪ {[TK SemicolonT; NN nTopLevelDecs]} ∪ {[]};
+        mkNT nTopLevelDecs ↦
+          {[NN nE; TK SemicolonT; NN nTopLevelDecs]} ∪ {[NN nDecl; NN nNonETopLevelDecs]} ∪
+          {[TK SemicolonT; NN nTopLevelDecs]} ∪ {[]};
+        mkNT nStructure ↦
+          {[TK StructureT; NN nStructName; NN nOptionalSignatureAscription; TK EqualsT; TK StructT; NN nDecls; TK EndT]};
+        mkNT nDecls ↦ {[NN nDecl; NN nDecls]} ∪ {[TK SemicolonT; NN nDecls]} ∪ {[]};
+        mkNT nDecl ↦
+          {[TK ValT; NN nPattern; TK EqualsT; NN nE]} ∪ {[TK FunT; NN nAndFDecls]} ∪ {[NN nTypeDec]} ∪
+          {[TK ExceptionT; NN nDconstructor]} ∪ {[NN nTypeAbbrevDec]} ∪
+          {[TK LocalT; NN nDecls; TK InT; NN nDecls; TK EndT]} ∪ {[NN nStructure]} ∪ {[TK OpenT; NN nModPath]};
+        mkNT nOptionalSignatureAscription ↦ {[TK SealT; NN nSignatureValue]} ∪ {[]};
+        mkNT nSignatureValue ↦ {[TK SigT; NN nSpecLineList; TK EndT]};
+        mkNT nSpecLineList ↦ {[NN nSpecLine; NN nSpecLineList]} ∪ {[TK SemicolonT; NN nSpecLineList]} ∪ {[]};
+        mkNT nOptTypEqn ↦ {[TK EqualsT; NN nType]} ∪ {[]};
+        mkNT nSpecLine ↦
+          {[TK ValT; NN nV; TK ColonT; NN nType]} ∪ {[TK TypeT; NN nTypeName; NN nOptTypEqn]} ∪
+          {[TK ExceptionT; NN nDconstructor]} ∪ {[NN nTypeDec]};
+        mkNT nModPath ↦ {[NN nStructName]} ∪ {[TK (LongidT path s)] | validModPath path ∧ validModName s};
+        mkNT nStructName ↦ {[TK (AlphaT s)] | s ≠ «»}; mkNT nPEs ↦ {[NN nPattern; TK DarrowT; NN nPE]};
+        mkNT nPEsfx ↦ {[]} ∪ {[TK HandleT; NN nPEs]} ∪ {[TK BarT; NN nPEs]};
+        mkNT nPE ↦
+          {[TK CaseT; NN nE; TK OfT; NN nPEs]} ∪ {[TK IfT; NN nE; TK ThenT; NN nE; TK ElseT; NN nPE]} ∪
+          {[TK FnT; NN nPattern; TK DarrowT; NN nE]} ∪ {[TK RaiseT; NN nPE]} ∪ {[NN nElogicOR; NN nPEsfx]};
+        mkNT nPbaseList1 ↦ {[NN nPbase]} ∪ {[NN nPbase; NN nPbaseList1]};
+        mkNT nPatternList ↦ {[NN nPattern]} ∪ {[NN nPattern; TK CommaT; NN nPatternList]};
+        mkNT nPtuple ↦ {[TK LparT; TK RparT]} ∪ {[TK LparT; NN nPatternList; TK RparT]};
+        mkNT nPattern ↦ {[NN nPas]} ∪ {[NN nPas; TK ColonT; NN nType]};
+        mkNT nPas ↦ {[NN nV; TK AsT; NN nPcons]} ∪ {[NN nPcons]};
+        mkNT nPcons ↦ {[NN nPapp; TK (SymbolT «::»); NN nPcons]} ∪ {[NN nPapp]};
+        mkNT nPapp ↦ {[NN nPConApp; NN nPbase]} ∪ {[NN nPbase]};
+        mkNT nPConApp ↦ {[NN nConstructorName]} ∪ {[NN nPConApp; NN nPbase]};
+        mkNT nPbase ↦
+          {[NN nV]} ∪ {[NN nConstructorName]} ∪ {[TK (IntT i)] | T} ∪ {[TK (StringT m)] | T} ∪ {[TK (CharT c)] | T} ∪
+          {[NN nPtuple]} ∪ {[TK UnderbarT]} ∪ {[TK LbrackT; TK RbrackT]} ∪ {[TK LbrackT; NN nPatternList; TK RbrackT]} ∪
+          {[TK OpT; NN nOpID]}; mkNT nLetDecs ↦ {[NN nLetDec; NN nLetDecs]} ∪ {[TK SemicolonT; NN nLetDecs]} ∪ {[]};
+        mkNT nLetDec ↦
+          {[TK ValT; NN nPattern; TK EqualsT; NN nE]} ∪ {[TK FunT; NN nAndFDecls]} ∪ {[TK OpenT; NN nModPath]};
+        mkNT nAndFDecls ↦ {[NN nFDecl]} ∪ {[NN nAndFDecls; TK AndT; NN nFDecl]};
+        mkNT nFDecl ↦
+          {[NN nV; NN nPbaseList1; TK EqualsT; NN nE]} ∪
+          {[NN nV; NN nPbaseList1; TK ColonT; NN nType; TK EqualsT; NN nE]};
+        mkNT nE ↦
+          {[TK IfT; NN nE; TK ThenT; NN nE; TK ElseT; NN nE]} ∪ {[TK CaseT; NN nE; TK OfT; NN nPEs]} ∪
+          {[TK FnT; NN nPattern; TK DarrowT; NN nE]} ∪ {[TK RaiseT; NN nE]} ∪ {[NN nEhandle]};
+        mkNT nEhandle ↦ {[NN nElogicOR]} ∪ {[NN nElogicOR; TK HandleT; NN nPEs]};
+        mkNT nElogicOR ↦ {[NN nElogicOR; TK OrelseT; NN nElogicAND]} ∪ {[NN nElogicAND]};
+        mkNT nElogicAND ↦ {[NN nElogicAND; TK AndalsoT; NN nEtyped]} ∪ {[NN nEtyped]};
+        mkNT nEtyped ↦ {[NN nEbefore]} ∪ {[NN nEbefore; TK ColonT; NN nType]};
+        mkNT nEbefore ↦ {[NN nEbefore; TK (AlphaT «before»); NN nEcomp]} ∪ {[NN nEcomp]};
+        mkNT nEcomp ↦ {[NN nEcomp; NN nCompOps; NN nErel]} ∪ {[NN nErel]};
+        mkNT nErel ↦ {[NN nErel; NN nRelOps; NN nElistop]} ∪ {[NN nElistop]};
+        mkNT nElistop ↦ {[NN nEadd; NN nListOps; NN nElistop]} ∪ {[NN nEadd]};
+        mkNT nEadd ↦ {[NN nEadd; NN nAddOps; NN nEmult]} ∪ {[NN nEmult]};
+        mkNT nEmult ↦ {[NN nEmult; NN nMultOps; NN nEapp]} ∪ {[NN nEapp]};
+        mkNT nListOps ↦ {[TK (SymbolT s)] | validListSym (explode s)};
+        mkNT nCompOps ↦ {[TK (AlphaT «o»)]} ∪ {[TK (SymbolT «:=»)]};
+        mkNT nRelOps ↦ {[TK (SymbolT s)] | validRelSym (explode s)} ∪ {[TK EqualsT]};
+        mkNT nAddOps ↦ {[TK (SymbolT s)] | validAddSym (explode s)};
+        mkNT nMultOps ↦
+          {[TK (AlphaT «div»)]; [TK (AlphaT «mod»)]; [TK StarT]} ∪ {[TK (SymbolT s)] | validMultSym (explode s)};
+        mkNT nEapp ↦ {[NN nEapp; NN nEbase]} ∪ {[NN nEbase]};
+        mkNT nElist1 ↦ {[NN nE]} ∪ {[NN nE; TK CommaT; NN nElist1]}; mkNT nElist2 ↦ {[NN nE; TK CommaT; NN nElist1]};
+        mkNT nEtuple ↦ {[TK LparT; NN nElist2; TK RparT]}; mkNT nEseq ↦ {[NN nE; TK SemicolonT; NN nEseq]} ∪ {[NN nE]};
+        mkNT nEbase ↦
+          {[TK LparT; NN nEseq; TK RparT]} ∪ {[NN nEtuple]} ∪ {[TK LparT; TK RparT]} ∪ {[NN nFQV]} ∪
+          {[NN nConstructorName]} ∪ {[NN nEliteral]} ∪ {[TK LetT; NN nLetDecs; TK InT; NN nEseq; TK EndT]} ∪
+          {[TK LbrackT; TK RbrackT]} ∪ {[TK LbrackT; NN nElist1; TK RbrackT]} ∪ {[TK OpT; NN nOpID]};
+        mkNT nEliteral ↦
+          {[TK (IntT i)] | T} ∪ {[TK (CharT c)] | T} ∪ {[TK (StringT m)] | T} ∪ {[TK (WordT n)] | T} ∪
+          {[TK (FFIT m)] | T};
+        mkNT nOpID ↦
+          {[TK (LongidT str s)] | (str,s) | s ≠ «»} ∪ {[TK (AlphaT s)] | s ≠ «»} ∪ {[TK (SymbolT s)] | s ≠ «»} ∪
+          {[TK StarT]} ∪ {[TK EqualsT]};
+        mkNT nFQV ↦
+          {[NN nV]} ∪ {[TK (LongidT str s)] | (str,s) | s ≠ «» ∧ (isAlpha (strsub s 0) ⇒ ¬isUpper (strsub s 0))};
+        mkNT nV ↦
+          {[TK (AlphaT s)] | s ∉ {«before»; «div»; «mod»; «o»} ∧ s ≠ «» ∧ ¬isUpper (strsub s 0)} ∪
+          {[TK (SymbolT s)] | validPrefixSym (explode s)};
+        mkNT nConstructorName ↦
+          {[NN nUQConstructorName]} ∪
+          {[TK (LongidT str s)] | (str,s) | s ≠ «» ∧ isAlpha (strsub s 0) ∧ isUpper (strsub s 0)};
+        mkNT nUQConstructorName ↦ {[TK (AlphaT s)] | s ≠ «» ∧ isUpper (strsub s 0)};
+        mkNT nTypeAbbrevDec ↦ {[TK TypeT; NN nTypeName; TK EqualsT; NN nType]};
+        mkNT nTypeDec ↦ {[TK DatatypeT; NN nDtypeDecls]};
+        mkNT nDtypeDecls ↦ {[NN nDtypeDecl]} ∪ {[NN nDtypeDecls; TK AndT; NN nDtypeDecl]};
+        mkNT nDtypeDecl ↦ {[NN nTypeName; TK EqualsT; NN nDtypeCons]};
+        mkNT nDtypeCons ↦ {[NN nDconstructor]} ∪ {[NN nDtypeCons; TK BarT; NN nDconstructor]};
+        mkNT nDconstructor ↦ {[NN nUQConstructorName; NN nTbaseList]};
+        mkNT nTyVarList ↦ {[NN nTyvarN]} ∪ {[NN nTyVarList; TK CommaT; NN nTyvarN]};
+        mkNT nTypeName ↦
+          {[NN nUQTyOp]} ∪ {[TK LparT; NN nTyVarList; TK RparT; NN nUQTyOp]} ∪ {[TK (TyvarT m); NN nUQTyOp] | T};
+        mkNT nPTbase ↦ {[TK (TyvarT m)] | T} ∪ {[NN nTyOp]} ∪ {[TK LparT; NN nType; TK RparT]};
+        mkNT nTbaseList ↦ {[]} ∪ {[NN nPTbase; NN nTbaseList]};
+        mkNT nType ↦ {[NN nPType]} ∪ {[NN nPType; TK ArrowT; NN nType]};
+        mkNT nPType ↦ {[NN nDType; TK StarT; NN nPType]} ∪ {[NN nDType]};
+        mkNT nDType ↦ {[NN nDType; NN nTyOp]} ∪ {[NN nTbase]};
+        mkNT nTbase ↦
+          {[TK (TyvarT m)] | T} ∪ {[NN nTyOp]} ∪ {[TK LparT; NN nTypeList2; TK RparT; NN nTyOp]} ∪
+          {[TK LparT; NN nType; TK RparT]}; mkNT nTypeList2 ↦ {[NN nType; TK CommaT; NN nTypeList1]};
+        mkNT nTypeList1 ↦ {[NN nType]} ∪ {[NN nType; TK CommaT; NN nTypeList1]};
+        mkNT nTyOp ↦ {[NN nUQTyOp]} ∪ {[TK (LongidT p m)] | T}; mkNT nTyvarN ↦ {[TK (TyvarT m)] | T};
+        mkNT nUQTyOp ↦ {[TK (AlphaT m)] | T} ∪ {[TK (SymbolT m)] | T}
+      ⟩|>
+  Lean: the finite-map update list is `FUPDATE_LIST FEMPTY [...]` (same order); set
+  comprehensions `{f x | P x}` are written `fun r => ∃ x, r = f x ∧ P x`; `∪` is HOL.UNION
+  (left associative as in HOL4) and `{x}` is `INSERT x EMPTY`. -/
+def cmlG : grammar.grammar token MMLnonT where
+  start := mkNT nTopLevelDecs
+  rules := FUPDATE_LIST FEMPTY [
+    (mkNT nNonETopLevelDecs, ⦃[NN nDecl, NN nNonETopLevelDecs]⦄ ∪ ⦃[TK SemicolonT, NN nTopLevelDecs]⦄ ∪ ⦃[]⦄),
+    (mkNT nTopLevelDecs,
+      ⦃[NN nE, TK SemicolonT, NN nTopLevelDecs]⦄ ∪ ⦃[NN nDecl, NN nNonETopLevelDecs]⦄ ∪
+      ⦃[TK SemicolonT, NN nTopLevelDecs]⦄ ∪ ⦃[]⦄),
+    (mkNT nStructure,
+      ⦃[TK StructureT, NN nStructName, NN nOptionalSignatureAscription, TK EqualsT, TK StructT, NN nDecls, TK EndT]⦄),
+    (mkNT nDecls, ⦃[NN nDecl, NN nDecls]⦄ ∪ ⦃[TK SemicolonT, NN nDecls]⦄ ∪ ⦃[]⦄),
+    (mkNT nDecl,
+      ⦃[TK ValT, NN nPattern, TK EqualsT, NN nE]⦄ ∪ ⦃[TK FunT, NN nAndFDecls]⦄ ∪ ⦃[NN nTypeDec]⦄ ∪
+      ⦃[TK ExceptionT, NN nDconstructor]⦄ ∪ ⦃[NN nTypeAbbrevDec]⦄ ∪
+      ⦃[TK LocalT, NN nDecls, TK InT, NN nDecls, TK EndT]⦄ ∪ ⦃[NN nStructure]⦄ ∪ ⦃[TK OpenT, NN nModPath]⦄),
+    (mkNT nOptionalSignatureAscription, ⦃[TK SealT, NN nSignatureValue]⦄ ∪ ⦃[]⦄),
+    (mkNT nSignatureValue, ⦃[TK SigT, NN nSpecLineList, TK EndT]⦄),
+    (mkNT nSpecLineList, ⦃[NN nSpecLine, NN nSpecLineList]⦄ ∪ ⦃[TK SemicolonT, NN nSpecLineList]⦄ ∪ ⦃[]⦄),
+    (mkNT nOptTypEqn, ⦃[TK EqualsT, NN nType]⦄ ∪ ⦃[]⦄),
+    (mkNT nSpecLine,
+      ⦃[TK ValT, NN nV, TK ColonT, NN nType]⦄ ∪ ⦃[TK TypeT, NN nTypeName, NN nOptTypEqn]⦄ ∪
+      ⦃[TK ExceptionT, NN nDconstructor]⦄ ∪ ⦃[NN nTypeDec]⦄),
+    (mkNT nModPath, ⦃[NN nStructName]⦄ ∪
+      (fun r => ∃ path s, r = [TK (LongidT path s)] ∧ (validModPath path ∧ validModName s))),
+    (mkNT nStructName, (fun r => ∃ s, r = [TK (AlphaT s)] ∧ s ≠ mlit "")),
+    (mkNT nPEs, ⦃[NN nPattern, TK DarrowT, NN nPE]⦄),
+    (mkNT nPEsfx, ⦃[]⦄ ∪ ⦃[TK HandleT, NN nPEs]⦄ ∪ ⦃[TK BarT, NN nPEs]⦄),
+    (mkNT nPE,
+      ⦃[TK CaseT, NN nE, TK OfT, NN nPEs]⦄ ∪ ⦃[TK IfT, NN nE, TK ThenT, NN nE, TK ElseT, NN nPE]⦄ ∪
+      ⦃[TK FnT, NN nPattern, TK DarrowT, NN nE]⦄ ∪ ⦃[TK RaiseT, NN nPE]⦄ ∪ ⦃[NN nElogicOR, NN nPEsfx]⦄),
+    (mkNT nPbaseList1, ⦃[NN nPbase]⦄ ∪ ⦃[NN nPbase, NN nPbaseList1]⦄),
+    (mkNT nPatternList, ⦃[NN nPattern]⦄ ∪ ⦃[NN nPattern, TK CommaT, NN nPatternList]⦄),
+    (mkNT nPtuple, ⦃[TK LparT, TK RparT]⦄ ∪ ⦃[TK LparT, NN nPatternList, TK RparT]⦄),
+    (mkNT nPattern, ⦃[NN nPas]⦄ ∪ ⦃[NN nPas, TK ColonT, NN nType]⦄),
+    (mkNT nPas, ⦃[NN nV, TK AsT, NN nPcons]⦄ ∪ ⦃[NN nPcons]⦄),
+    (mkNT nPcons, ⦃[NN nPapp, TK (SymbolT (mlit "::")), NN nPcons]⦄ ∪ ⦃[NN nPapp]⦄),
+    (mkNT nPapp, ⦃[NN nPConApp, NN nPbase]⦄ ∪ ⦃[NN nPbase]⦄),
+    (mkNT nPConApp, ⦃[NN nConstructorName]⦄ ∪ ⦃[NN nPConApp, NN nPbase]⦄),
+    (mkNT nPbase,
+      ⦃[NN nV]⦄ ∪ ⦃[NN nConstructorName]⦄ ∪ (fun r => ∃ i, r = [TK (IntT i)] ∧ True) ∪
+      (fun r => ∃ m, r = [TK (StringT m)] ∧ True) ∪ (fun r => ∃ c, r = [TK (CharT c)] ∧ True) ∪
+      ⦃[NN nPtuple]⦄ ∪ ⦃[TK UnderbarT]⦄ ∪ ⦃[TK LbrackT, TK RbrackT]⦄ ∪ ⦃[TK LbrackT, NN nPatternList, TK RbrackT]⦄ ∪
+      ⦃[TK OpT, NN nOpID]⦄),
+    (mkNT nLetDecs, ⦃[NN nLetDec, NN nLetDecs]⦄ ∪ ⦃[TK SemicolonT, NN nLetDecs]⦄ ∪ ⦃[]⦄),
+    (mkNT nLetDec,
+      ⦃[TK ValT, NN nPattern, TK EqualsT, NN nE]⦄ ∪ ⦃[TK FunT, NN nAndFDecls]⦄ ∪ ⦃[TK OpenT, NN nModPath]⦄),
+    (mkNT nAndFDecls, ⦃[NN nFDecl]⦄ ∪ ⦃[NN nAndFDecls, TK AndT, NN nFDecl]⦄),
+    (mkNT nFDecl,
+      ⦃[NN nV, NN nPbaseList1, TK EqualsT, NN nE]⦄ ∪
+      ⦃[NN nV, NN nPbaseList1, TK ColonT, NN nType, TK EqualsT, NN nE]⦄),
+    (mkNT nE,
+      ⦃[TK IfT, NN nE, TK ThenT, NN nE, TK ElseT, NN nE]⦄ ∪ ⦃[TK CaseT, NN nE, TK OfT, NN nPEs]⦄ ∪
+      ⦃[TK FnT, NN nPattern, TK DarrowT, NN nE]⦄ ∪ ⦃[TK RaiseT, NN nE]⦄ ∪ ⦃[NN nEhandle]⦄),
+    (mkNT nEhandle, ⦃[NN nElogicOR]⦄ ∪ ⦃[NN nElogicOR, TK HandleT, NN nPEs]⦄),
+    (mkNT nElogicOR, ⦃[NN nElogicOR, TK OrelseT, NN nElogicAND]⦄ ∪ ⦃[NN nElogicAND]⦄),
+    (mkNT nElogicAND, ⦃[NN nElogicAND, TK AndalsoT, NN nEtyped]⦄ ∪ ⦃[NN nEtyped]⦄),
+    (mkNT nEtyped, ⦃[NN nEbefore]⦄ ∪ ⦃[NN nEbefore, TK ColonT, NN nType]⦄),
+    (mkNT nEbefore, ⦃[NN nEbefore, TK (AlphaT (mlit "before")), NN nEcomp]⦄ ∪ ⦃[NN nEcomp]⦄),
+    (mkNT nEcomp, ⦃[NN nEcomp, NN nCompOps, NN nErel]⦄ ∪ ⦃[NN nErel]⦄),
+    (mkNT nErel, ⦃[NN nErel, NN nRelOps, NN nElistop]⦄ ∪ ⦃[NN nElistop]⦄),
+    (mkNT nElistop, ⦃[NN nEadd, NN nListOps, NN nElistop]⦄ ∪ ⦃[NN nEadd]⦄),
+    (mkNT nEadd, ⦃[NN nEadd, NN nAddOps, NN nEmult]⦄ ∪ ⦃[NN nEmult]⦄),
+    (mkNT nEmult, ⦃[NN nEmult, NN nMultOps, NN nEapp]⦄ ∪ ⦃[NN nEapp]⦄),
+    (mkNT nListOps, (fun r => ∃ s, r = [TK (SymbolT s)] ∧ validListSym (explode s))),
+    (mkNT nCompOps, ⦃[TK (AlphaT (mlit "o"))]⦄ ∪ ⦃[TK (SymbolT (mlit ":="))]⦄),
+    (mkNT nRelOps, (fun r => ∃ s, r = [TK (SymbolT s)] ∧ validRelSym (explode s)) ∪ ⦃[TK EqualsT]⦄),
+    (mkNT nAddOps, (fun r => ∃ s, r = [TK (SymbolT s)] ∧ validAddSym (explode s))),
+    (mkNT nMultOps,
+      INSERT [TK (AlphaT (mlit "div"))] (INSERT [TK (AlphaT (mlit "mod"))] (INSERT [TK StarT] EMPTY)) ∪
+      (fun r => ∃ s, r = [TK (SymbolT s)] ∧ validMultSym (explode s))),
+    (mkNT nEapp, ⦃[NN nEapp, NN nEbase]⦄ ∪ ⦃[NN nEbase]⦄),
+    (mkNT nElist1, ⦃[NN nE]⦄ ∪ ⦃[NN nE, TK CommaT, NN nElist1]⦄),
+    (mkNT nElist2, ⦃[NN nE, TK CommaT, NN nElist1]⦄),
+    (mkNT nEtuple, ⦃[TK LparT, NN nElist2, TK RparT]⦄),
+    (mkNT nEseq, ⦃[NN nE, TK SemicolonT, NN nEseq]⦄ ∪ ⦃[NN nE]⦄),
+    (mkNT nEbase,
+      ⦃[TK LparT, NN nEseq, TK RparT]⦄ ∪ ⦃[NN nEtuple]⦄ ∪ ⦃[TK LparT, TK RparT]⦄ ∪ ⦃[NN nFQV]⦄ ∪
+      ⦃[NN nConstructorName]⦄ ∪ ⦃[NN nEliteral]⦄ ∪ ⦃[TK LetT, NN nLetDecs, TK InT, NN nEseq, TK EndT]⦄ ∪
+      ⦃[TK LbrackT, TK RbrackT]⦄ ∪ ⦃[TK LbrackT, NN nElist1, TK RbrackT]⦄ ∪ ⦃[TK OpT, NN nOpID]⦄),
+    (mkNT nEliteral,
+      (fun r => ∃ i, r = [TK (IntT i)] ∧ True) ∪ (fun r => ∃ c, r = [TK (CharT c)] ∧ True) ∪
+      (fun r => ∃ m, r = [TK (StringT m)] ∧ True) ∪ (fun r => ∃ n, r = [TK (WordT n)] ∧ True) ∪
+      (fun r => ∃ m, r = [TK (FFIT m)] ∧ True)),
+    (mkNT nOpID,
+      (fun r => ∃ str s, r = [TK (LongidT str s)] ∧ s ≠ mlit "") ∪
+      (fun r => ∃ s, r = [TK (AlphaT s)] ∧ s ≠ mlit "") ∪
+      (fun r => ∃ s, r = [TK (SymbolT s)] ∧ s ≠ mlit "") ∪
+      ⦃[TK StarT]⦄ ∪ ⦃[TK EqualsT]⦄),
+    (mkNT nFQV,
+      ⦃[NN nV]⦄ ∪
+      (fun r => ∃ str s, r = [TK (LongidT str s)] ∧
+        (s ≠ mlit "" ∧ (isAlpha (strsub s 0) → ¬ isUpper (strsub s 0))))),
+    (mkNT nV,
+      (fun r => ∃ s, r = [TK (AlphaT s)] ∧
+        (¬ IN s (INSERT (mlit "before") (INSERT (mlit "div") (INSERT (mlit "mod") (INSERT (mlit "o") EMPTY)))) ∧
+         s ≠ mlit "" ∧ ¬ isUpper (strsub s 0))) ∪
+      (fun r => ∃ s, r = [TK (SymbolT s)] ∧ validPrefixSym (explode s))),
+    (mkNT nConstructorName,
+      ⦃[NN nUQConstructorName]⦄ ∪
+      (fun r => ∃ str s, r = [TK (LongidT str s)] ∧
+        (s ≠ mlit "" ∧ isAlpha (strsub s 0) ∧ isUpper (strsub s 0)))),
+    (mkNT nUQConstructorName,
+      (fun r => ∃ s, r = [TK (AlphaT s)] ∧ (s ≠ mlit "" ∧ isUpper (strsub s 0)))),
+    (mkNT nTypeAbbrevDec, ⦃[TK TypeT, NN nTypeName, TK EqualsT, NN nType]⦄),
+    (mkNT nTypeDec, ⦃[TK DatatypeT, NN nDtypeDecls]⦄),
+    (mkNT nDtypeDecls, ⦃[NN nDtypeDecl]⦄ ∪ ⦃[NN nDtypeDecls, TK AndT, NN nDtypeDecl]⦄),
+    (mkNT nDtypeDecl, ⦃[NN nTypeName, TK EqualsT, NN nDtypeCons]⦄),
+    (mkNT nDtypeCons, ⦃[NN nDconstructor]⦄ ∪ ⦃[NN nDtypeCons, TK BarT, NN nDconstructor]⦄),
+    (mkNT nDconstructor, ⦃[NN nUQConstructorName, NN nTbaseList]⦄),
+    (mkNT nTyVarList, ⦃[NN nTyvarN]⦄ ∪ ⦃[NN nTyVarList, TK CommaT, NN nTyvarN]⦄),
+    (mkNT nTypeName,
+      ⦃[NN nUQTyOp]⦄ ∪ ⦃[TK LparT, NN nTyVarList, TK RparT, NN nUQTyOp]⦄ ∪
+      (fun r => ∃ m, r = [TK (TyvarT m), NN nUQTyOp] ∧ True)),
+    (mkNT nPTbase,
+      (fun r => ∃ m, r = [TK (TyvarT m)] ∧ True) ∪ ⦃[NN nTyOp]⦄ ∪ ⦃[TK LparT, NN nType, TK RparT]⦄),
+    (mkNT nTbaseList, ⦃[]⦄ ∪ ⦃[NN nPTbase, NN nTbaseList]⦄),
+    (mkNT nType, ⦃[NN nPType]⦄ ∪ ⦃[NN nPType, TK ArrowT, NN nType]⦄),
+    (mkNT nPType, ⦃[NN nDType, TK StarT, NN nPType]⦄ ∪ ⦃[NN nDType]⦄),
+    (mkNT nDType, ⦃[NN nDType, NN nTyOp]⦄ ∪ ⦃[NN nTbase]⦄),
+    (mkNT nTbase,
+      (fun r => ∃ m, r = [TK (TyvarT m)] ∧ True) ∪ ⦃[NN nTyOp]⦄ ∪
+      ⦃[TK LparT, NN nTypeList2, TK RparT, NN nTyOp]⦄ ∪ ⦃[TK LparT, NN nType, TK RparT]⦄),
+    (mkNT nTypeList2, ⦃[NN nType, TK CommaT, NN nTypeList1]⦄),
+    (mkNT nTypeList1, ⦃[NN nType]⦄ ∪ ⦃[NN nType, TK CommaT, NN nTypeList1]⦄),
+    (mkNT nTyOp, ⦃[NN nUQTyOp]⦄ ∪ (fun r => ∃ p m, r = [TK (LongidT p m)] ∧ True)),
+    (mkNT nTyvarN, (fun r => ∃ m, r = [TK (TyvarT m)] ∧ True)),
+    (mkNT nUQTyOp,
+      (fun r => ∃ m, r = [TK (AlphaT m)] ∧ True) ∪ (fun r => ∃ m, r = [TK (SymbolT m)] ∧ True))
+  ]
+
+/- HOL4: val nt_distinct_ths = ... save_thm("nt_distinct_ths", ...) (derived; stored statement):
+  ⊢ (nV = nUQTyOp ⇔ F) ∧ (nV = nUQConstructorName ⇔ F) ∧ ... ∧ (nUQTyOp = nV ⇔ F) ∧ ... ∧
+    (nAndFDecls = nAddOps ⇔ F) ∧ (nAddOps = nAndFDecls ⇔ F)
+  i.e. for the constructors c1, ..., c75 of MMLnonT in the order of TypeBase.constructors_of
+  (nV, nUQTyOp, ..., nAddOps, the order of gram.datatype_MMLnonT), for each i the conjuncts
+  (ci = cj ⇔ F) for all j > i, then (cj = ci ⇔ F) for all j > i, then the same for i + 1.
+  Lean: the 5550 conjuncts are written as `List.Pairwise` over the same list of constructors,
+  giving for every pair i < j both (ci = cj ↔ False) and (cj = ci ↔ False); this is the same
+  set of conjuncts (in a different conjunction order). -/
+theorem nt_distinct_ths :
+    List.Pairwise (fun a b : MMLnonT => (a = b ↔ False) ∧ (b = a ↔ False))
+      [nV, nUQTyOp, nUQConstructorName, nTyvarN, nTypeName, nTypeList2, nTypeList1, nTypeDec,
+       nTypeAbbrevDec, nType, nTyVarList, nTyOp, nTopLevelDecs, nTbaseList, nTbase, nStructure,
+       nStructName, nSpecLineList, nSpecLine, nSignatureValue, nRelOps, nPtuple, nPcons, nPbaseList1,
+       nPbase, nPatternList, nPattern, nPas, nPapp, nPType, nPTbase, nPEsfx, nPEs, nPE, nPConApp,
+       nOptionalSignatureAscription, nOptTypEqn, nOpID, nNonETopLevelDecs, nMultOps, nModPath,
+       nListOps, nLetDecs, nLetDec, nFQV, nFDecl, nEtyped, nEtuple, nEseq, nErel, nEmult,
+       nElogicOR, nElogicAND, nEliteral, nElistop, nElist2, nElist1, nEhandle, nEcomp, nEbefore,
+       nEbase, nEapp, nEadd, nE, nDtypeDecls, nDtypeDecl, nDtypeCons, nDecls, nDecl,
+       nDconstructor, nDType, nConstructorName, nCompOps, nAndFDecls, nAddOps] := by
+  decide
+
+/- HOL4: Definition Ndl_def:
+  (Ndl n l = Nd (n, unknown_loc) l) -/
+def Ndl {α β : Type} (n : grammar.inf β) (l : List (grammar.parsetree α β locs)) :
+    grammar.parsetree α β locs :=
+  grammar.Nd (n, unknown_loc) l
+
+/- HOL4: Definition Lfl_def:
+  (Lfl t = Lf (t, unknown_loc)) -/
+def Lfl {α β : Type} (t : grammar.symbol α β) : grammar.parsetree α β locs :=
+  grammar.Lf (t, unknown_loc)
+
+end gram
+
+end

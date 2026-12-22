@@ -1,0 +1,73 @@
+# CakeML in Lean 4
+
+This project translates [CakeML](https://cakeml.org), a verified implementation of ML, from the HOL4 theorem prover to Lean 4.
+The goal is the whole development, up to the correctness theorem of the compiler. This repository shows the progress: it
+receives one update for each finished milestone. The work is not complete, and names and files can still change.
+
+## Progress
+
+A milestone is a group of HOL4 theories. Each theory is translated whole, except constants that HOL4 generates by itself and
+that no statement needs (`lean/CONVENTIONS.md`, section 11), and then proved. "Theorems proved" counts the HOL4 theorems that are
+stated and proved in Lean. Helper lemmas are not counted.
+
+| Milestone | What it covers | Main theorem in Lean | Theorems proved | Done |
+|---|---|---|---:|---|
+| 1 | Semantics of CakeML and type soundness | `semantics_type_sound` ([TypeSound](lean/CakeML/Semantics/Proofs/TypeSound.lean)) | 1,131 | 29 Nov 2026 |
+| 2 | Soundness of the higher-order logic behind the Candle theorem prover | `proves_sound` ([HolSoundness](lean/CakeML/Candle/Standard/Semantics/HolSoundness.lean)) | 381 | 30 Nov 2026 |
+| 3 | Big-step and small-step semantics agree; the parser is complete; type inference is sound | `small_big_decs_equiv` ([BigSmallEquiv](lean/CakeML/Semantics/AltSemantics/Proofs/BigSmallEquiv.lean)), `completeness` ([PegComplete](lean/CakeML/Compiler/Parsing/Proofs/PegComplete.lean)), `infer_d_sound` ([InferSound](lean/CakeML/Compiler/Inference/Proofs/InferSound.lean)) | 1,141 | 9 Dec 2026 |
+| 4 | FlatLang, a compiler intermediate language, and its tick-removal pass | `remove_ticks_decs_semantics` ([FlatTicksProof](lean/CakeML/Compiler/Backend/Proofs/FlatTicksProof.lean)) | 206 | 22 Dec 2026 |
+| 5 | Characteristic formulae and the theory behind the proof-producing translator | `cf_sound` ([Cf](lean/CakeML/Characteristic/Cf.lean)) | 905 | 15 Dec 2026 |
+| 6 | Basis library containers and monadic translation | (library results) | 753 | 16 Dec 2026 |
+| 7 | Basis library input and output, S-expressions, translator examples | (library results) | 1,300 | 22 Dec 2026 |
+| **Total** | | | **5,817** | |
+
+Milestone 7 includes 328 theorems that the CakeML translator generates, 60 that a HOL4 script saves in a loop, and 10
+correctness theorems of the monadic translator. The other milestones count only theorems written in the scripts. The dates are
+the days when each milestone was finished or added to the library.
+
+## What is checked, and what is not
+
+- Lean checks every proof. There is no `sorry`. The theorems use only Lean's standard axioms: `propext`,
+  `Classical.choice` and `Quot.sound`.
+- Definitions and statements are translated from HOL4. The proofs are new and were written for Lean.
+- The translation and the proofs were written with AI models. Lean cannot check that a Lean statement means the same as the HOL4
+  statement. Each milestone was therefore also compared with the HOL4 sources, and the errors found were corrected. Some errors
+  can remain. If you find one, please open an issue.
+- HOL4 leaves some values unspecified, for example the head of an empty list. Many of these are `opaque` constants in Lean, so that
+  nothing more can be proved about them than in HOL4. `lean/ALLOW_OPAQUE.txt` lists all `opaque` constants.
+
+## Build
+
+You need [elan](https://github.com/leanprover/elan), which installs the right Lean version (4.28.0) by itself. The only
+dependency is [Batteries](https://github.com/leanprover-community/batteries), which Lake downloads at the first build.
+
+    cd lean
+    lake build
+
+The first build takes about half an hour on a machine with 4 cores and 16 GB of memory.
+
+## Find your way
+
+| Path | Contents |
+|---|---|
+| `lean/CakeML/` | One Lean module for each HOL4 theory, in folders that follow those of CakeML, and a few extra modules for generated code |
+| `lean/CakeML/Prelude/` | The HOL4 library constants that CakeML uses |
+| `lean/CakeML/Aux/` | Helper lemmas for the proofs |
+| `lean/THEORIES.tsv` | The HOL4 script and the Lean module of each theory |
+| `lean/NAMES.tsv` | The Lean name of each HOL4 theorem, constant and type (`-`: not translated) |
+| `lean/CONVENTIONS.md` | How HOL4 types and notation are written in Lean (the general rules from milestone 1, and those for milestone 2) |
+
+Most declarations have a comment with the HOL4 source. Some comments refer to `hol4/export`. That is the text of the
+statements as HOL4 stores them, and it is not part of this repository.
+
+## Source versions
+
+| Component | Commit |
+|---|---|
+| CakeML | [`080a3bdd0ff4`](https://github.com/CakeML/cakeml/commit/080a3bdd0ff444663865436b59819714452f969d) (25 November 2026) |
+| HOL4 | [`5da890e716bb`](https://github.com/HOL-Theorem-Prover/HOL/commit/5da890e716bb47caff1dd1adb23f074a83dd9ec2) (27 November 2026) |
+
+## License
+
+BSD 3-Clause, see `LICENSE`. The Lean code is translated from CakeML and HOL4 and quotes their sources in comments. Their
+copyright notices are in `licenses/`.
