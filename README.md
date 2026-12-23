@@ -19,10 +19,15 @@ stated and proved in Lean. Helper lemmas are not counted.
 | 5 | Characteristic formulae and the theory behind the proof-producing translator | `cf_sound` ([Cf](lean/CakeML/Characteristic/Cf.lean)) | 905 | 15 Dec 2026 |
 | 6 | Basis library containers and monadic translation | (library results) | 753 | 16 Dec 2026 |
 | 7 | Basis library input and output, S-expressions, translator examples | (library results) | 1,300 | 22 Dec 2026 |
-| **Total** | | | **5,817** | |
+| 3, 5-7 (added) | Theorems of these milestones that HOL4 saves without a name in the script, most of them correctness theorems of translated programs | (modules that end in `Saved`) | 1,123 | 23 Dec 2026 |
+| 8 | Source-to-source compiler passes; type inference is complete; the parser; the interaction-tree semantics | `compile_semantics` ([SourceToSourceProof](lean/CakeML/Compiler/Backend/Proofs/SourceToSourceProof.lean)), `infer_ds_complete` ([InferComplete](lean/CakeML/Compiler/Inference/Proofs/InferComplete.lean)), `parse_prog_correct` ([ParserProof](lean/CakeML/Compiler/Parsing/Proofs/ParserProof.lean)), `itree_semantics` ([AltSemantics](lean/CakeML/Semantics/AltSemantics/Proofs/AltSemantics.lean)) | 1,302 | 23 Dec 2026 |
+| **Total** | | | **8,242** | |
 
 Milestone 7 includes 328 theorems that the CakeML translator generates, 60 that a HOL4 script saves in a loop, and 10
-correctness theorems of the monadic translator. The other milestones count only theorems written in the scripts. The dates are
+correctness theorems of the monadic translator. Milestone 8 includes 210 theorems that HOL4's `cv` translator generates for
+functions that are run inside the logic. The row "3, 5-7 (added)" holds theorems of earlier milestones that were found
+missing later, because HOL4 saves them without a name in the script. The other milestones count only theorems written in the scripts.
+The dates are
 the days when each milestone was finished or added to the library.
 
 ## What is checked, and what is not
@@ -54,8 +59,11 @@ The first build takes about half an hour on a machine with 4 cores and 16 GB of 
 | `lean/CakeML/Prelude/` | The HOL4 library constants that CakeML uses |
 | `lean/CakeML/Aux/` | Helper lemmas for the proofs |
 | `lean/THEORIES.tsv` | The HOL4 script and the Lean module of each theory |
-| `lean/NAMES.tsv` | The Lean name of each HOL4 theorem, constant and type (`-`: not translated) |
+| `lean/NAMES.tsv` | The Lean name of each HOL4 theorem, constant and type (`-`: not translated). See the note below |
 | `lean/CONVENTIONS.md` | How HOL4 types and notation are written in Lean (the general rules from milestone 1, and those for milestone 2) |
+
+`NAMES.tsv` has 543 theorem names for which there is no Lean theorem. They are defining equations, such as `head_def`, that HOL4
+saves as theorems. In Lean the definition itself has this role, so there is nothing to prove.
 
 Most declarations have a comment with the HOL4 source. Some comments refer to `hol4/export`. That is the text of the
 statements as HOL4 stores them, and it is not part of this repository.

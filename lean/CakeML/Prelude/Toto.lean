@@ -25,7 +25,7 @@ abbrev Greater : ordering := .GREATER
 def bool_compare (a b : Prop) : ordering :=
   if a then (if b then .EQUAL else .GREATER) else (if b then .LESS else .EQUAL)
 /- HOL4: ternaryComparisons$pair_compare -/
-def pair_compare {α β : Type} (c1 : α → α → ordering) (c2 : β → β → ordering) (p q : α × β) : ordering :=
+def pair_compare {α β γ δ : Type} (c1 : α → β → ordering) (c2 : γ → δ → ordering) (p : α × γ) (q : β × δ) : ordering :=
   match c1 p.1 q.1 with
   | .EQUAL => c2 p.2 q.2
   | res => res
@@ -55,7 +55,7 @@ def invert_comparison : ordering → ordering
   | .EQUAL => .EQUAL
 /- HOL4: comparison$num_cmp / pair_cmp / list_cmp / option_cmp / bool_cmp (overloads) -/
 abbrev num_cmp := num_compare
-abbrev pair_cmp {α β : Type} := @pair_compare α β
+abbrev pair_cmp {α β γ δ : Type} := @pair_compare α β γ δ
 abbrev list_cmp {α β : Type} := @list_compare α β
 abbrev option_cmp {α : Type} := @option_compare α
 abbrev bool_cmp := bool_compare

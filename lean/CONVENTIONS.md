@@ -228,8 +228,8 @@ where the expected type is known (`.Add`, `.Char c`), or qualified:
 HOL4 leaves some values unspecified (a `new_specification`, a missing pattern of a function that HOL4 does
 not complete with a fixed value, or the abstraction function outside the representing set). These are
 modelled by an `opaque` constant that the Lean definition uses in exactly that case, so nothing about the
-value can be proved, as in HOL4. They are in namespace `HOL`, except the four theory-level ones listed after
-the table:
+value can be proved, as in HOL4. They are in namespace `HOL`, except theory-level ones such as the four listed after
+the table. These are the ones of milestone 1; `ALLOW_OPAQUE.txt` has all of them:
 
 | Opaque | Used for |
 |---|---|
