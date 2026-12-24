@@ -21,13 +21,15 @@ stated and proved in Lean. Helper lemmas are not counted.
 | 7 | Basis library input and output, S-expressions, translator examples | (library results) | 1,300 | 22 Dec 2026 |
 | 3, 5-7 (added) | Theorems of these milestones that HOL4 saves without a name in the script, most of them correctness theorems of translated programs | (modules that end in `Saved`) | 1,123 | 23 Dec 2026 |
 | 8 | Source-to-source compiler passes; type inference is complete; the parser; the interaction-tree semantics | `compile_semantics` ([SourceToSourceProof](lean/CakeML/Compiler/Backend/Proofs/SourceToSourceProof.lean)), `infer_ds_complete` ([InferComplete](lean/CakeML/Compiler/Inference/Proofs/InferComplete.lean)), `parse_prog_correct` ([ParserProof](lean/CakeML/Compiler/Parsing/Proofs/ParserProof.lean)), `itree_semantics` ([AltSemantics](lean/CakeML/Semantics/AltSemantics/Proofs/AltSemantics.lean)) | 1,302 | 23 Dec 2026 |
-| **Total** | | | **8,242** | |
+| 9 | The compiler passes from source code to flatLang and from there to closLang; the compilation of pattern matching | `source_to_flatProof.compile_semantics` ([SourceToFlatProof](lean/CakeML/Compiler/Backend/Proofs/SourceToFlatProof.lean)), `flat_to_closProof.compile_semantics` ([FlatToClosProof](lean/CakeML/Compiler/Backend/Proofs/FlatToClosProof.lean)), `comp_thm` ([PatternComp](lean/CakeML/Compiler/Backend/PatternMatching/PatternComp.lean)) | 991 | 24 Dec 2026 |
+| 14 | The logic of the Candle theorem prover with overloaded constants; its consistency, given a model of set theory with an infinite set | `hol_consistent` ([HolConsistency](lean/CakeML/Candle/Overloading/Semantics/HolConsistency.lean)), `interpretation_exists_model` (same file) | 1,053 | 24 Dec 2026 |
+| **Total** | | | **10,286** | |
 
 Milestone 7 includes 328 theorems that the CakeML translator generates, 60 that a HOL4 script saves in a loop, and 10
 correctness theorems of the monadic translator. Milestone 8 includes 210 theorems that HOL4's `cv` translator generates for
 functions that are run inside the logic. The row "3, 5-7 (added)" holds theorems of earlier milestones that were found
 missing later, because HOL4 saves them without a name in the script. The other milestones count only theorems written in the scripts.
-The dates are
+Milestones are not finished in the order of their numbers. The dates are
 the days when each milestone was finished or added to the library.
 
 ## What is checked, and what is not
@@ -49,7 +51,7 @@ dependency is [Batteries](https://github.com/leanprover-community/batteries), wh
     cd lean
     lake build
 
-The first build takes about half an hour on a machine with 4 cores and 16 GB of memory.
+The first build takes about an hour on a machine with 4 cores and 16 GB of memory.
 
 ## Find your way
 
@@ -62,8 +64,8 @@ The first build takes about half an hour on a machine with 4 cores and 16 GB of 
 | `lean/NAMES.tsv` | The Lean name of each HOL4 theorem, constant and type (`-`: not translated). See the note below |
 | `lean/CONVENTIONS.md` | How HOL4 types and notation are written in Lean (the general rules from milestone 1, and those for milestone 2) |
 
-`NAMES.tsv` has 543 theorem names for which there is no Lean theorem. They are defining equations, such as `head_def`, that HOL4
-saves as theorems. In Lean the definition itself has this role, so there is nothing to prove.
+`NAMES.tsv` has 691 theorem names for which there is no Lean theorem; 111 of them are marked `-`. They are defining equations, such as
+`head_def`, that HOL4 saves as theorems. In Lean the definition itself has this role, so there is nothing to prove.
 
 Most declarations have a comment with the HOL4 source. Some comments refer to `hol4/export`. That is the text of the
 statements as HOL4 stores them, and it is not part of this repository.
