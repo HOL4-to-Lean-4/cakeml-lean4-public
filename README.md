@@ -24,11 +24,14 @@ stated and proved in Lean. Helper lemmas are not counted.
 | 9 | The compiler passes from source code to flatLang and from there to closLang; the compilation of pattern matching | `source_to_flatProof.compile_semantics` ([SourceToFlatProof](lean/CakeML/Compiler/Backend/Proofs/SourceToFlatProof.lean)), `flat_to_closProof.compile_semantics` ([FlatToClosProof](lean/CakeML/Compiler/Backend/Proofs/FlatToClosProof.lean)), `comp_thm` ([PatternComp](lean/CakeML/Compiler/Backend/PatternMatching/PatternComp.lean)) | 991 | 24 Dec 2026 |
 | 10 | The optimisation passes on closLang (known functions, direct calls, multi-argument functions and others) and the pass from closLang to BVL, the first intermediate language without closures | `clos_to_bvlProof.compile_semantics` ([ClosToBvlProof](lean/CakeML/Compiler/Backend/Proofs/ClosToBvlProof.lean)) | 1,235 | 25 Dec 2026 |
 | 14 | The logic of the Candle theorem prover with overloaded constants; its consistency, given a model of set theory with an infinite set | `hol_consistent` ([HolConsistency](lean/CakeML/Candle/Overloading/Semantics/HolConsistency.lean)), `interpretation_exists_model` (same file) | 1,053 | 24 Dec 2026 |
-| **Total** | | | **11,521** | |
+| 15 | Candle's kernel with overloaded constants: the check for cyclic definitions, the kernel functions and their CakeML code; the verified `compute` function of the standard kernel | `dep_steps_acyclic_sound''` ([HolSyntaxCyclicity](lean/CakeML/Candle/Overloading/Syntax/HolSyntaxCyclicity.lean)), `new_overloading_specification_thm` ([HolKernelProof](lean/CakeML/Candle/Overloading/Monadic/HolKernelProof.lean)), `overloading_candle_kernelProg.candle_prog_thm` ([CandleKernelProg](lean/CakeML/Candle/Overloading/MlKernel/CandleKernelProg.lean)), `overloading_ml_hol_init.kernel_init_thm` ([MlHolInit](lean/CakeML/Candle/Overloading/MlKernel/MlHolInit.lean)), `compute_thm` ([ComputeProof](lean/CakeML/Candle/Prover/Compute/ComputeProof.lean)) | 1,207 | 25 Dec 2026 |
+| 24 | Candle's standard kernel: the kernel functions and their CakeML code; an inference system with explicit theories ("Little Theories") that proves the same sequents as the standard one | `lift_ctxt_extends_extends'`, `drop_ctxt_extends_extends'` ([LittleTheoriesSyntaxNewSystem](lean/CakeML/Candle/Standard/Syntax/LittleTheories/LittleTheoriesSyntaxNewSystem.lean)), `ml_hol_kernelProg.candle_prog_thm` ([MlHolKernelProg](lean/CakeML/Candle/Standard/MlKernel/MlHolKernelProg.lean)), `ml_hol_init.kernel_init_thm` ([MlHolInit](lean/CakeML/Candle/Standard/MlKernel/MlHolInit.lean)) | 784 | 25 Dec 2026 |
+| **Total** | | | **13,512** | |
 
 Milestone 7 includes 328 theorems that the CakeML translator generates, 60 that a HOL4 script saves in a loop, and 10
 correctness theorems of the monadic translator. Milestone 8 includes 210 theorems that HOL4's `cv` translator generates for
-functions that are run inside the logic. The row "3, 5-7 (added)" holds theorems of earlier milestones that were found
+functions that are run inside the logic. Milestone 15 includes 158 theorems and milestone 24 includes 133 that the CakeML
+translator generates. The row "3, 5-7 (added)" holds theorems of earlier milestones that were found
 missing later, because HOL4 saves them without a name in the script. The other milestones count only theorems written in the scripts.
 Milestones are not finished in the order of their numbers. The dates are
 the days when each milestone was finished or added to the library.
@@ -52,7 +55,7 @@ dependency is [Batteries](https://github.com/leanprover-community/batteries), wh
     cd lean
     lake build
 
-The first build takes about an hour on a machine with 4 cores and 16 GB of memory.
+The first build takes between one and one and a half hours on a machine with 4 cores and 16 GB of memory.
 
 ## Find your way
 
@@ -65,7 +68,7 @@ The first build takes about an hour on a machine with 4 cores and 16 GB of memor
 | `lean/NAMES.tsv` | The Lean name of each HOL4 theorem, constant and type (`-`: not translated). See the note below |
 | `lean/CONVENTIONS.md` | How HOL4 types and notation are written in Lean (the general rules from milestone 1, and those for milestone 2) |
 
-`NAMES.tsv` has 782 theorem names for which there is no Lean theorem; 202 of them are marked `-`. They are defining equations, such as
+`NAMES.tsv` has 875 theorem names for which there is no Lean theorem; 295 of them are marked `-`. They are defining equations, such as
 `head_def`, that HOL4 saves as theorems. In Lean the definition itself has this role, so there is nothing to prove.
 
 Most declarations have a comment with the HOL4 source. Some comments refer to `hol4/export`. That is the text of the
