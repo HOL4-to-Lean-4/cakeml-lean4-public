@@ -1,0 +1,174 @@
+import CakeML.Compiler.Backend.ClosLang
+
+open Classical
+noncomputable section
+namespace clos_number
+open HOL closLang
+set_option maxHeartbeats 4000000
+
+mutual
+/- HOL4: Definition renumber_code_locs_def:
+  (renumber_code_locs_list n [] = (n,[])) /\
+  (renumber_code_locs_list n (x::xs) =
+     let (n,x) = renumber_code_locs n x in
+     let (n,xs) = renumber_code_locs_list n xs in
+     (n, x::xs)) /\
+  (renumber_code_locs n (Var t v) = (n,(Var t v))) /\
+  (renumber_code_locs n (If t x1 x2 x3) =
+     let (n,x1) = renumber_code_locs n x1 in
+     let (n,x2) = renumber_code_locs n x2 in
+     let (n,x3) = renumber_code_locs n x3 in
+       (n,If t x1 x2 x3)) /\
+  (renumber_code_locs n (Let t xs x2) =
+     let (n,xs) = renumber_code_locs_list n xs in
+     let (n,x2) = renumber_code_locs n x2 in
+       (n,Let t xs x2)) /\
+  (renumber_code_locs n (Raise t x1) =
+     let (n,x1) = renumber_code_locs n x1 in
+       (n,Raise t x1)) /\
+  (renumber_code_locs n (Tick t x1) =
+     let (n,x1) = renumber_code_locs n x1 in
+       (n,Tick t x1)) /\
+  (renumber_code_locs n (Op t op xs) =
+     let (n,xs) = renumber_code_locs_list n xs in
+       (n,Op t op xs)) /\
+  (renumber_code_locs n (App t loc_opt x1 x2) =
+     let (n,x1) = renumber_code_locs n x1 in
+     let (n,x2) = renumber_code_locs_list n x2 in
+       (n,App t NONE x1 x2)) /\
+  (renumber_code_locs n (Fn t loc vs num_args x1) =
+     let (n,x1) = renumber_code_locs n x1 in
+       (n+2,Fn t (SOME n) vs num_args x1)) /\
+  (renumber_code_locs n (Letrec t loc vs fns x1) =
+     let (m,fns') = renumber_code_locs_list n (MAP SND fns) in
+     let (n,x1) = renumber_code_locs (m+2*LENGTH fns') x1 in
+       (n,Letrec t (SOME m) vs (ZIP (MAP FST fns, fns')) x1)) /\
+  (renumber_code_locs n (Handle t x1 x2) =
+     let (n,x1) = renumber_code_locs n x1 in
+     let (n,x2) = renumber_code_locs n x2 in
+       (n,Handle t x1 x2)) /\
+  (renumber_code_locs n (Call t ticks dest xs) =
+     let (n,xs) = renumber_code_locs_list n xs in
+       (n,Op t (IntOp Add) xs)) (* this case cannot occur *) -/
+def renumber_code_locs_list (n : Nat) : List exp → Nat × List exp
+  | [] => (n,[])
+  | x::xs =>
+    let (n,x) := renumber_code_locs n x
+    let (n,xs) := renumber_code_locs_list n xs
+    (n,x::xs)
+/- HOL4: renumber_code_locs_list n (MAP SND fns) -/
+def Aux.fs (n : Nat) : List (Nat × exp) → Nat × List exp
+  | [] => (n,[])
+  | (_,x)::xs =>
+    let (n,x) := renumber_code_locs n x
+    let (n,xs) := Aux.fs n xs
+    (n,x::xs)
+/- HOL4: Definition renumber_code_locs_def:
+  (renumber_code_locs_list n [] = (n,[])) /\
+  (renumber_code_locs_list n (x::xs) =
+     let (n,x) = renumber_code_locs n x in
+     let (n,xs) = renumber_code_locs_list n xs in
+     (n, x::xs)) /\
+  (renumber_code_locs n (Var t v) = (n,(Var t v))) /\
+  (renumber_code_locs n (If t x1 x2 x3) =
+     let (n,x1) = renumber_code_locs n x1 in
+     let (n,x2) = renumber_code_locs n x2 in
+     let (n,x3) = renumber_code_locs n x3 in
+       (n,If t x1 x2 x3)) /\
+  (renumber_code_locs n (Let t xs x2) =
+     let (n,xs) = renumber_code_locs_list n xs in
+     let (n,x2) = renumber_code_locs n x2 in
+       (n,Let t xs x2)) /\
+  (renumber_code_locs n (Raise t x1) =
+     let (n,x1) = renumber_code_locs n x1 in
+       (n,Raise t x1)) /\
+  (renumber_code_locs n (Tick t x1) =
+     let (n,x1) = renumber_code_locs n x1 in
+       (n,Tick t x1)) /\
+  (renumber_code_locs n (Op t op xs) =
+     let (n,xs) = renumber_code_locs_list n xs in
+       (n,Op t op xs)) /\
+  (renumber_code_locs n (App t loc_opt x1 x2) =
+     let (n,x1) = renumber_code_locs n x1 in
+     let (n,x2) = renumber_code_locs_list n x2 in
+       (n,App t NONE x1 x2)) /\
+  (renumber_code_locs n (Fn t loc vs num_args x1) =
+     let (n,x1) = renumber_code_locs n x1 in
+       (n+2,Fn t (SOME n) vs num_args x1)) /\
+  (renumber_code_locs n (Letrec t loc vs fns x1) =
+     let (m,fns') = renumber_code_locs_list n (MAP SND fns) in
+     let (n,x1) = renumber_code_locs (m+2*LENGTH fns') x1 in
+       (n,Letrec t (SOME m) vs (ZIP (MAP FST fns, fns')) x1)) /\
+  (renumber_code_locs n (Handle t x1 x2) =
+     let (n,x1) = renumber_code_locs n x1 in
+     let (n,x2) = renumber_code_locs n x2 in
+       (n,Handle t x1 x2)) /\
+  (renumber_code_locs n (Call t ticks dest xs) =
+     let (n,xs) = renumber_code_locs_list n xs in
+       (n,Op t (IntOp Add) xs)) (* this case cannot occur *) -/
+def renumber_code_locs (n : Nat) : exp → Nat × exp
+  | .Var t v => (n,.Var t v)
+  | .If t x y z =>
+    let (n,x) := renumber_code_locs n x
+    let (n,y) := renumber_code_locs n y
+    let (n,z) := renumber_code_locs n z
+    (n,.If t x y z)
+  | .Let t xs x =>
+    let (n,xs) := renumber_code_locs_list n xs
+    let (n,x) := renumber_code_locs n x
+    (n,.Let t xs x)
+  | .Raise t x =>
+    let (n,x) := renumber_code_locs n x
+    (n,.Raise t x)
+  | .Tick t x =>
+    let (n,x) := renumber_code_locs n x
+    (n,.Tick t x)
+  | .Op t o xs =>
+    let (n,xs) := renumber_code_locs_list n xs
+    (n,.Op t o xs)
+  | .App t _ x xs =>
+    let (n,x) := renumber_code_locs n x
+    let (n,xs) := renumber_code_locs_list n xs
+    (n,.App t none x xs)
+  | .Fn t _ w a x =>
+    let (n,x) := renumber_code_locs n x
+    (n+2,.Fn t (some n) w a x)
+  | .Letrec t _ w fs x =>
+    let (m,ys) := Aux.fs n fs
+    let (n,x) := renumber_code_locs (m+2*ys.length) x
+    (n,.Letrec t (some m) w (ZIP (fs.map Prod.fst,ys)) x)
+  | .Handle t x y =>
+    let (n,x) := renumber_code_locs n x
+    let (n,y) := renumber_code_locs n y
+    (n,.Handle t x y)
+  | .Call t _ _ xs =>
+    let (n,xs) := renumber_code_locs_list n xs
+    (n,.Op t (.IntOp .Add) xs)
+end
+/- HOL4: Definition compile_inc_def:
+  compile_inc n xs =
+    (* leave space in the naming for the daisy chaining of clos_to_bvl *)
+    let n1 = misc$make_even (n + MAX (LENGTH xs) 1) in
+    let (m,ys) = renumber_code_locs_list n1 xs in
+      (* embed the name of the first free slot (n) in the code *)
+      (* no code will be generated for this pure Const expression *)
+      (m, Op backend_common$None (IntOp (Const (&n))) [] :: ys) -/
+def compile_inc (n : Nat) (xs : List exp) :=
+  let (m,ys) := renumber_code_locs_list (misc.make_even (n + max xs.length 1)) xs
+  (m,Op .None (.IntOp (.Const (Int.ofNat n))) [] :: ys)
+/- HOL4: Definition ignore_table_def:
+  ignore_table f st (code,aux) = let (st',code') = f st code in (st',(code',aux)) -/
+def ignore_table {α β γ δ ε : Type} (f : α → β → γ × δ) (st : α) (p : β × ε) :=
+  let (s,c) := f st p.1
+  (s,c,p.2)
+
+/- HOL4: (∀x y. LENGTH (SND (renumber_code_locs_list x y)) = LENGTH y) ∧
+    (∀(x:num)(y:closLang$exp). T) -/
+theorem renumber_code_locs_length :
+    (∀ x y, List.length (Prod.snd (renumber_code_locs_list x y)) = List.length y) ∧
+      (∀ (x : Nat) (y : exp), True) := by
+  refine ⟨?_, by simp⟩
+  intro n xs
+  induction xs generalizing n <;> simp [renumber_code_locs_list, *]
+
+end clos_number

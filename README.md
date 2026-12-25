@@ -22,8 +22,9 @@ stated and proved in Lean. Helper lemmas are not counted.
 | 3, 5-7 (added) | Theorems of these milestones that HOL4 saves without a name in the script, most of them correctness theorems of translated programs | (modules that end in `Saved`) | 1,123 | 23 Dec 2026 |
 | 8 | Source-to-source compiler passes; type inference is complete; the parser; the interaction-tree semantics | `compile_semantics` ([SourceToSourceProof](lean/CakeML/Compiler/Backend/Proofs/SourceToSourceProof.lean)), `infer_ds_complete` ([InferComplete](lean/CakeML/Compiler/Inference/Proofs/InferComplete.lean)), `parse_prog_correct` ([ParserProof](lean/CakeML/Compiler/Parsing/Proofs/ParserProof.lean)), `itree_semantics` ([AltSemantics](lean/CakeML/Semantics/AltSemantics/Proofs/AltSemantics.lean)) | 1,302 | 23 Dec 2026 |
 | 9 | The compiler passes from source code to flatLang and from there to closLang; the compilation of pattern matching | `source_to_flatProof.compile_semantics` ([SourceToFlatProof](lean/CakeML/Compiler/Backend/Proofs/SourceToFlatProof.lean)), `flat_to_closProof.compile_semantics` ([FlatToClosProof](lean/CakeML/Compiler/Backend/Proofs/FlatToClosProof.lean)), `comp_thm` ([PatternComp](lean/CakeML/Compiler/Backend/PatternMatching/PatternComp.lean)) | 991 | 24 Dec 2026 |
+| 10 | The optimisation passes on closLang (known functions, direct calls, multi-argument functions and others) and the pass from closLang to BVL, the first intermediate language without closures | `clos_to_bvlProof.compile_semantics` ([ClosToBvlProof](lean/CakeML/Compiler/Backend/Proofs/ClosToBvlProof.lean)) | 1,235 | 25 Dec 2026 |
 | 14 | The logic of the Candle theorem prover with overloaded constants; its consistency, given a model of set theory with an infinite set | `hol_consistent` ([HolConsistency](lean/CakeML/Candle/Overloading/Semantics/HolConsistency.lean)), `interpretation_exists_model` (same file) | 1,053 | 24 Dec 2026 |
-| **Total** | | | **10,286** | |
+| **Total** | | | **11,521** | |
 
 Milestone 7 includes 328 theorems that the CakeML translator generates, 60 that a HOL4 script saves in a loop, and 10
 correctness theorems of the monadic translator. Milestone 8 includes 210 theorems that HOL4's `cv` translator generates for
@@ -64,7 +65,7 @@ The first build takes about an hour on a machine with 4 cores and 16 GB of memor
 | `lean/NAMES.tsv` | The Lean name of each HOL4 theorem, constant and type (`-`: not translated). See the note below |
 | `lean/CONVENTIONS.md` | How HOL4 types and notation are written in Lean (the general rules from milestone 1, and those for milestone 2) |
 
-`NAMES.tsv` has 691 theorem names for which there is no Lean theorem; 111 of them are marked `-`. They are defining equations, such as
+`NAMES.tsv` has 782 theorem names for which there is no Lean theorem; 202 of them are marked `-`. They are defining equations, such as
 `head_def`, that HOL4 saves as theorems. In Lean the definition itself has this role, so there is nothing to prove.
 
 Most declarations have a comment with the HOL4 source. Some comments refer to `hol4/export`. That is the text of the
