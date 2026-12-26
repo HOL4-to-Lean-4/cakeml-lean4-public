@@ -358,3 +358,5 @@ gc_shared.heap_address_bij
 gc_shared.heap_element_bij
 gc_shared.gc_state_bij
 word_depth.call_tree_CONS
+stackSem.result_bij
+stackSem.state_bij
