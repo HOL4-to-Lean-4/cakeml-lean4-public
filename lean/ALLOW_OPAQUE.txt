@@ -360,3 +360,13 @@ gc_shared.gc_state_bij
 word_depth.call_tree_CONS
 stackSem.result_bij
 stackSem.state_bij
+bviSem.dest_thunk_ret_bij
+bviSem.exn_or_ret_bij
+bviSem.state_bij
+bvi_tailrec.v_ty_bij
+bvi_tailrec.assoc_op_bij
+bvi_tailrec.num2v_ty_unspecified
+bvi_tailrec.num2assoc_op_unspecified
+bvi.exp_CONS
+bvi_tmc.call_block_CONS
+bvl_to_bvi.config_bij
