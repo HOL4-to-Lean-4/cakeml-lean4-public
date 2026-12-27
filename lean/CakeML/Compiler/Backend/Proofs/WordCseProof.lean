@@ -2163,7 +2163,6 @@ theorem data_inv_insert_pair {α C F : Type} (data : knowledge) (s : wordSem.sta
     (Aux.domain_iff _ _).2 ⟨y, hy⟩
   simpa using (data_inv_insert_to_latest {data with to_canonical := sptree.insert x y tc, to_latest := tl} s y x
     ⟨hi, hydom, hxdom, h.2.2.2.2.2.symm⟩)
-/- [HOL4 proof text removed] -/
 theorem data_inv_move_pairs {α C F : Type} (ps : List (Nat × Nat)) (data : knowledge) (s : wordSem.state α C F) :
   data_inv data s ∧ HOL.ALL_DISTINCT (ps.map Prod.fst) ∧
     HOL.EVERY (fun p => sptree.lookup p.1 data.to_canonical = none ∧ sptree.lookup p.2 data.to_canonical = some p.2 ∧
@@ -2599,7 +2598,6 @@ theorem wf_data_merge (d1 d2 : knowledge) :
   · intro op a ofs v h
     have h' := (hl _ v).1 h
     exact Aux.M13PartF.inter_some.2 ⟨a10 op a ofs v h'.1, b10 op a ofs v h'.2⟩
-/- [HOL4 proof text removed] -/
 theorem wf_data_move_pairs (ps : List (Nat × Nat)) (data : knowledge) :
   wf_data data ∧ HOL.EVERY (fun p => sptree.lookup p.1 data.to_canonical = none ∧
     sptree.lookup p.2 data.to_canonical = some p.2 ∧ HOL.ODD p.1 ∧ HOL.ODD p.2) ps →

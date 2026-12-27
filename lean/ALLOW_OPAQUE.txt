@@ -409,3 +409,4 @@ mips_target.mips_bop_i_unspecified
 riscv_target.riscv_bop_i_unspecified
 riscv_target.riscv_sh_unspecified
 riscv_target.riscv_shv_unspecified
+stack_removeProof.the_SOME_Word_unspecified
