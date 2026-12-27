@@ -7,7 +7,8 @@ receives one update for each finished milestone. The work is not complete, and n
 ## Progress
 
 A milestone is a group of HOL4 theories. Each theory is translated whole, except constants that HOL4 generates by itself and
-that no statement needs (`lean/CONVENTIONS.md`, section 11), and then proved. "Theorems proved" counts the HOL4 theorems that are
+that no statement needs (`lean/CONVENTIONS.md`, section 11), and then proved.
+Milestone 16 is the exception: it holds only the hand-written part of its theories. "Theorems proved" counts the HOL4 theorems that are
 stated and proved in Lean. Helper lemmas are not counted.
 
 | Milestone | What it covers | Main theorem in Lean | Theorems proved | Done |
@@ -28,8 +29,9 @@ stated and proved in Lean. Helper lemmas are not counted.
 | 13 | The last passes on wordLang (common subexpressions, copies, instruction selection, unreachable code), the parallel move algorithm, the semantics of stackLang, and the pass from wordLang to stackLang, which lays out registers and stack frames | `word_to_word_compile_semantics` ([WordToWordProof](lean/CakeML/Compiler/Backend/Proofs/WordToWordProof.lean)), `word_to_stackProof.compile_semantics` ([WordToStackProof](lean/CakeML/Compiler/Backend/Proofs/WordToStackProof.lean)), `word_removal_thm` ([WordElimProof](lean/CakeML/Compiler/Backend/Proofs/WordElimProof.lean)) | 1,097 | 25 Dec 2026 |
 | 14 | The logic of the Candle theorem prover with overloaded constants; its consistency, given a model of set theory with an infinite set | `hol_consistent` ([HolConsistency](lean/CakeML/Candle/Overloading/Semantics/HolConsistency.lean)), `interpretation_exists_model` (same file) | 1,053 | 24 Dec 2026 |
 | 15 | Candle's kernel with overloaded constants: the check for cyclic definitions, the kernel functions and their CakeML code; the verified `compute` function of the standard kernel | `dep_steps_acyclic_sound''` ([HolSyntaxCyclicity](lean/CakeML/Candle/Overloading/Syntax/HolSyntaxCyclicity.lean)), `new_overloading_specification_thm` ([HolKernelProof](lean/CakeML/Candle/Overloading/Monadic/HolKernelProof.lean)), `overloading_candle_kernelProg.candle_prog_thm` ([CandleKernelProg](lean/CakeML/Candle/Overloading/MlKernel/CandleKernelProg.lean)), `overloading_ml_hol_init.kernel_init_thm` ([MlHolInit](lean/CakeML/Candle/Overloading/MlKernel/MlHolInit.lean)), `compute_thm` ([ComputeProof](lean/CakeML/Candle/Prover/Compute/ComputeProof.lean)) | 1,207 | 25 Dec 2026 |
+| 16 | The compiler backend as one function from source code to machine code, the encoders for five processor families, the printers and serialisers of the compiler's data, and the hand-written part of the compiler's translation to CakeML code. 1,042 of its 1,048 hand-written theorems are here; the other six need program terms that are too large for now, or values whose definition HOL4 does not keep. The theorems that HOL4's tools generate for this part are not translated | `to_target_thm` ([BackendPasses](lean/CakeML/Compiler/Backend/BackendPasses.lean)), `encode_backend_config_thm` ([BackendEncDec](lean/CakeML/Compiler/Backend/Serialiser/BackendEncDec.lean)), `x64_config_v_thm` ([X64Prog](lean/CakeML/Compiler/Bootstrap/Translation/X64Prog.lean)) | 1,042 | 27 Dec 2026 |
 | 24 | Candle's standard kernel: the kernel functions and their CakeML code; an inference system with explicit theories ("Little Theories") that proves the same sequents as the standard one | `lift_ctxt_extends_extends'`, `drop_ctxt_extends_extends'` ([LittleTheoriesSyntaxNewSystem](lean/CakeML/Candle/Standard/Syntax/LittleTheories/LittleTheoriesSyntaxNewSystem.lean)), `ml_hol_kernelProg.candle_prog_thm` ([MlHolKernelProg](lean/CakeML/Candle/Standard/MlKernel/MlHolKernelProg.lean)), `ml_hol_init.kernel_init_thm` ([MlHolInit](lean/CakeML/Candle/Standard/MlKernel/MlHolInit.lean)) | 784 | 25 Dec 2026 |
-| **Total** | | | **16,688** | |
+| **Total** | | | **17,730** | |
 
 Milestone 7 includes 328 theorems that the CakeML translator generates, 60 that a HOL4 script saves in a loop, and 10
 correctness theorems of the monadic translator. Milestone 8 includes 210 theorems that HOL4's `cv` translator generates for
@@ -72,7 +74,7 @@ The first build takes between one and one and a half hours on a machine with 4 c
 | `lean/NAMES.tsv` | The Lean name of each HOL4 theorem, constant and type (`-`: not translated). See the note below |
 | `lean/CONVENTIONS.md` | How HOL4 types and notation are written in Lean (the general rules from milestone 1, and those for milestone 2) |
 
-`NAMES.tsv` has 1,132 theorem names for which there is no Lean theorem; 304 of them are marked `-`. They are defining equations, such as
+`NAMES.tsv` has 1,313 theorem names for which there is no Lean theorem; 305 of them are marked `-`. They are defining equations, such as
 `head_def`, that HOL4 saves as theorems. In Lean the definition itself has this role, so there is nothing to prove.
 A constructor is listed without the name of its type: `wordLang.Skip` in the table is `wordLang.prog.Skip` in Lean.
 
