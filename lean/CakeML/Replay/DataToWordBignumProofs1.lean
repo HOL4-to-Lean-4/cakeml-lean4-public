@@ -131,4 +131,4 @@ import Init.SizeOf
 import CakeML.Replay.LoadProofs
 import CakeML.Replay.DataToWordBignumProofs0
 /-! HOL4's own proofs, translated by a program and checked here by Lean's kernel -/
-load_proofs "DataToWordBignumProofs1.proofs"
+load_proofs "DataToWordBignumProofs1.proofs" 12172496290632248790

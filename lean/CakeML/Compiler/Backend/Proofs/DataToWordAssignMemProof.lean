@@ -2662,29 +2662,42 @@ theorem assign_Length {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempty f
               (¬q = some NotEnoughSpace → state_rel c l1 l2 (dataSem.set_var dest v s2) r none locs ∧ q = none) := by
   replayed
 
-/- HOL4: op = MemOp BoundsCheckArray ⇒
-  state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
-  get_vars args s.locals = SOME vals ∧ t.termdep > 1 ∧ do_app op vals x = Rval (v,s2) ⇒
-  ∃q r.
-    evaluate (FST (assign c n l dest op args names_opt),t) = (q,r) ∧
-    (q = SOME NotEnoughSpace ⇒
-     r.ffi = t.ffi ∧ option_le r.stack_max s2.stack_max ∧ (c.gc_kind ≠ None ⇒ ¬s2.safe_for_space)) ∧
-    (q ≠ SOME NotEnoughSpace ⇒ state_rel c l1 l2 (set_var dest v s2) r NONE locs ∧ q = NONE) -/
-theorem assign_BoundsCheckArray {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempty ffi] (op : closLang.op) (c : config) (l1 : Nat) (l2 : Nat) (s : dataSem.state γ ffi) (t : wordSem.state α γ ffi) (locs : List (Nat × Nat)) (names_opt : Option (spt Unit)) (x : dataSem.state γ ffi) (args : List Nat) (vals : List v) (v : dataSem.v) (s2 : dataSem.state γ ffi) (n : Nat) (l : Nat) (dest : Nat) :
-    op = MemOp BoundsCheckArray →
-      state_rel c l1 l2 s t none locs ∧
-          ¬op_requires_names op = (names_opt = none) ∧
-            cut_state_opt names_opt s = some x ∧
-              dataSem.get_vars args (dataSem.state.locals s) = some vals ∧
-                wordSem.state.termdep t > 1 ∧ do_app op vals x = Rval (v, s2) →
-        ∃ q r,
-          evaluate (Prod.fst (assign c n l dest op args names_opt), t) = (q, r) ∧
-            (q = some NotEnoughSpace →
-                wordSem.state.ffi r = wordSem.state.ffi t ∧
-                  option_le (wordSem.state.stack_max r) (dataSem.state.stack_max s2) ∧
-                    (¬data_to_word.recordtype.config.seldef.gc_kind c = None → ¬dataSem.state.safe_for_space s2)) ∧
-              (¬q = some NotEnoughSpace → state_rel c l1 l2 (dataSem.set_var dest v s2) r none locs ∧ q = none) := by
-  replayed
+/- HOL4: assign c secn l dest (MemOp BoundsCheckArray) args names =
+  case args of
+    [] => (Skip,l)
+  | [v1] => (Skip,l)
+  | [v1; v2] =>
+    (list_Seq
+       [Assign 1 (let addr = real_addr c (adjust_var v1); header = Load addr; k = arch_width_bits c.arch_width − c.len_size in ShiftN Lsr header k);
+        Assign 3 (ShiftVar (arch_width_bits c.arch_width) Ror (adjust_var v2) 1);
+        If Lower 3 (Reg 1) (Assign (adjust_var dest) TRUE_CONST) (Assign (adjust_var dest) FALSE_CONST)],l)
+  | v1::v2::v12::v13 => (Skip,l) -/
+theorem assign_BoundsCheckArray (c : config) (secn : Nat) (l : Nat) (dest : Nat) (args : List Nat) (names : Option (spt Unit)) :
+    assign c secn l dest (MemOp BoundsCheckArray) args names =
+      match args with
+      | [] => (Skip, l)
+      | v1 :: v5 =>
+        match v5 with
+        | [] => (Skip, l)
+        | v2 :: v9 =>
+          match v9 with
+          | [] =>
+            (list_Seq
+                [Assign 1
+                    (let addr := data_to_word.real_addr c (adjust_var v1);
+                    let header := Load addr;
+                    let k :=
+                      arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c) -
+                        data_to_word.recordtype.config.seldef.len_size c;
+                    Shift Lsr header (Const (int_of_num k))),
+                  Assign 3
+                    (data_to_word.ShiftVar (arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c)) ast.Ror (adjust_var v2)
+                      1),
+                  If Lower 3 (Reg 1) (Assign (adjust_var dest) (Const (int_of_num 2)))
+                    (Assign (adjust_var dest) (Const (int_of_num 0)))],
+              l)
+          | _ :: _ => (Skip, l) := by
+  rcases args with _ | ⟨a, _ | ⟨b, _ | ⟨d, ds⟩⟩⟩ <;> rfl
 
 /- HOL4: op = MemOp BoundsCheckArray ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -2710,29 +2723,55 @@ theorem assign_BoundsCheckArray_2 {α γ ffi : Type} [Nonempty α] [Nonempty γ]
               (¬q = some NotEnoughSpace → state_rel c l1 l2 (dataSem.set_var dest v s2) r none locs ∧ q = none) := by
   replayed
 
-/- HOL4: (∃leq. op = MemOp (BoundsCheckByte leq)) ⇒
-  state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
-  get_vars args s.locals = SOME vals ∧ t.termdep > 1 ∧ do_app op vals x = Rval (v,s2) ⇒
-  ∃q r.
-    evaluate (FST (assign c n l dest op args names_opt),t) = (q,r) ∧
-    (q = SOME NotEnoughSpace ⇒
-     r.ffi = t.ffi ∧ option_le r.stack_max s2.stack_max ∧ (c.gc_kind ≠ None ⇒ ¬s2.safe_for_space)) ∧
-    (q ≠ SOME NotEnoughSpace ⇒ state_rel c l1 l2 (set_var dest v s2) r NONE locs ∧ q = NONE) -/
-theorem assign_BoundsCheckByte {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempty ffi] (op : closLang.op) (c : config) (l1 : Nat) (l2 : Nat) (s : dataSem.state γ ffi) (t : wordSem.state α γ ffi) (locs : List (Nat × Nat)) (names_opt : Option (spt Unit)) (x : dataSem.state γ ffi) (args : List Nat) (vals : List v) (v : dataSem.v) (s2 : dataSem.state γ ffi) (n : Nat) (l : Nat) (dest : Nat) :
-    (∃ leq, op = MemOp (BoundsCheckByte leq)) →
-      state_rel c l1 l2 s t none locs ∧
-          ¬op_requires_names op = (names_opt = none) ∧
-            cut_state_opt names_opt s = some x ∧
-              dataSem.get_vars args (dataSem.state.locals s) = some vals ∧
-                wordSem.state.termdep t > 1 ∧ do_app op vals x = Rval (v, s2) →
-        ∃ q r,
-          evaluate (Prod.fst (assign c n l dest op args names_opt), t) = (q, r) ∧
-            (q = some NotEnoughSpace →
-                wordSem.state.ffi r = wordSem.state.ffi t ∧
-                  option_le (wordSem.state.stack_max r) (dataSem.state.stack_max s2) ∧
-                    (¬data_to_word.recordtype.config.seldef.gc_kind c = None → ¬dataSem.state.safe_for_space s2)) ∧
-              (¬q = some NotEnoughSpace → state_rel c l1 l2 (dataSem.set_var dest v s2) r none locs ∧ q = none) := by
-  replayed
+/- HOL4: assign c secn l dest (MemOp (BoundsCheckByte leq)) args names =
+  case args of
+    [] => (Skip,l)
+  | [v1] => (Skip,l)
+  | [v1; v2] =>
+    (list_Seq
+       [Assign 1
+          (let
+             addr = real_addr c (adjust_var v1);
+             header = Load addr;
+             extra = if arch_width_bits c.arch_width = 32 then 2 else 3;
+             k = arch_width_bits c.arch_width − c.len_size − extra
+           in
+             Op Sub [ShiftN Lsr header k; Const (&arch_bytes c.arch_width)]); Assign 3 (ShiftVar (arch_width_bits c.arch_width) Ror (adjust_var v2) 1);
+        (if leq then If NotLower 1 (Reg 3) else If Lower 3 (Reg 1)) (Assign (adjust_var dest) TRUE_CONST) (Assign (adjust_var dest) FALSE_CONST)],l)
+  | v1::v2::v12::v13 => (Skip,l) -/
+theorem assign_BoundsCheckByte (c : config) (secn : Nat) (l : Nat) (dest : Nat) (leq : Prop) (args : List Nat) (names : Option (spt Unit)) :
+    assign c secn l dest (MemOp (BoundsCheckByte leq)) args names =
+      match args with
+      | [] => (Skip, l)
+      | v1 :: v5 =>
+        match v5 with
+        | [] => (Skip, l)
+        | v2 :: v9 =>
+          match v9 with
+          | [] =>
+            (list_Seq
+                [Assign 1
+                    (let addr := data_to_word.real_addr c (adjust_var v1);
+                    let header := Load addr;
+                    let extra :=
+                      if arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c) = 32 then 2 else 3;
+                    let k :=
+                      arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c) -
+                          data_to_word.recordtype.config.seldef.len_size c -
+                        extra;
+                    Op asm.Sub
+                      [Shift Lsr header (Const (int_of_num k)),
+                        Const (int_of_num (arch_bytes (data_to_word.recordtype.config.seldef.arch_width c)))]),
+                  Assign 3
+                    (data_to_word.ShiftVar (arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c)) ast.Ror (adjust_var v2)
+                      1),
+                  (if leq then If NotLower 1 (Reg 3) else If Lower 3 (Reg 1))
+                    (Assign (adjust_var dest) (Const (int_of_num 2))) (Assign (adjust_var dest) (Const (int_of_num 0)))],
+              l)
+          | _ :: _ => (Skip, l) := by
+  rcases args with _ | ⟨a, _ | ⟨b, _ | ⟨d, ds⟩⟩⟩ <;> try rfl
+  rcases c with ⟨_, _, _, _, aw⟩
+  cases aw <;> rfl
 
 /- HOL4: (∃leq. op = MemOp (BoundsCheckByte leq)) ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -2766,29 +2805,58 @@ theorem bit_len_lemma {α : Type} [Nonempty α] (k : Nat) :
       n2w ((8 : Nat) * k) := by
   replayed
 
-/- HOL4: op = MemOp BoundsCheckBit ⇒
-  state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
-  get_vars args s.locals = SOME vals ∧ t.termdep > 1 ∧ do_app op vals x = Rval (v,s2) ⇒
-  ∃q r.
-    evaluate (FST (assign c n l dest op args names_opt),t) = (q,r) ∧
-    (q = SOME NotEnoughSpace ⇒
-     r.ffi = t.ffi ∧ option_le r.stack_max s2.stack_max ∧ (c.gc_kind ≠ None ⇒ ¬s2.safe_for_space)) ∧
-    (q ≠ SOME NotEnoughSpace ⇒ state_rel c l1 l2 (set_var dest v s2) r NONE locs ∧ q = NONE) -/
-theorem assign_BoundsCheckBit {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempty ffi] (op : closLang.op) (c : config) (l1 : Nat) (l2 : Nat) (s : dataSem.state γ ffi) (t : wordSem.state α γ ffi) (locs : List (Nat × Nat)) (names_opt : Option (spt Unit)) (x : dataSem.state γ ffi) (args : List Nat) (vals : List v) (v : dataSem.v) (s2 : dataSem.state γ ffi) (n : Nat) (l : Nat) (dest : Nat) :
-    op = MemOp BoundsCheckBit →
-      state_rel c l1 l2 s t none locs ∧
-          ¬op_requires_names op = (names_opt = none) ∧
-            cut_state_opt names_opt s = some x ∧
-              dataSem.get_vars args (dataSem.state.locals s) = some vals ∧
-                wordSem.state.termdep t > 1 ∧ do_app op vals x = Rval (v, s2) →
-        ∃ q r,
-          evaluate (Prod.fst (assign c n l dest op args names_opt), t) = (q, r) ∧
-            (q = some NotEnoughSpace →
-                wordSem.state.ffi r = wordSem.state.ffi t ∧
-                  option_le (wordSem.state.stack_max r) (dataSem.state.stack_max s2) ∧
-                    (¬data_to_word.recordtype.config.seldef.gc_kind c = None → ¬dataSem.state.safe_for_space s2)) ∧
-              (¬q = some NotEnoughSpace → state_rel c l1 l2 (dataSem.set_var dest v s2) r none locs ∧ q = none) := by
-  replayed
+/- HOL4: assign c secn l dest (MemOp BoundsCheckBit) args names =
+  case args of
+    [] => (Skip,l)
+  | [v1] => (Skip,l)
+  | [v1; v2] =>
+    (list_Seq
+       [Assign 1
+          (let
+             addr = real_addr c (adjust_var v1);
+             header = Load addr;
+             extra = if arch_width_bits c.arch_width = 32 then 2 else 3;
+             k = arch_width_bits c.arch_width − c.len_size − extra
+           in
+             ShiftN Lsl (Op Sub [ShiftN Lsr header k; Const (&arch_bytes c.arch_width)]) 3);
+        Assign 3 (ShiftVar (arch_width_bits c.arch_width) Ror (adjust_var v2) 1);
+        If Lower 3 (Reg 1) (Assign (adjust_var dest) TRUE_CONST) (Assign (adjust_var dest) FALSE_CONST)],l)
+  | v1::v2::v12::v13 => (Skip,l) -/
+theorem assign_BoundsCheckBit (c : config) (secn : Nat) (l : Nat) (dest : Nat) (args : List Nat) (names : Option (spt Unit)) :
+    assign c secn l dest (MemOp BoundsCheckBit) args names =
+      match args with
+      | [] => (Skip, l)
+      | v1 :: v5 =>
+        match v5 with
+        | [] => (Skip, l)
+        | v2 :: v9 =>
+          match v9 with
+          | [] =>
+            (list_Seq
+                [Assign 1
+                    (let addr := data_to_word.real_addr c (adjust_var v1);
+                    let header := Load addr;
+                    let extra :=
+                      if arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c) = 32 then 2 else 3;
+                    let k :=
+                      arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c) -
+                          data_to_word.recordtype.config.seldef.len_size c -
+                        extra;
+                    Shift Lsl
+                      (Op asm.Sub
+                        [Shift Lsr header (Const (int_of_num k)),
+                          Const (int_of_num (arch_bytes (data_to_word.recordtype.config.seldef.arch_width c)))])
+                      (Const (int_of_num 3))),
+                  Assign 3
+                    (data_to_word.ShiftVar (arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c)) ast.Ror (adjust_var v2)
+                      1),
+                  If Lower 3 (Reg 1) (Assign (adjust_var dest) (Const (int_of_num 2)))
+                    (Assign (adjust_var dest) (Const (int_of_num 0)))],
+              l)
+          | _ :: _ => (Skip, l) := by
+  rcases args with _ | ⟨a, _ | ⟨b, _ | ⟨d, ds⟩⟩⟩ <;> try rfl
+  rcases c with ⟨_, _, _, _, aw⟩
+  cases aw <;> rfl
 
 /- HOL4: op = MemOp BoundsCheckBit ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧

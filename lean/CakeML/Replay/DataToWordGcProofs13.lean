@@ -158,4 +158,4 @@ import Init.WF
 import CakeML.Replay.LoadProofs
 import CakeML.Replay.DataToWordGcProofs12
 /-! HOL4's own proofs, translated by a program and checked here by Lean's kernel -/
-load_proofs "DataToWordGcProofs13.proofs"
+load_proofs "DataToWordGcProofs13.proofs" 6039374376591911469

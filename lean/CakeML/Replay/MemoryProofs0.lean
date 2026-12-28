@@ -181,4 +181,4 @@ import Init.WF
 import CakeML.Replay.LoadProofs
 import CakeML.Replay.GcSharedSteps0
 /-! HOL4's own proofs, translated by a program and checked here by Lean's kernel -/
-load_proofs "MemoryProofs0.proofs"
+load_proofs "MemoryProofs0.proofs" 6346350203828992286

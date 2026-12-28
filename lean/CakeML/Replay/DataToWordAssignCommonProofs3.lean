@@ -128,4 +128,4 @@ import Init.SimpLemmas
 import CakeML.Replay.LoadProofs
 import CakeML.Replay.DataToWordAssignCommonProofs2
 /-! HOL4's own proofs, translated by a program and checked here by Lean's kernel -/
-load_proofs "DataToWordAssignCommonProofs3.proofs"
+load_proofs "DataToWordAssignCommonProofs3.proofs" 6385687276213603891

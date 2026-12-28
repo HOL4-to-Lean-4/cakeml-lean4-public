@@ -121,4 +121,4 @@ import Init.WF
 import CakeML.Replay.LoadProofs
 import CakeML.Replay.DataToWordAssignMemProofs29
 /-! HOL4's own proofs, translated by a program and checked here by Lean's kernel -/
-load_proofs "DataToWordAssignMemProofs30.proofs"
+load_proofs "DataToWordAssignMemProofs30.proofs" 5112526475970170983

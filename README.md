@@ -51,8 +51,8 @@ the days when each milestone was finished or added to the library.
 - Lean checks every proof. There is no `sorry`. The theorems use only Lean's standard axioms: `propext`,
   `Classical.choice` and `Quot.sound`.
 - Definitions and statements are translated from HOL4. Most proofs are new and were written for Lean. In milestones 18 and 19,
-  1,738 theorems (`by replayed` or `by replayed_by_kernel`) have HOL4's own proof, recorded step by step and translated by a program. Lean's tactics `omega` and `grind`
-  prove many facts about numbers in it again, because HOL4's record of them is very long. These proofs lie in the
+  1,731 theorems (`by replayed` or `by replayed_by_kernel`) have HOL4's own proof, recorded step by step and translated by a program. Lean's tactics `omega` and `grind`
+  prove many facts about numbers in it again, because HOL4's record of them is very long. Where such a proof uses a lemma of an earlier milestone, it can use the Lean proof of that lemma in this library. These proofs lie in the
   `.proofs` files of `lean/CakeML/Replay/`. `ProofForm.lean` there explains the idea of the format, and
   `LoadProofs.lean` reads it. Lean's kernel checks every step when the files are
   loaded, so neither the program nor the files need to be trusted.
@@ -86,6 +86,9 @@ The first build takes an estimated two and a half hours on a machine with 4 core
 
 `NAMES.tsv` has 1,313 theorem names for which there is no Lean theorem; 305 of them are marked `-`. They are defining equations, such as
 `head_def`, that HOL4 saves as theorems. In Lean the definition itself has this role, so there is nothing to prove.
+Some HOL4 scripts use one theorem name twice. HOL4 then exports only the later theorem. Where the table tells the two apart, `theory$X` is the exported theorem
+(in Lean mostly `X_2`), and `theory$X@N` is the earlier one, at line N of the script (in Lean mostly `X`). Until 28 December 2026 the Lean theorem for the earlier one had the statement of
+the later one in nine cases, all in milestones 18 to 20. Now each has its own statement and proof.
 A constructor is listed without the name of its type: `wordLang.Skip` in the table is `wordLang.prog.Skip` in Lean.
 
 Most declarations have a comment with the HOL4 source; some of these comments shorten it, summarise it or give only its name. Some comments refer to `hol4/export`. That is the text of the

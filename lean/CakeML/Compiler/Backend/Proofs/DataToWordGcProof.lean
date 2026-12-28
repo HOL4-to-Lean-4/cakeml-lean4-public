@@ -609,26 +609,24 @@ theorem word_ml_inv_get_var_IMP_lemma {α β γ : Type} [Nonempty α] [Nonempty 
         (APPEND (APPEND [(x, w)] (join_env ll (toAList (inter (wordSem.state.locals t) (adjust_set ll))))) envs) := by
   replayed
 
-/- HOL4: ∀x1 ts t sp1 sp s refs n1 limit heap gens envs c be a x1'.
-    word_ml_inv (heap,be,a,sp,sp1,gens) limit ts c refs
-      (join_env s.locals (toAList (inter t.locals (adjust_set s.locals))) ++ envs) ∧ get_var n1 s.locals = SOME x1 ∧
-    get_var (adjust_var n1) t = SOME x1' ⇒
-    word_ml_inv (heap,be,a,sp,sp1,gens) limit ts c refs
-      ((x1,x1')::(join_env s.locals (toAList (inter t.locals (adjust_set s.locals))) ++ envs)) -/
-theorem word_ml_inv_get_var_IMP {α β γ δ ε : Type} [Nonempty α] [Nonempty β] [Nonempty γ] [Nonempty δ] [Nonempty ε] (x1 : v) (ts : Nat) (t : wordSem.state α δ ε) (sp1 : Nat) (sp : Nat) (s : dataSem.state β γ) (refs : spt (ref v)) (n1 : Nat) (limit : Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (gens : gen_state) (envs : List (v × word_loc α)) (c : config) (be : Prop) (a : Nat) (x1' : word_loc α) :
+/- HOL4: word_ml_inv (heap,be,a,sp,sp1,gens) limit ts c refs (join_env s.locals (toAList (inter t.locals (adjust_set s.locals))) ++ envs) ∧
+  get_var n s.locals = SOME x ∧ get_var (adjust_var n) t = SOME w ⇒
+  word_ml_inv (heap,be,a,sp,sp1,gens) limit ts c refs ([(x,w)] ++ join_env s.locals (toAList (inter t.locals (adjust_set s.locals))) ++ envs) -/
+theorem word_ml_inv_get_var_IMP {ε δ γ β α : Type} [Nonempty α] (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (be : Prop) (a : Nat) (sp : Nat) (sp1 : Nat) (gens : gen_state) (limit : Nat) (ts : Nat) (c : config) (refs : spt (ref v)) (s : dataSem.state β γ) (t : wordSem.state α δ ε) (envs : List (v × word_loc α)) (n : Nat) (x : v) (w : word_loc α) :
     word_ml_inv (heap, be, a, sp, sp1, gens) limit ts c refs
           (APPEND
             (join_env (dataSem.state.locals s)
               (toAList (inter (wordSem.state.locals t) (adjust_set (dataSem.state.locals s)))))
             envs) ∧
-        dataSem.get_var n1 (dataSem.state.locals s) = some x1 ∧ wordSem.get_var (adjust_var n1) t = some x1' →
+        dataSem.get_var n (dataSem.state.locals s) = some x ∧ wordSem.get_var (adjust_var n) t = some w →
       word_ml_inv (heap, be, a, sp, sp1, gens) limit ts c refs
-        ((x1, x1') ::
-          APPEND
+        (APPEND
+          (APPEND [(x, w)]
             (join_env (dataSem.state.locals s)
-              (toAList (inter (wordSem.state.locals t) (adjust_set (dataSem.state.locals s)))))
-            envs) := by
-  replayed
+              (toAList (inter (wordSem.state.locals t) (adjust_set (dataSem.state.locals s))))))
+          envs) := by
+  exact word_ml_inv_lookup heap be a sp sp1 gens limit ts c refs []
+    (dataSem.state.locals s) (wordSem.state.locals t) envs n x w
 
 /- HOL4: word_ml_inv (heap,be,a,sp,sp1,gens) limit ts c refs (join_env ll (toAList (inter t.locals (adjust_set ll))) ++ envs) ∧
   get_vars n ll = SOME x ∧ get_vars (MAP adjust_var n) t = SOME w ⇒
@@ -3945,14 +3943,31 @@ theorem word_gen_gc_move_roots_IMP_FILTER0 {α : Type} [Nonempty α] (ws : List 
         (FILTER isWord ws2, i2, pa2, ib2, pb2, m2, c2) := by
   replayed
 
-/- HOL4: ∀ws i pa old m dm gs rs ws2 i2 pa2 m2 c2 c.
-    word_gen_gc_partial_move_roots c (FILTER isWord ws,i,pa,old,m,dm,gs,rs) = (ws2,i2,pa2,m2,c2) ∧ EVERY loc_ok ws ⇒
-    word_gen_gc_partial_move_roots c (ws,i,pa,old,m,dm,gs,rs) = (loc_merge ws ws2,i2,pa2,m2,c2) -/
-theorem word_gen_gc_partial_move_roots_IMP_FILTER {α : Type} [Nonempty α] (ws : List (word_loc α)) (i : word α) (pa : word α) (old : word α) (m : word α → word_loc α) (dm : word α → Prop) (gs : word α) (rs : word α) (ws2 : List (word_loc α)) (i2 : word α) (pa2 : word α) (m2 : word α → word_loc α) (c2 : Prop) (c : config) :
-    word_gen_gc_partial_move_roots c (FILTER isWord ws, i, pa, old, m, dm, gs, rs) = (ws2, i2, pa2, m2, c2) ∧
-        EVERY loc_ok ws →
-      word_gen_gc_partial_move_roots c (ws, i, pa, old, m, dm, gs, rs) = (loc_merge ws ws2, i2, pa2, m2, c2) := by
-  replayed
+/- HOL4: ∀ws i pa ib pb old m dm ws2 i2 pa2 ib2 pb2 m2 c2 c.
+    word_gen_gc_partial_move_roots c (ws,i,pa,old,m,dm,gs,rs) = (ws2,i2,pa2,m2,c2) ∧ EVERY loc_ok ws ⇒
+    word_gen_gc_partial_move_roots c (FILTER isWord ws,i,pa,old,m,dm,gs,rs) = (FILTER isWord ws2,i2,pa2,m2,c2) -/
+theorem word_gen_gc_partial_move_roots_IMP_FILTER {ε δ γ β α : Type} (gs : word α) (rs : word α) (ws : List (word_loc α)) (i : word α) (pa : word α) (ib : β) (pb : γ) (old : word α) (m : word α → word_loc α) (dm : word α → Prop) (ws2 : List (word_loc α)) (i2 : word α) (pa2 : word α) (ib2 : δ) (pb2 : ε) (m2 : word α → word_loc α) (c2 : Prop) (c : config) :
+    word_gen_gc_partial_move_roots c (ws, i, pa, old, m, dm, gs, rs) = (ws2, i2, pa2, m2, c2) ∧ EVERY loc_ok ws →
+      word_gen_gc_partial_move_roots c (FILTER isWord ws, i, pa, old, m, dm, gs, rs) =
+        (FILTER isWord ws2, i2, pa2, m2, c2) := by
+  rintro ⟨h, ok⟩
+  have filtered :
+      word_gen_gc_partial_move_roots.go c old dm gs rs (FILTER isWord ws) i pa m =
+        (FILTER isWord (word_gen_gc_partial_move_roots.go c old dm gs rs ws i pa m).1,
+          (word_gen_gc_partial_move_roots.go c old dm gs rs ws i pa m).2) := by
+    clear h
+    induction ws generalizing i pa m with
+    | nil => rfl
+    | cons x xs ih =>
+      cases x with
+      | Loc a b =>
+        simp only [EVERY, loc_ok] at ok
+        simp [FILTER, isWord, word_gen_gc_partial_move_roots.go, word_gen_gc_partial_move, ok.1, ih (ok := ok.2)]
+      | Word w =>
+        simp [FILTER, isWord, word_gen_gc_partial_move_roots.go, ih (ok := ok.2)]
+        exact (Aux.M12PartG.partial_move_root_relation c (.Word w) i pa old m dm gs rs).1.mp trivial
+  simp only [word_gen_gc_partial_move_roots] at h ⊢
+  rw [filtered, h]
 
 /- HOL4: word_gc_fun c (xs,m,dm,s) = SOME (stack1,m1,s1) ∧ EVERY loc_ok xs ⇒
   word_gc_fun c (FILTER isWord xs,m,dm,s) = SOME (FILTER isWord stack1,m1,s1) -/

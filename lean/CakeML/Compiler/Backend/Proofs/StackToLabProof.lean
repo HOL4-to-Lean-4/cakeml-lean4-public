@@ -1177,9 +1177,9 @@ theorem compile_jump_correct {α γ ffi : Type} (pc : Nat) (code : List sec) (de
     simp only [dest_to_loc', hp] at hl
     simp only [compile_jump, hp, hl]
 
-/- HOL4: ∀p. 1 ≤ next_lab p 1 ∧ 2 ≤ next_lab p 2 -/
-theorem next_lab_non_zero (p : stackLang.prog) : 1 ≤ next_lab p 1 ∧ 2 ≤ next_lab p 2 := by
-  exact ⟨(Aux.M20PartL.bound p 1 (0,0)).1,(Aux.M20PartL.bound p 2 (0,0)).1⟩
+/- HOL4: ∀p. 2 ≤ next_lab p 2 -/
+theorem next_lab_non_zero (p : stackLang.prog) : 2 ≤ next_lab p 2 := by
+  exact (Aux.M20PartL.bound p 2 (0,0)).1
 
 /- HOL4: ∀t p n nl cs bs.
     EVERY (λ(l1,l2). l1 = n ∧ l2 ≠ 0 ∧ l2 ≠ 1) (extract_labels p) ∧ ALL_DISTINCT (extract_labels p) ∧ ¬t ∧
@@ -1204,14 +1204,14 @@ theorem stack_to_lab_lab_pres (t : Prop) (p : stackLang.prog) (n : Nat) (nl : Na
   rintro ⟨hv,hd,ht,hm⟩
   have hl := flatten_leq t p n nl cs bs
   have h := Aux.M20PartL.flattened t p n nl cs bs ⟨hv,hd⟩ hm
-    (Nat.le_trans (next_lab_non_zero p).2 hm) hl
+    (Nat.le_trans (next_lab_non_zero p) hm) hl
   refine ⟨Aux.M20PartL.every.mpr ?_,h.1,?_,hl⟩
   · rintro ⟨a,b⟩ hx
     obtain ⟨ha,hb,_,hc⟩ := h.2 _ hx
     refine ⟨ha,hb,?_⟩
     rcases hc with hs | hk | hh
     · exact (Aux.M20PartL.every.mp hv _ hs).2.2
-    · have := (next_lab_non_zero p).2
+    · have := (next_lab_non_zero p)
       change nl ≤ b at hk
       omega
     · exact (ht hh.1).elim
@@ -1240,7 +1240,7 @@ theorem stack_to_lab_lab_pres_T (t : Prop) (p : stackLang.prog) (n : Nat) (nl : 
   rintro ⟨hv,hd,_,hm⟩
   have hl := flatten_leq t p n nl cs bs
   have h := Aux.M20PartL.flattened t p n nl cs bs ⟨hv,hd⟩ hm
-    (Nat.le_trans (next_lab_non_zero p).2 hm) hl
+    (Nat.le_trans (next_lab_non_zero p) hm) hl
   refine ⟨Aux.M20PartL.every.mpr ?_,h.1,?_,hl⟩
   · intro x hx
     exact ⟨(h.2 x hx).1,(h.2 x hx).2.1⟩
@@ -1279,7 +1279,7 @@ theorem prog_to_section_labels_ok (prog : List (Nat × stackLang.prog × metadat
     intro s hs
     obtain ⟨⟨n,p,md⟩,hp,rfl⟩ := List.mem_map.mp hs
     exact Aux.M20PartL.sectionGood p n md (Aux.M20PartL.every.mp h _ hp)
-      (next_lab_non_zero p).2 (fun t => flatten_leq t p n _ [] [])
+      (next_lab_non_zero p) (fun t => flatten_leq t p n _ [] [])
       (flatten_T_F p n _ [] [])
 
 /- HOL4: ∀bs n. ¬MEM (find_lab n bs) bs ⇒ find_lab n bs = 0 -/
@@ -1716,7 +1716,7 @@ theorem MAP_FST_compile_compile (aw : arch_width) (jump : Prop) (off : Int × In
 
 /- HOL4: ∀p. 1 ≤ next_lab p 1 ∧ 2 ≤ next_lab p 2 -/
 theorem next_lab_non_zero_2 (p : stackLang.prog) : 1 ≤ next_lab p 1 ∧ 2 ≤ next_lab p 2 := by
-  exact next_lab_non_zero p
+  exact ⟨(Aux.M20PartL.bound p 1 (0,0)).1,(Aux.M20PartL.bound p 2 (0,0)).1⟩
 
 /- HOL4: MAP (λs. case s of Section n v v3 => n) (MAP prog_to_section prog) = MAP FST prog -/
 theorem MAP_prog_to_section_FST_2 (prog : List (Nat × stackLang.prog × metadata)) :
@@ -1757,21 +1757,34 @@ theorem stack_to_lab_compile_lab_pres (prog : List (Nat × stackLang.prog × met
   rw [stack_namesProof.MAP_FST_compile, MAP_FST_compile_compile]
   exact Aux.M20PartM.distinct _ d fresh
 
-/- HOL4: full_make_init aw stack_conf data_conf max_heap sp offset bitmaps code t save_regs data_sp coracle = (s,opt) ∧
-  good_dimindex (:α) ∧ arch_width_bits aw = dimindex (:α) ∧
-  t.code = compile aw stack_conf data_conf max_heap sp offset code ∧
-  t.compile_oracle =
-  (λn. (let (c,p,b) = coracle n in (c,compile_no_stubs aw stack_conf.reg_names stack_conf.jump offset sp p))) ∧
-  ¬t.failed ∧ memory_assumption stack_conf.reg_names bitmaps data_sp t ∧ max_stack_alloc ≤ max_heap ∧
-  t.link_reg ∉ save_regs ∧ t.pc = 0 ∧ (∀k i n. k ∈ save_regs ⇒ t.io_regs n i k = NONE) ∧
-  (∀k n. k ∈ save_regs ⇒ t.cc_regs n k = NONE) ∧ (∀x. x ∈ t.mem_domain ⇒ w2n x MOD (dimindex (:α) DIV 8) = 0) ∧
-  (∀x. x ∈ t.shared_mem_domain ⇒ w2n x MOD (dimindex (:α) DIV 8) = 0) ∧ good_code sp code ∧
-  (∀n. good_code sp (FST (SND (coracle n)))) ∧ 10 ≤ sp ∧
-  EVERY (λr. find_name stack_conf.reg_names (r + sp − 2) ∈ save_regs) [2; 3; 4] ∧
-  find_name stack_conf.reg_names 4 = t.len2_reg ∧ find_name stack_conf.reg_names 3 = t.ptr2_reg ∧
-  find_name stack_conf.reg_names 2 = t.len_reg ∧ find_name stack_conf.reg_names 1 = t.ptr_reg ∧
-  find_name stack_conf.reg_names 0 = t.link_reg ∧ find_name stack_conf.reg_names PERMUTES 𝕌(:num) ⇒
-  opt ≠ NONE ∧ (semantics InitGlobals_location s ≠ Fail ⇒ semantics t = semantics InitGlobals_location s) -/
+/- HOL4: full_make_init aw stack_conf data_conf max_heap sp offset
+    (bitmaps:'a word list) code t save_regs data_sp coracle = (s,opt) ∧
+   good_dimindex(:'a) ∧ arch_width_bits aw = dimindex (:'a) ∧
+   t.code = stack_to_lab$compile aw stack_conf data_conf max_heap sp offset code ∧
+   t.compile_oracle = (λn.
+     let (c,p,b) = coracle n in
+       (c,compile_no_stubs aw stack_conf.reg_names stack_conf.jump offset sp p)) ∧
+   ¬t.failed ∧
+   memory_assumption stack_conf.reg_names bitmaps data_sp t ∧
+   max_stack_alloc ≤ max_heap ∧
+   t.link_reg ∉ save_regs ∧ t.pc = 0 ∧
+   (∀k i n. k ∈ save_regs ⇒ t.io_regs n i k = NONE) ∧
+   (∀k n. k ∈ save_regs ⇒ t.cc_regs n k = NONE) ∧
+   (∀x. x ∈ t.mem_domain ⇒ w2n x MOD (dimindex(:'a) DIV 8) = 0) ∧
+   (∀x. x ∈ t.shared_mem_domain ⇒ w2n x MOD (dimindex(:'a) DIV 8) = 0) ∧
+   good_code sp code ∧
+   (∀n. good_code sp (FST(SND(coracle n)))) ∧
+   10 <= sp ∧
+   EVERY (λr. (find_name stack_conf.reg_names (r+sp-2)) ∈ save_regs) [2;3;4] ∧
+   find_name stack_conf.reg_names 4 = t.len2_reg ∧
+   find_name stack_conf.reg_names 3 = t.ptr2_reg ∧
+   find_name stack_conf.reg_names 2 = t.len_reg ∧
+   find_name stack_conf.reg_names 1 = t.ptr_reg ∧
+   find_name stack_conf.reg_names 0 = t.link_reg ∧
+   BIJ (find_name stack_conf.reg_names) UNIV UNIV
+   ⇒
+   Abbrev (opt <> NONE /\ (semantics InitGlobals_location s ≠ Fail ⇒
+   semantics t = semantics InitGlobals_location s)) -/
 theorem full_make_init_semantics {α β γ : Type} [Nonempty β] [Nonempty γ] (aw : arch_width) (stack_conf : stack_to_lab.config) (data_conf : data_to_word.config) (max_heap : Nat) (sp : Nat) (offset : Int × Int) (bitmaps : List (word α)) (code : List (Nat × stackLang.prog × metadata)) (t : labSem.state α β γ) (save_regs : Nat → Prop) (data_sp : Nat) (coracle : Nat → β × List (Nat × stackLang.prog × metadata) × List (word α)) (s : stackSem.state α β γ) (opt : Option (stackSem.state α β γ)) :
     full_make_init aw stack_conf data_conf max_heap sp offset bitmaps code t save_regs data_sp coracle = (s, opt) ∧
         good_dimindex α ∧
@@ -1815,9 +1828,10 @@ theorem full_make_init_semantics {α β γ : Type} [Nonempty β] [Nonempty γ] (
                                                       (tlookup
                                                         (stack_to_lab.recordtype.config.seldef.reg_names stack_conf))
                                                       UNIV UNIV →
-      ¬opt = none ∧
+      HOL.Abbrev (¬opt = none ∧
         (¬stackSem.semantics InitGlobals_location s = Fail →
-          labSem.semantics t = stackSem.semantics InitGlobals_location s) := by
+          labSem.semantics t = stackSem.semantics InitGlobals_location s)) := by
+  unfold HOL.Abbrev
   rintro ⟨init,gd,width,codeEq,oracleEq,failed,mem,heap,link,pc,io,cc,align,shAlign,
     good,oracleGood,hsp,save,r4,r3,r2,r1,r0,bij⟩
   letI : Nonempty α := Aux.M20PartM.widthNonempty gd

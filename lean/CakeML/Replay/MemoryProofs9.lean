@@ -179,6 +179,9 @@ import Init.SimpLemmas
 import Init.SizeOf
 import Init.WF
 import CakeML.Replay.LoadProofs
-import CakeML.Replay.MemoryProofs8
+import CakeML.Replay.MemoryProofs4
+import CakeML.Replay.MemoryProofs5
+import CakeML.Replay.MemoryProofs6
+import CakeML.Replay.MemoryProofs7
 /-! HOL4's own proofs, translated by a program and checked here by Lean's kernel -/
-load_proofs "MemoryProofs9.proofs"
+load_proofs "MemoryProofs9.proofs" 12757302428525455683

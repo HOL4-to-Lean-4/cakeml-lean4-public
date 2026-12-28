@@ -251,9 +251,13 @@ def readProofs2 (f : System.FilePath) : CommandElabM Nat := do
   setEnv env
   return n
 
-elab "load_proofs " s:str : command => do
+/-- `load_proofs "FILE" CHECKSUM`: the number is the checksum of FILE (a program writes it). Lake builds a module again only
+when its Lean file changes, so the number has to change with the proofs. -/
+elab "load_proofs " s:str n:num : command => do
   let mut f : System.FilePath := s.getString
   if f.isRelative then if let some d := (System.FilePath.mk (← getFileName)).parent then if ← (d / f).pathExists then f := d / f
+  let sum := (← IO.FS.readBinFile f).hash.toNat
+  unless sum == n.getNat do throwErrorAt n "{f} has the checksum {sum}: it isn't the file that this module was written for"
   let h ← IO.FS.withFile f .read fun h => h.read 11
   logInfo m!"{← if h == "HOL4proofs2".toUTF8 then readProofs2 f else readProofs f} declarations checked"
 

@@ -52,4 +52,4 @@ import Init.SizeOf
 import Init.WF
 import CakeML.Replay.LoadProofs
 /-! HOL4's own proofs, translated by a program and checked here by Lean's kernel -/
-load_proofs "CopyingGcProofs0.proofs"
+load_proofs "CopyingGcProofs0.proofs" 9713654340916583082

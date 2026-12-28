@@ -2,7 +2,7 @@ import CakeML.Compiler.Backend.Proofs.DataToWordMemoryProofDefs
 import CakeML.Prelude.M18Library
 import CakeML.Prelude.M19Library
 import CakeML.Prelude.Numerals
-import CakeML.Replay.MemoryProofs33
+import CakeML.Replay.MemoryProofs60
 import CakeML.Replay.ReplayedByKernel
 import CakeML.Aux.M18PartG.Memory
 import CakeML.Aux.M18PartK.ByteArray
@@ -661,12 +661,18 @@ theorem heap_lookup_expand_eq_SOME {α β : Type} [Nonempty α] [Nonempty β] (a
     (heap_lookup a (APPEND heap (heap_expand n)) = some (heap_element.DataElement ys l d)) =
       (heap_lookup a heap = some (heap_element.DataElement ys l d)) := by replayed
 
-/- HOL4: ∀n a sp b.
-    isSomeDataElement (heap_lookup n (a ++ [Unused sp] ++ b)) ⇒
-    n < heap_length a ∨ el_length (Unused sp) + heap_length a ≤ n -/
-theorem isSomeDataElement_heap_lookup {α β γ δ : Type} [Nonempty α] [Nonempty β] [Nonempty γ] [Nonempty δ] (n : Nat) (a : List (heap_element α β)) (sp : Nat) (b : List (heap_element α β)) :
-    isSomeDataElement (heap_lookup n (APPEND (APPEND a [heap_element.Unused sp]) b)) →
-      n < heap_length a ∨ el_length (heap_element.Unused sp : heap_element γ δ) + heap_length a ≤ n := by replayed
+/- HOL4: isSomeDataElement (heap_lookup a (heap ++ heap_expand n)) ⇔ isSomeDataElement (heap_lookup a heap) -/
+theorem isSomeDataElement_heap_lookup {β α : Type} (a : Nat) (heap : List (heap_element α β)) (n : Nat) :
+    isSomeDataElement (heap_lookup a (APPEND heap (heap_expand n))) = isSomeDataElement (heap_lookup a heap) := by
+  induction heap generalizing a with
+  | nil => cases n <;> cases a <;> simp [APPEND, heap_expand, heap_lookup, isSomeDataElement]
+  | cons x xs ih =>
+    simp only [APPEND, List.cons_append, heap_lookup]
+    split
+    · rfl
+    split
+    · rfl
+    exact ih _
 
 /- HOL4: gc_related f heap (heap2 ++ heap_expand n) ⇔ gc_related f heap heap2 -/
 theorem gc_related_APPEND_heap_expand {α β : Type} [Nonempty α] [Nonempty β] (f : fmap Nat Nat) (heap : List (heap_element α β)) (heap2 : List (heap_element α β)) (n : Nat) :
@@ -1095,16 +1101,20 @@ theorem list_to_v_get_refs (xs : List v) (t : v) (r : Nat) (ts : Nat) :
 /- HOL4: ∀conf v refs x f tf hs ha hb sp.
     0 < heap_length hs ∧ heap_length hs ≤ sp ∧ v_inv conf v refs (x,f,tf,ha ++ heap_expand sp ++ hb) ⇒
     v_inv conf v refs (x,f,tf,ha ++ hs ++ heap_expand (sp − heap_length hs) ++ hb) -/
-theorem v_inv_lemma {α : Type} [Nonempty α] (conf : config) (v : dataSem.v) (refs : spt (ref dataSem.v)) (x : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (hs : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ha : List (heap_element (word_loc α) (tag × List (word_loc α)))) (hb : List (heap_element (word_loc α) (tag × List (word_loc α)))) (sp : Nat) :
-    0 < heap_length hs ∧ heap_length hs ≤ sp ∧ v_inv conf v refs (x, f, tf, APPEND (APPEND ha (heap_expand sp)) hb) →
-      v_inv conf v refs (x, f, tf, APPEND (APPEND (APPEND ha hs) (heap_expand (sp - heap_length hs))) hb) := by replayed
-
-/- HOL4: ∀conf v refs x f tf hs ha hb sp.
-    0 < heap_length hs ∧ heap_length hs ≤ sp ∧ v_inv conf v refs (x,f,tf,ha ++ heap_expand sp ++ hb) ⇒
-    v_inv conf v refs (x,f,tf,ha ++ hs ++ heap_expand (sp − heap_length hs) ++ hb) -/
 theorem v_inv_lemma_2 {α : Type} [Nonempty α] (conf : config) (v : dataSem.v) (refs : spt (ref dataSem.v)) (x : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (hs : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ha : List (heap_element (word_loc α) (tag × List (word_loc α)))) (hb : List (heap_element (word_loc α) (tag × List (word_loc α)))) (sp : Nat) :
     0 < heap_length hs ∧ heap_length hs ≤ sp ∧ v_inv conf v refs (x, f, tf, APPEND (APPEND ha (heap_expand sp)) hb) →
       v_inv conf v refs (x, f, tf, APPEND (APPEND (APPEND ha hs) (heap_expand (sp - heap_length hs))) hb) := by replayed
+
+/- HOL4: ∀ck v refs y x f tf.
+    v_inv conf v refs (x,f,tf,ha ++ heap_expand sp ++ hb) ⇒
+    0 < heap_length hs ∧ heap_length hs ≤ sp ⇒
+    v_inv_ck ck conf v refs (x,f,tf,ha ++ hs ++ heap_expand (sp − heap_length hs) ++ hb) -/
+theorem v_inv_lemma {β α : Type} [Nonempty β] (conf : config) (ha : List (heap_element (word_loc β) (tag × List (word_loc β)))) (sp : Nat) (hb : List (heap_element (word_loc β) (tag × List (word_loc β)))) (hs : List (heap_element (word_loc β) (tag × List (word_loc β)))) (ck : Nat) (v : dataSem.v) (refs : spt (ref dataSem.v)) (y : α) (x : heap_address (word_loc β)) (f : fmap Nat Nat) (tf : fmap Nat Nat) :
+    v_inv conf v refs (x, f, tf, APPEND (APPEND ha (heap_expand sp)) hb) →
+      0 < heap_length hs ∧ heap_length hs ≤ sp →
+        v_inv_ck ck conf v refs (x, f, tf, APPEND (APPEND (APPEND ha hs) (heap_expand (sp - heap_length hs))) hb) := by
+  rintro hv ⟨pos, fit⟩
+  exact v_inv_lemma_2 conf v refs x f tf hs ha hb sp ⟨pos, fit, hv⟩ ck
 
 /- HOL4: ∀l1 l2.
     0 < heap_length hs ∧ heap_length hs ≤ sp ∧

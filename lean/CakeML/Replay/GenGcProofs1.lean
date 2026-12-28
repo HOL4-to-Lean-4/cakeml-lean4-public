@@ -34,4 +34,4 @@ import Init.WF
 import CakeML.Replay.LoadProofs
 import CakeML.Replay.GenGcProofs0
 /-! HOL4's own proofs, translated by a program and checked here by Lean's kernel -/
-load_proofs "GenGcProofs1.proofs"
+load_proofs "GenGcProofs1.proofs" 8469978452549520805
