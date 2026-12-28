@@ -8,8 +8,7 @@ receives one update for each finished milestone. The work is not complete, and n
 
 A milestone is a group of HOL4 theories. Each theory is translated whole, except constants that HOL4 generates by itself and
 that no statement needs (`lean/CONVENTIONS.md`, section 11), and then proved.
-There are two exceptions. Milestone 16 holds only the hand-written part of its theories. Milestone 20 needs one definition and
-two theorems of the theory `data_to_word_gcProof`; the rest of that theory belongs to a later milestone. "Theorems proved" counts the HOL4 theorems that are
+There is one exception: milestone 16 holds only the hand-written part of its theories. "Theorems proved" counts the HOL4 theorems that are
 stated and proved in Lean. Helper lemmas are not counted.
 
 | Milestone | What it covers | Main theorem in Lean | Theorems proved | Done |
@@ -30,11 +29,13 @@ stated and proved in Lean. Helper lemmas are not counted.
 | 13 | The last passes on wordLang (common subexpressions, copies, instruction selection, unreachable code), the parallel move algorithm, the semantics of stackLang, and the pass from wordLang to stackLang, which lays out registers and stack frames | `word_to_word_compile_semantics` ([WordToWordProof](lean/CakeML/Compiler/Backend/Proofs/WordToWordProof.lean)), `word_to_stackProof.compile_semantics` ([WordToStackProof](lean/CakeML/Compiler/Backend/Proofs/WordToStackProof.lean)), `word_removal_thm` ([WordElimProof](lean/CakeML/Compiler/Backend/Proofs/WordElimProof.lean)) | 1,097 | 25 Dec 2026 |
 | 14 | The logic of the Candle theorem prover with overloaded constants; its consistency, given a model of set theory with an infinite set | `hol_consistent` ([HolConsistency](lean/CakeML/Candle/Overloading/Semantics/HolConsistency.lean)), `interpretation_exists_model` (same file) | 1,053 | 24 Dec 2026 |
 | 15 | Candle's kernel with overloaded constants: the check for cyclic definitions, the kernel functions and their CakeML code; the verified `compute` function of the standard kernel | `dep_steps_acyclic_sound''` ([HolSyntaxCyclicity](lean/CakeML/Candle/Overloading/Syntax/HolSyntaxCyclicity.lean)), `new_overloading_specification_thm` ([HolKernelProof](lean/CakeML/Candle/Overloading/Monadic/HolKernelProof.lean)), `overloading_candle_kernelProg.candle_prog_thm` ([CandleKernelProg](lean/CakeML/Candle/Overloading/MlKernel/CandleKernelProg.lean)), `overloading_ml_hol_init.kernel_init_thm` ([MlHolInit](lean/CakeML/Candle/Overloading/MlKernel/MlHolInit.lean)), `compute_thm` ([ComputeProof](lean/CakeML/Candle/Prover/Compute/ComputeProof.lean)) | 1,207 | 25 Dec 2026 |
-| 16 | The compiler backend as one function from source code to machine code, the encoders for five processor families, the printers and serialisers of the compiler's data, and the hand-written part of the compiler's translation to CakeML code. 1,042 of its 1,048 hand-written theorems are here; the other six need program terms that are too large for now, or values whose definition HOL4 does not keep. The theorems that HOL4's tools generate for this part are not translated | `to_target_thm` ([BackendPasses](lean/CakeML/Compiler/Backend/BackendPasses.lean)), `encode_backend_config_thm` ([BackendEncDec](lean/CakeML/Compiler/Backend/Serialiser/BackendEncDec.lean)), `x64_config_v_thm` ([X64Prog](lean/CakeML/Compiler/Bootstrap/Translation/X64Prog.lean)) | 1,042 | 27 Dec 2026 |
+| 16 | The compiler backend as one function from source code to machine code, the encoders for five processor families, the printers and serialisers of the compiler's data, and the hand-written part of the compiler's translation to CakeML code. All of its 1,048 hand-written theorems are here. The theorems that HOL4's tools generate for this part are not translated | `to_target_thm` ([BackendPasses](lean/CakeML/Compiler/Backend/BackendPasses.lean)), `encode_backend_config_thm` ([BackendEncDec](lean/CakeML/Compiler/Backend/Serialiser/BackendEncDec.lean)), `x64_config_v_thm` ([X64Prog](lean/CakeML/Compiler/Bootstrap/Translation/X64Prog.lean)) | 1,048 | 28 Dec 2026 |
 | 17 | The step from BVI to dataLang, with its passes for liveness, simplification and space; the assembler, which turns labelled assembly into machine code | `bvi_to_dataProof.compile_prog_semantics` ([BviToDataProof](lean/CakeML/Compiler/Backend/Proofs/BviToDataProof.lean)), `lab_to_targetProof.semantics_compile` ([LabToTargetProof](lean/CakeML/Compiler/Backend/Proofs/LabToTargetProof.lean)) | 744 | 27 Dec 2026 |
+| 18 | The garbage collectors (copying, generational, partial), and how the values of dataLang lie in the memory of wordLang | `gen_gc_partial.partial_gc_related` ([GenGcPartial](lean/CakeML/Compiler/Backend/Gc/GenGcPartial.lean)), `data_to_word_memoryProof.gc_combined_thm` ([DataToWordMemoryProof](lean/CakeML/Compiler/Backend/Proofs/DataToWordMemoryProof.lean)) | 972 | 28 Dec 2026 |
+| 19 | The step from dataLang to wordLang: every operation, the calls of the garbage collector, and the arithmetic on big numbers | `data_to_wordProof.compile_semantics` ([DataToWordProof](lean/CakeML/Compiler/Backend/Proofs/DataToWordProof.lean)), `data_to_word_gcProof.state_rel_gc_gen` ([DataToWordGcProof](lean/CakeML/Compiler/Backend/Proofs/DataToWordGcProof.lean)) | 1,069 | 28 Dec 2026 |
 | 20 | The passes from stackLang to labelled assembly (memory allocation and garbage collection, stack removal, register names, calls), and the semantics of labelled assembly and of the target machine | `stack_to_labProof.full_make_init_semantics` ([StackToLabProof](lean/CakeML/Compiler/Backend/Proofs/StackToLabProof.lean)), `stack_allocProof.compile_semantics` ([StackAllocProof](lean/CakeML/Compiler/Backend/Proofs/StackAllocProof.lean)), `stack_removeProof.compile_semantics` ([StackRemoveProof](lean/CakeML/Compiler/Backend/Proofs/StackRemoveProof.lean)) | 573 | 27 Dec 2026 |
 | 24 | Candle's standard kernel: the kernel functions and their CakeML code; an inference system with explicit theories ("Little Theories") that proves the same sequents as the standard one | `lift_ctxt_extends_extends'`, `drop_ctxt_extends_extends'` ([LittleTheoriesSyntaxNewSystem](lean/CakeML/Candle/Standard/Syntax/LittleTheories/LittleTheoriesSyntaxNewSystem.lean)), `ml_hol_kernelProg.candle_prog_thm` ([MlHolKernelProg](lean/CakeML/Candle/Standard/MlKernel/MlHolKernelProg.lean)), `ml_hol_init.kernel_init_thm` ([MlHolInit](lean/CakeML/Candle/Standard/MlKernel/MlHolInit.lean)) | 784 | 25 Dec 2026 |
-| **Total** | | | **19,047** | |
+| **Total** | | | **21,094** | |
 
 Milestone 7 includes 328 theorems that the CakeML translator generates, 60 that a HOL4 script saves in a loop, and 10
 correctness theorems of the monadic translator. Milestone 8 includes 210 theorems that HOL4's `cv` translator generates for
@@ -49,8 +50,13 @@ the days when each milestone was finished or added to the library.
 
 - Lean checks every proof. There is no `sorry`. The theorems use only Lean's standard axioms: `propext`,
   `Classical.choice` and `Quot.sound`.
-- Definitions and statements are translated from HOL4. The proofs are new and were written for Lean.
-- The translation and the proofs were written with AI models. Lean cannot check that a Lean statement means the same as the HOL4
+- Definitions and statements are translated from HOL4. Most proofs are new and were written for Lean. In milestones 18 and 19,
+  1,738 theorems (`by replayed` or `by replayed_by_kernel`) have HOL4's own proof, recorded step by step and translated by a program. Lean's tactics `omega` and `grind`
+  prove many facts about numbers in it again, because HOL4's record of them is very long. These proofs lie in the
+  `.proofs` files of `lean/CakeML/Replay/`. `ProofForm.lean` there explains the idea of the format, and
+  `LoadProofs.lean` reads it. Lean's kernel checks every step when the files are
+  loaded, so neither the program nor the files need to be trusted.
+- The translation and the new proofs were written with AI models. Lean cannot check that a Lean statement means the same as the HOL4
   statement. Each milestone was therefore also compared with the HOL4 sources, and the errors found were corrected. Some errors
   can remain. If you find one, please open an issue.
 - HOL4 leaves some values unspecified, for example the head of an empty list. Many of these are `opaque` constants in Lean, so that
@@ -64,7 +70,7 @@ dependency is [Batteries](https://github.com/leanprover-community/batteries), wh
     cd lean
     lake build
 
-The first build takes about one and a half hours on a machine with 4 cores and 16 GB of memory.
+The first build takes an estimated two and a half hours on a machine with 4 cores and 16 GB of memory, and the compiled files need about 15 GB of disk space.
 
 ## Find your way
 
@@ -73,6 +79,7 @@ The first build takes about one and a half hours on a machine with 4 cores and 1
 | `lean/CakeML/` | One Lean module for each HOL4 theory, in folders that follow those of CakeML, and a few extra modules for generated code |
 | `lean/CakeML/Prelude/` | The HOL4 library constants that CakeML uses |
 | `lean/CakeML/Aux/` | Helper lemmas for the proofs |
+| `lean/CakeML/Replay/` | HOL4's own proofs, translated, and the program that loads them |
 | `lean/THEORIES.tsv` | The HOL4 script and the Lean module of each theory |
 | `lean/NAMES.tsv` | The Lean name of each HOL4 theorem, constant and type (`-`: not translated). See the note below |
 | `lean/CONVENTIONS.md` | How HOL4 types and notation are written in Lean (the general rules from milestone 1, and those for milestone 2) |
