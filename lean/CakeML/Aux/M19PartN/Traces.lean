@@ -1,3 +1,4 @@
+import CakeML.Aux.PartA.PrefixLub
 import CakeML.Compiler.Backend.Proofs.DataToWordProofDefs
 import CakeML.Compiler.Backend.Proofs.DataToWordGcProof
 import CakeML.Compiler.Backend.Proofs.WordToWordProof
@@ -39,8 +40,7 @@ theorem valid {d : Trace} (h : d.run ≠ Fail) (k : Nat) : ¬ d.bad k := by
   exact h (if_pos ⟨k,e⟩)
 
 theorem lub (d : Trace) : lprefix_lub d.history (build_lprefix_lub d.history) := by
-  apply Classical.epsilon_spec
-  apply lubExists
+  apply _root_.Aux.PrefixLub.build_lprefix_lub_thm
   rintro _ _ ⟨i,rfl,_⟩ ⟨j,rfl,_⟩
   rcases Nat.le_total i j with h | h
   · exact .inl (lazy_prefix (d.grows i j h))

@@ -101,11 +101,8 @@ def ref_init_the_string : string := []
 def ref_init_the_string_v := LIST_v CHAR_v ref_init_the_string
 /- HOL4: ∀po. ref_init_the_string_refs po = [] -/
 def ref_init_the_string_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure ref_init_the_stringOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: ref_init_the_string_po -/
-def ref_init_the_string_po := (Classical.choice (inferInstance : Nonempty ref_init_the_stringOracle)).fn
+/- HOL4: ref_init_the_string_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def ref_init_the_string_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: the_num = Loc T 0 -/
 def the_num := Loc True 0
 /- HOL4: the_string = Loc T 1 -/

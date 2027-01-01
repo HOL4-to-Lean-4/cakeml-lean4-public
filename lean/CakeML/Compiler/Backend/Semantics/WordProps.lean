@@ -2990,8 +2990,8 @@ theorem locals_rel_word_exp {α C F : Type} [Nonempty C] [Nonempty F]
   exact (Aux.M12PartC.LR_exp h3 exp h1).trans h2
 /- HOL4: ∀s exp w. every_var_exp (λx. x < temp) exp ∧ locals_rel temp s.locals loc ⇒
     word_exp (s with locals := loc) exp = word_exp s exp -/
-theorem locals_rel_word_exp_simp {α C F : Type} [Nonempty C] [Nonempty F]
-    (s : state α C F) (exp : wordLang.exp) (w : word_loc α) (temp : Nat)
+theorem locals_rel_word_exp_simp {α C F δ : Type} [Nonempty C] [Nonempty F]
+    (s : state α C F) (exp : wordLang.exp) (w : δ) (temp : Nat)
     (loc : HOL.num_map (word_loc α)) :
     every_var_exp (fun x => x < temp) exp ∧ locals_rel temp s.locals loc →
       word_exp {s with locals := loc} exp = word_exp s exp := by
@@ -3158,8 +3158,8 @@ theorem OPTION_MAP2_ADD_0 (m : Option Nat) :
     HOL.OPTION_MAP2 Nat.add m (some 0) = m ∧ HOL.OPTION_MAP2 Nat.add (some 0) m = m := by
   cases m <;> simp [HOL.OPTION_MAP2]
 /- HOL4: option_le (stack_size []) (OPTION_MAP2 (+) (stack_size xs) opt) -/
-theorem option_le_stack_size_nil {α : Type} (xs : List (stack_frame α)) (opt : Option Nat) :
-    backendProps.option_le (stack_size ([] : List (stack_frame α)))
+theorem option_le_stack_size_nil {α β : Type} (xs : List (stack_frame α)) (opt : Option Nat) :
+    backendProps.option_le (stack_size ([] : List (stack_frame β)))
       (HOL.OPTION_MAP2 (· + ·) (stack_size xs) opt) := by
   cases hs : stack_size xs <;> cases ho : opt <;>
     simp [stack_size, HOL.OPTION_MAP2, backendProps.option_le, hs, ho]
@@ -3448,9 +3448,9 @@ theorem permute_swap_lemma2 {α C F : Type} [Nonempty C] [Nonempty F]
     (Aux.M12PartC.PO2_all prog st ⟨h2, h4⟩ (fun k n q md hk => ⟨h1 k n q md hk, h3 k n q md hk⟩) perm stack h5).elim
       (fun e => (h e).elim) (fun H => H)
 /- HOL4: ∀prog st perm stack. ... -/
-theorem permute_swap_lemma3 {α C F : Type} [Nonempty C] [Nonempty F]
+theorem permute_swap_lemma3 {α C F δ : Type} [Nonempty C] [Nonempty F]
     (prog : wordLang.prog) (st : state α C F) (perm : Nat → Nat → Nat)
-    (stack : List (stack_frame α)) :
+    (stack : δ) :
     (let (res,rst) := evaluate (prog,st)
      res ≠ some .Error ∧ no_alloc_code st.code ∧ no_alloc prog ∧
        no_install_code st.code ∧ no_install prog ∧

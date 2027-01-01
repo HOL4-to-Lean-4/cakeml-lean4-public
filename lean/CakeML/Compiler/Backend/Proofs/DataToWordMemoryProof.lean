@@ -7,10 +7,27 @@ import CakeML.Replay.ReplayedByKernel
 import CakeML.Aux.M18PartG.Memory
 import CakeML.Aux.M18PartK.ByteArray
 import CakeML.Aux.M18PartL.Bignum
+import CakeML.Hol4.Easy
+import CakeML.Hol4.Ints
+import CakeML.Hol4.Nums
+import CakeML.Hol4.Trees
+import CakeML.Hol4.Words
+import CakeML.Hol4.Sets
 
 noncomputable section
 open Classical
 set_option linter.unusedVariables false
+
+open scoped Hol4
+set_option maxHeartbeats 4000000
+hol4_ancestors «multiword» «alignment» «While» «labSem» «set_sep» «int_bitwise» «copying_gc» «word_gcFunctions» «gc_combined» «gc_shared» «data_to_word» «wordSem» «dataProps» «dataSem» «labLang» «targetSem» «word_simpProof» «gen_gc_partial» «integer_word» «words» «finite_map» «word_bignum» «word_to_word» «dataLang» «wordLang» «asm» «word_depth» «backend_common» «mllist» «misc» «fpSem» «ffi» «lprefix_lub» «machine_ieee» «backendProps» «semanticsProps» «bvlSem» «data_space» «data_live» «data_simp» «asmProps» «evaluateProps» «lab_to_target» «alist» «word_simp» «wordProps» «gen_gc» «mc_multiword» «word_inst» «word_copy» «word_unreach» «word_cse» «word_remove» «word_alloc» «closLang» «qualified» «stackLang» «integer» «ast» «mlstring» «sptree» «mergesort» «sorting» «indexedLists» «toto» «string» «bit» «comparison» «relation» «pair» «option» «llist» «rich_list» «pred_set» «list» «container» «combin» «byte» «bag» «bitstring» «arithmetic» «blast» «address» «path» «res_quan» «semanticPrimitives» «typeSound» «semantics» «evaluate» «clos_to_bvl» «closSem» «bvl» «asmSem» «semanticPrimitivesProps» «namespaceProps» «namespace» «lab_filter» «wordConvs» «reg_alloc» «balanced_map» «linear_scan» «typeSoundInvariants» «typeSysProps» «weakening» «typeSystem» «primSemEnv» «primTypes» «cmlPtreeConversion» «lexer_fun» «bvl_jump» «clos_mti» «clos_call» «clos_known» «clos_number» «clos_annotate» «flatLang» «ml_monadBase» «state_transformer» «tokenUtils» «gram» «ASCIInumbers» «tokens» «location» «db_vars» «clos_op» «clos_fvs» «clos_letop» «clos_ticks» «grammar»
+hol4_simps «db_vars».«mk_Union_Empty» «db_vars».«has_var_def» «db_vars».«has_var_mk_Union» «db_vars».«has_var_list_mk_Union» «db_vars».«has_var_vars_flatten» «gram».«isLongModidT_def» «tokenUtils».«isInt_def» «tokenUtils».«isString_def» «tokenUtils».«isAlphaT_def» «tokenUtils».«isSymbolT_def» «tokenUtils».«isAlphaSym_def» «tokenUtils».«isTyvarT_def» «tokenUtils».«isWhitespaceT_def» «tokenUtils».«isCharT_def» «tokenUtils».«isWordT_def» «tokenUtils».«isLongidT_def» «tokenUtils».«destLongidT_def» «tokenUtils».«destLongidT_EQ_SOME» «tokenUtils».«destTyvarPT_def» «tokenUtils».«destLf_def» «tokenUtils».«destTOK_def» «tokenUtils».«destAlphaT_def» «tokenUtils».«destAlphaT_EQ_SOME» «tokenUtils».«destSymbolT_def» «tokenUtils».«destSymbolT_EQ_SOME» «tokenUtils».«destIntT_def» «tokenUtils».«destCharT_def» «tokenUtils».«destStringT_def» «tokenUtils».«destWordT_def» «tokenUtils».«destFFIT_def» «tokenUtils».«destREPLIDT_def» «flatLang».«encode_ctor_tag_small» «clos_annotate».«HD_shift» «clos_known».«merge_def» «clos_mti».«compile_nil» «lexer_fun».«read_while_EMPTY» «cmlPtreeConversion».«destFFIop_def» «cmlPtreeConversion».«ptree_ModPath_LongidT» «typeSystem».«t_of_def» «typeSystem».«supported_test_def» «typeSystem».«supported_arith_def» «typeSystem».«supported_conversion_def» «weakening».«weak_ns_mods_refl» «typeSysProps».«unchanged_tenv» «typeSysProps».«union_decls_assoc» «typeSysProps».«union_decls_mods» «typeSysProps».«union_decls_empty» «typeSysProps».«extend_dec_tenv_assoc» «typeSysProps».«tenv_val_ok_nsEmpty» «typeSysProps».«tenv_ctor_ok_nsEmpty» «typeSysProps».«tenv_abbrev_ok_nsEmpty» «typeSysProps».«tenv_ok_empty» «typeSysProps».«tenv_ctor_ok_merge» «typeSysProps».«bind_tvar_rewrites» «typeSysProps».«bind_tvar0» «typeSysProps».«num_tvs_bind_var_list» «typeSysProps».«num_tvs_db_merge» «typeSysProps».«num_tvs_deBruijn_subst_tenvE» «typeSysProps».«type_ds_empty» «typeSysProps».«type_ds_sing» «typeSysProps».«type_prog_empty» «typeSysProps».«type_prog_sing» «typeSysProps».«tenv_names_def» «wordConvs».«labels_rel_refl» «wordConvs».«get_code_labels_def» «wordConvs».«good_handlers_def» «namespaceProps».«mk_id_11» «namespaceProps».«id_to_mods_mk_id» «namespaceProps».«id_to_namemods_mk_id» «namespaceProps».«nsLookup_nsEmpty» «namespaceProps».«nsLookupMod_nsEmpty» «namespaceProps».«nsOpen_nil» «namespaceProps».«nsOpen_cons» «namespaceProps».«nsAppend_nsEmpty» «namespaceProps».«alist_to_ns_nil» «namespaceProps».«nsSub_nsEmpty» «namespaceProps».«nsAll_nsEmpty» «namespaceProps».«nsAll2_nsEmpty» «namespaceProps».«nsDom_nsEmpty» «namespaceProps».«nsDomMod_nsEmpty» «namespaceProps».«nsMap_nsEmpty» «namespaceProps».«nsBind_nsEmpty» «namespaceProps».«alist_to_ns_cons» «namespaceProps».«nsAppend_nsBind» «namespaceProps».«nsAppend_alist_to_ns» «namespaceProps».«nsAppend_assoc» «namespaceProps».«nsLookup_nsBind» «namespaceProps».«nsAppend_nsSing» «namespaceProps».«nsLookup_nsSing» «namespaceProps».«nsAll_nsSing» «namespaceProps».«nsAll2_nsSing» «namespaceProps».«nsMap_nsSing» «namespaceProps».«nsLookupMod_nsSing» «namespaceProps».«nsBind_11» «namespaceProps».«nsDom_nsBind» «namespaceProps».«nsDom_nsSing» «namespaceProps».«nsDomMod_nsBind» «namespaceProps».«nsDomMod_nsSing» «namespaceProps».«nsLookupMod_alist_to_ns» «namespaceProps».«alist_to_ns_11» «namespaceProps».«nsDom_alist_to_ns» «namespaceProps».«nsLookup_nsLift_append» «namespaceProps».«nsDom_nsAppend_alist» «namespaceProps».«eALL_T» «namespaceProps».«nsAll_nsLift» «namespaceProps».«nsAll2_nsLift» «namespaceProps».«nsMap_alist_to_ns» «namespaceProps».«nsMap_I» «namespaceProps».«nsDomMod_alist_to_ns» «semanticPrimitivesProps».«with_same_v» «semanticPrimitivesProps».«unchanged_env» «semanticPrimitivesProps».«Boolv_11» «semanticPrimitivesProps».«extend_dec_env_assoc» «semanticPrimitivesProps».«shift_lookup_def» «semanticPrimitivesProps».«do_shift_def» «semanticPrimitivesProps».«do_word_op_def» «semanticPrimitivesProps».«do_word_to_int_def» «semanticPrimitivesProps».«do_word_from_int_def» «semanticPrimitivesProps».«lit_same_type_refl» «semanticPrimitivesProps».«map_error_result_def» «semanticPrimitivesProps».«map_error_result_Rtype_error» «semanticPrimitivesProps».«map_error_result_I» «semanticPrimitivesProps».«map_result_def» «semanticPrimitivesProps».«map_result_Rval» «semanticPrimitivesProps».«map_result_Rerr» «semanticPrimitivesProps».«exc_rel_def» «semanticPrimitivesProps».«exc_rel_raise1» «semanticPrimitivesProps».«exc_rel_raise2» «semanticPrimitivesProps».«exc_rel_type_error1» «semanticPrimitivesProps».«exc_rel_type_error2» «semanticPrimitivesProps».«exc_rel_refl» «semanticPrimitivesProps».«result_rel_def» «semanticPrimitivesProps».«result_rel_Rval» «semanticPrimitivesProps».«result_rel_Rerr1» «semanticPrimitivesProps».«result_rel_Rerr2» «semanticPrimitivesProps».«result_rel_refl» «semanticPrimitivesProps».«every_error_result_def» «semanticPrimitivesProps».«every_result_def» «semanticPrimitivesProps».«map_sv_def» «semanticPrimitivesProps».«dest_Refv_def» «semanticPrimitivesProps».«is_Refv_def» «semanticPrimitivesProps».«sv_every_def» «semanticPrimitivesProps».«sv_rel_def» «semanticPrimitivesProps».«sv_rel_refl» «semanticPrimitivesProps».«store_v_vs_def» «semanticPrimitivesProps».«map_match_def» «semanticPrimitivesProps».«ctors_of_tdef_def» «semanticPrimitivesProps».«ctors_of_dec_def» «semanticPrimitivesProps».«FV_def» «semanticPrimitivesProps».«FV_dec_def» «semanticPrimitivesProps».«nat_to_v_11» «closSem».«opw_lookup_def» «closSem».«exp_alt_size_def» «closSem».«exp3_alt_size» «closSem».«evaluate_app_NIL» «clos_to_bvl».«partial_app_tag_neq_closure_tag» «clos_to_bvl».«clos_tag_shift_nil_tag» «clos_to_bvl».«clos_tag_shift_cons_tag» «clos_to_bvl».«compile_op_def» «clos_to_bvl».«mk_const_def» «clos_to_bvl».«mk_label_def» «clos_to_bvl».«mk_el_def» «evaluate».«list_result_def» «typeSound».«v_unchanged» «semanticPrimitives».«one_con_check_def» «semanticPrimitives».«dest_Litv_def» «semanticPrimitives».«the_Litv_IntLit_def» «semanticPrimitives».«the_Litv_Word8_def» «semanticPrimitives».«the_Litv_Word64_def» «semanticPrimitives».«the_Litv_Float64_def» «semanticPrimitives».«the_Litv_Char_def» «semanticPrimitives».«the_Boolv_def» «semanticPrimitives».«num_cmp_def» «semanticPrimitives».«int_cmp_def» «semanticPrimitives».«str_cmp_def» «mlstring».«strlen_def» «mlstring».«strsub_def» «mlstring».«concat_nil» «mlstring».«explode_aux_def» «mlstring».«explode_thm» «mlstring».«explode_implode» «mlstring».«implode_explode» «mlstring».«explode_11» «mlstring».«LENGTH_explode» «mlstring».«strlen_implode» «mlstring».«substring_full» «mlstring».«strcat_assoc» «mlstring».«strcat_nil» «mlstring».«mlstring_common_prefix» «mlstring».«mlstring_common_char_prefix» «mlstring».«mlstring_common_suffix» «mlstring».«explode_strcat» «mlstring».«strlen_strcat» «mlstring».«explode_toString» «mlstring».«strlen_toString» «mlstring».«substring_0» «mlstring».«ALL_DISTINCT_MAP_implode» «mlstring».«ALL_DISTINCT_MAP_explode» «mlstring».«concat_sing» «mlstring».«char_to_word8_def» «mlstring».«word8_to_char_def» «ast».«every_exp_def» «word_alloc».«apply_nummap_key_def» «word_alloc».«apply_colour_exp_def» «word_alloc».«apply_colour_imm_def» «word_alloc».«apply_colour_inst_def» «word_alloc».«apply_colour_def» «wordProps».«state_const» «wordProps».«PAIR_MAP_EQ_PAIR» «wordProps».«OPTION_CASE_OPTION_MAP» «wordProps».«get_var_with_const» «wordProps».«get_vars_with_const» «wordProps».«set_var_const» «wordProps».«set_var_with_const» «wordProps».«unset_var_const» «wordProps».«unset_var_with_const» «wordProps».«set_vars_const» «wordProps».«set_vars_with_const» «wordProps».«get_store_with_const» «wordProps».«set_store_const» «wordProps».«set_store_with_const» «wordProps».«push_env_const» «wordProps».«push_env_with_const» «wordProps».«pop_env_with_const» «wordProps».«call_env_const» «wordProps».«call_env_with_const» «wordProps».«flush_state_const» «wordProps».«flush_state_with_const» «wordProps».«has_space_with_const» «wordProps».«gc_with_const» «wordProps».«alloc_with_const» «wordProps».«get_fp_var_with_const» «wordProps».«set_fp_var_const» «wordProps».«set_fp_var_with_const» «wordProps».«mem_load_with_const» «wordProps».«mem_store_with_const» «wordProps».«word_exp_with_const» «wordProps».«assign_with_const» «wordProps».«inst_with_const» «wordProps».«jump_exc_with_const» «wordProps».«get_var_imm_with_const» «wordProps».«dec_clock_const» «wordProps».«sh_mem_set_var_with_const» «wordProps».«sh_mem_load_with_const» «wordProps».«sh_mem_load_byte_with_const» «wordProps».«sh_mem_load16_with_const» «wordProps».«sh_mem_load32_with_const» «wordProps».«sh_mem_store_with_const» «wordProps».«sh_mem_store_byte_with_const» «wordProps».«sh_mem_store16_with_const» «wordProps».«sh_mem_store32_with_const» «wordProps».«share_inst_with_const» «wordProps».«cut_state_with_const» «wordProps».«get_var_set_store» «wordProps».«get_var_set_fp_var» «wordProps».«with_locals_same_clock» «wordProps».«epoch_append_not_nil» «wordProps».«epoch_append_SING» «wordProps».«epoch_append_LENGTH» «wordProps».«shift_seq_0» «wordProps».«with_same_compile_oracle» «wordProps».«drop_trace_NIL_epoch» «wordProps».«drop_trace_new_epoch» «wordProps».«ptr_eq_trace_not_nil» «wordProps».«ptr_eq_trace_LENGTH_NOT_0» «wordProps».«trace_agrees_NIL» «wordProps».«ptr_eq_trace_prefix_refl» «wordProps».«ptr_eq_trace_prefix_NIL» «wordProps».«ptr_eq_trace_prefix_NIL_epoch» «wordProps».«ptr_eq_epochs_LENGTH» «wordProps».«inc_clock_0» «wordProps».«inc_clock_inc_clock» «wordProps».«word_cmp_Word_Word» «word_simp».«all_names_def» «lab_to_target».«compile_shmem_def» «lab_to_target».«sec_ok_light_def» «lab_to_target».«zero_labs_acc_of_def» «evaluateProps».«no_ptr_eq_def» «evaluateProps».«dest_IO_event_def» «evaluateProps».«io_events_mono_refl» «evaluateProps».«list_result_eq_Rval» «evaluateProps».«list_result_eq_Rerr» «evaluateProps».«result_rel_list_result» «evaluateProps».«evaluate_nil» «evaluateProps».«evaluate_decs_nil» «evaluateProps».«do_eval_NONE» «asmProps».«upd_pc_simps» «asmProps».«binop_upd_consts» «asmProps».«arith_upd_consts» «asmProps».«fp_upd_consts» «asmProps».«asm_consts» «bvlSem».«do_cmp_def» «bvlSem».«bvl_do_app_Ref» «bvlSem».«bvl_do_app_Cons» «backendProps».«SND_pure_co» «backendProps».«FST_pure_co» «backendProps».«option_le_def» «backendProps».«option_le_refl» «backendProps».«option_le_SOME_0» «misc».«append_thm» «misc».«SmartAppend_def» «misc».«append_SmartAppend» «misc».«MAP_FST_I_PAIR_MAP» «misc».«MAX_LIST_APPEND» «misc».«MAX_LIST_SNOC» «misc».«max3_def» «misc».«domain_nat_set_from_list» «misc».«find_index_ALL_DISTINCT_EL» «misc».«EVERY2_RC_same» «misc».«I_PERMUTES» «misc».«FUN_FMAP_FAPPLY_FEMPTY_FAPPLY» «misc».«LESS_1» «misc».«num_from_hex_string_num_to_hex_string» «misc».«MAPi_ID» «misc».«OPT_MMAP_SOME» «misc».«CHR_w2n_n2w_ORD_simp» «misc».«n2w_ORD_CHR_w2n_simp» «misc».«FIELDS_NEQ_NIL» «misc».«splitlines_nil» «misc».«splitlines_eq_nil» «misc».«plus_0_I» «misc».«OPTION_MAP_I» «misc».«is_subseq_refl» «misc».«is_subseq_nil» «misc».«EVEN_make_even» «misc».«v2w_32_F» «misc».«v2w_32_T» «misc».«fmap_update_def» «mllist».«sort_MEM» «mllist».«sort_LENGTH» «mllist».«sort_set» «asm».«is_load_def» «wordLang».«cutsets_max_def» «gen_gc_partial».«has_old_ptr_simp» «gen_gc_partial».«heap_length_to_gen_heap_list» «gen_gc_partial».«el_length_not_zero» «gen_gc_partial».«heap_restrict_NIL» «gen_gc_partial».«to_gen_heap_NIL» «gen_gc_partial».«to_gen_heap_list_NIL» «gen_gc_partial».«f_old_ptrs_finite» «gen_gc_partial».«f_old_ptrs_finite_open» «gen_gc_partial».«isSomeDataElement_to_gen_heap_list» «gen_gc_partial».«heap_length_to_gen_heap_element» «gen_gc_partial».«isSomeDataElement_heap_lookup_heap_expand» «gen_gc_partial».«el_length_to_gen_heap_element» «word_simpProof».«evaluate_drop_consts» «labLang».«Section_num_def» «labLang».«Section_lines_def» «labLang».«Section_metadata_def» «dataSem».«do_cmp_def» «dataSem».«lim_safe_part_def» «dataSem».«lim_safe_def» «dataSem».«do_lim_safe» «dataSem».«install_sfs_def» «dataSem».«set_vars_clock» «dataProps».«OPTION_MAP2_ADD_SOME_0» «dataProps».«OPTION_MAP2_MAX_CANCEL» «dataProps».«OPTION_MAP2_NONE» «dataProps».«the_NONE» «dataProps».«initial_state_simp» «dataProps».«initial_state_with_simp» «dataProps».«lim_safe_eq» «dataProps».«do_stack_const» «dataProps».«Boolv_11» «dataProps».«s_peak_heap» «dataProps».«FUNPOW_dec_clock_code» «dataProps».«set_var_const» «dataProps».«set_vars_const» «dataProps».«set_vars_with_const» «dataProps».«call_env_const» «dataProps».«push_env_const» «dataProps».«with_same_clock» «dataProps».«dec_clock_const» «dataProps».«add_space_const» «dataProps».«get_code_labels_def» «wordSem».«is_word_def» «wordSem».«get_word_def» «wordSem».«bad_fun_return_def» «wordSem».«cont_loop_def» «wordSem».«exit_loop_def» «data_to_word».«lookup_word_op_def» «gc_shared».«heap_length_NIL» «gc_shared».«heap_split_0» «word_gcFunctions».«shift_length_has_fp_ops» «word_gcFunctions».«word_gc_fun_assum_has_fp_ops» «word_gcFunctions».«word_gc_move_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_has_fp_ops» «word_gcFunctions».«word_gc_move_list_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_list_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_list_has_fp_ops» «word_gcFunctions».«word_gc_move_roots_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_roots_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_roots_has_fp_ops» «word_gcFunctions».«word_gc_move_loop_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_data_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_data_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_refs_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_ref_list_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_loop_has_fp_ops» «word_gcFunctions».«word_full_gc_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_full_has_fp_ops» «word_gcFunctions».«word_gen_gc_has_fp_ops» «word_gcFunctions».«glob_real_has_fp_ops» «word_gcFunctions».«word_gc_fun_has_fp_ops» «labSem».«is_Label_def» «labSem».«reg_imm_def» «labSem».«arith_upd_def» «labSem».«fp_upd_def» «labSem».«mem_op_def» «labSem».«asm_inst_def»
+hol4_add_simps «sptree».«domain_def» «sptree».«map_def» «sptree».«size_def» «dropWhile_def» «mapPartial_def» «OPTION_GUARD_def» «OPTION_CHOICE_def» «OPT_MMAP_def» «MAP2_DEF» «SUM_ALL_def» «NULL_DEF» «EVERY_DEF» «EXISTS_DEF»
+set_option hol4.v2 true
+set_option hol4.v3 true
+set_option hol4.v4 true
+set_option Elab.async false  -- the commands keep notes about the proof they are in
+attribute [-simp] List.mem_map List.map_inj_left List.map_map
 
 namespace data_to_word_memoryProof
 open HOL
@@ -49,7 +66,12 @@ theorem store_list_append {α : Type} [Nonempty α] (xs : List (word_loc α)) (y
 
 /- HOL4: ∀a xs m dm m1. store_list a xs m dm = SOME m1 ⇒ ∀n. n < LENGTH xs ⇒ a + n2w n * bytes_in_word ∈ dm -/
 theorem store_list_domain {α : Type} [Nonempty α] (a : word α) (xs : List (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (m1 : word α → word_loc α) :
-    store_list a xs m dm = some m1 → ∀ (n : Nat), n < LENGTH xs → IN (word_add a (word_mul (n2w n) bytes_in_word)) dm := by replayed
+    store_list a xs m dm = some m1 → ∀ (n : Nat), n < LENGTH xs → IN (word_add a (word_mul (n2w n) bytes_in_word)) dm := by
+  hol4 ⟨a xs m dm m1⟩ (Induct_on xs
+  \\ rw_ [store_list_def]
+  \\ res_tac
+  \\ Cases_on n
+  \\ fs [GSYM word_add_n2w, WORD_LEFT_ADD_DISTRIB])
 
 /- HOL4: ∀w1 a m dm m' w2.
     store_list a (w1 ++ w2) m dm = SOME m' ⇒
@@ -58,21 +80,41 @@ theorem store_list_append_imp {α : Type} [Nonempty α] (w1 : List (word_loc α)
     store_list a (APPEND w1 w2) m dm = some m' →
       ∃ m'',
         store_list a w1 m dm = some m'' ∧
-          store_list (word_add a (word_mul (n2w (LENGTH w1)) bytes_in_word)) w2 m'' dm = some m' := by replayed
+          store_list (word_add a (word_mul (n2w (LENGTH w1)) bytes_in_word)) w2 m'' dm = some m' := by
+  hol4 ⟨w1 a m dm m' w2⟩ (Induct
+  \\ rw_ [store_list_def]
+  \\ first_x_assum drule
+  \\ rw_ []
+  \\ rw_ []
+  \\ rw_ [GSYM word_add_n2w, WORD_LEFT_ADD_DISTRIB])
 
 /- HOL4: ∀ws a m dm m'.
     store_list a ws m dm = SOME m' ∧ (∀i. i < LENGTH ws ⇒ a + n2w i * bytes_in_word ≠ a') ⇒
     store_list a ws m⦇a' ↦ v⦈ dm = SOME m'⦇a' ↦ v⦈ -/
 theorem store_list_update_m_outside {α : Type} [Nonempty α] (a' : word α) (v : word_loc α) (ws : List (word_loc α)) (a : word α) (m : word α → word_loc α) (dm : word α → Prop) (m' : word α → word_loc α) :
     (store_list a ws m dm = some m' ∧ ∀ (i : Nat), i < LENGTH ws → ¬word_add a (word_mul (n2w i) bytes_in_word) = a') →
-      store_list a ws (UPDATE a' v m) dm = some (UPDATE a' v m') := by replayed
+      store_list a ws (UPDATE a' v m) dm = some (UPDATE a' v m') := by
+  hol4 ⟨ws a m dm m'⟩ (Induct
+  \\ rw_ [store_list_def]
+  \\ first_x_assum drule
+  \\ impl_tac
+  >- (qx_gen_tac i
+   \\ first_x_assum (qspecl_then [Nat.succ i] mp_tac)
+   \\ simp_ [GSYM word_add_n2w, WORD_LEFT_ADD_DISTRIB])
+  \\ disch_then (gsym subst_all)
+  \\ AP_THM_TAC
+  \\ AP_TERM_TAC
+  \\ match_mp_tac UPDATE_COMMUTES
+  \\ first_x_assum (qspecl_then [0] mp_tac)
+  \\ simp_ [])
 
 /- HOL4: copy_word_chunk (SUC k) a1 a2 m =
   (copy_word_chunk k a1 a2 m)⦇a2 + n2w k * bytes_in_word ↦ m (a1 + n2w k * bytes_in_word)⦈ -/
 theorem copy_word_chunk_SUC {α β : Type} [Nonempty α] [Nonempty β] (k : Nat) (a1 : word α) (a2 : word α) (m : word α → β) :
     copy_word_chunk (Nat.succ k) a1 a2 m =
       UPDATE (word_add a2 (word_mul (n2w k) bytes_in_word)) (m (word_add a1 (word_mul (n2w k) bytes_in_word)))
-        (copy_word_chunk k a1 a2 m) := by replayed
+        (copy_word_chunk k a1 a2 m) := by
+  hol4 ⟨⟩ (simp_ [copy_word_chunk_def, GENLIST, FOLDL_SNOC])
 
 /- HOL4: ∀count copy_source copy_target memory address.
     (∀i. i < count ⇒ copy_target + n2w i * bytes_in_word ≠ address) ⇒
@@ -95,12 +137,14 @@ theorem copy_word_chunk_store_list {α : Type} [Nonempty α] (count : Nat) (copy
   copy_base + n2w (copy_index + copy_prefix) * bytes_in_word -/
 theorem copy_word_address_add {α : Type} [Nonempty α] (copy_base : word α) (copy_prefix : Nat) (copy_index : Nat) :
     word_add (word_add copy_base (word_mul (n2w copy_prefix) bytes_in_word)) (word_mul (n2w copy_index) bytes_in_word) =
-      word_add copy_base (word_mul (n2w (copy_index + copy_prefix)) bytes_in_word) := by replayed
+      word_add copy_base (word_mul (n2w (copy_index + copy_prefix)) bytes_in_word) := by
+  hol4 ⟨⟩ (simp_ [GSYM word_add_n2w, WORD_LEFT_ADD_DISTRIB])
 
 /- HOL4: copy_base + bytes_in_word + n2w copy_index * bytes_in_word = copy_base + n2w (SUC copy_index) * bytes_in_word -/
 theorem copy_word_address_SUC {α : Type} [Nonempty α] (copy_base : word α) (copy_index : Nat) :
     word_add (word_add copy_base bytes_in_word) (word_mul (n2w copy_index) bytes_in_word) =
-      word_add copy_base (word_mul (n2w (Nat.succ copy_index)) bytes_in_word) := by replayed
+      word_add copy_base (word_mul (n2w (Nat.succ copy_index)) bytes_in_word) := by
+  hol4 ⟨⟩ (simp_ [GSYM word_add_n2w, WORD_LEFT_ADD_DISTRIB])
 
 /- HOL4: ∀count copy_source copy_target memory domain.
     (∀i. i < count ⇒ copy_source + n2w i * bytes_in_word ∈ domain) ∧
@@ -165,7 +209,9 @@ theorem memcopy6_store_list {α : Type} [Nonempty α] (count : Nat) (copy_source
   copy_target − copy_source = copy_read_offset − copy_write_offset -/
 theorem copy_word_address_difference {α : Type} [Nonempty α] (copy_target : word α) (copy_write_offset : word α) (copy_source : word α) (copy_read_offset : word α) :
     word_add copy_target copy_write_offset = word_add copy_source copy_read_offset →
-      word_sub copy_target copy_source = word_sub copy_read_offset copy_write_offset := by replayed
+      word_sub copy_target copy_source = word_sub copy_read_offset copy_write_offset := by
+  hol4 ⟨⟩ (disch_then (then_ap (fun (pointer : word α) => pointer - copy_write_offset - copy_source) mp_tac)
+  \\ simp_ [WORD_ADD_SUB, WORD_ADD_SUB_ASSOC, WORD_ADD_SUB2, WORD_SUB_ADD2])
 
 /- HOL4: copy_write_byte < copy_read_byte ∧ copy_read_byte < copy_span_bytes ∧ copy_span_bytes < dimword (:α) ∧
   copy_target + n2w copy_write_byte = copy_source + n2w copy_read_byte ⇒
@@ -175,7 +221,14 @@ theorem copy_word_forward_alias {α : Type} [Nonempty α] (copy_write_byte : Nat
         copy_read_byte < copy_span_bytes ∧
           copy_span_bytes < dimword α ∧
             word_add copy_target (n2w copy_write_byte) = word_add copy_source (n2w copy_read_byte) →
-      0 < w2n (word_sub copy_target copy_source) ∧ word_lo (word_sub copy_target copy_source) (n2w copy_span_bytes) := by replayed
+      0 < w2n (word_sub copy_target copy_source) ∧ word_lo (word_sub copy_target copy_source) (n2w copy_span_bytes) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (copy_write_byte ≤ copy_read_byte) by_ decide_tac
+  \\ hol_have (copy_read_byte - copy_write_byte < dimword (α)) by_ decide_tac
+  \\ drule copy_word_address_difference
+  \\ strip_tac
+  \\ simp_ [GSYM n2w_sub, WORD_LO, w2n_n2w, LESS_MOD]
+  \\ decide_tac)
 
 /- HOL4: 0 < w2n copy_difference ∧ copy_difference <₊ n2w copy_span_bytes ∧ 2 * copy_span_bytes < dimword (:α) ⇒
   ¬(-copy_difference <₊ n2w copy_span_bytes) -/
@@ -195,7 +248,14 @@ theorem copy_word_forward_overlap {α : Type} [Nonempty α] (copy_count : Nat) (
               word_add copy_target (word_mul (n2w copy_write_index) bytes_in_word) =
                 word_add copy_source (word_mul (n2w copy_read_index) bytes_in_word) →
       0 < w2n (word_sub copy_target copy_source) ∧
-        word_lo (word_sub copy_target copy_source) (word_mul (n2w copy_count) bytes_in_word) := by replayed
+        word_lo (word_sub copy_target copy_source) (word_mul (n2w copy_count) bytes_in_word) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (copy_write_index * (dimindex (α) / 8) < copy_read_index * (dimindex (α) / 8)) by_ simp_ [LT_MULT_RCANCEL]
+  \\ hol_have (copy_read_index * (dimindex (α) / 8) < copy_count * (dimindex (α) / 8)) by_ simp_ [LT_MULT_RCANCEL]
+  \\ hol_have ((copy_target : word α) + n2w (copy_write_index * (dimindex (α) / 8)) = copy_source + n2w (copy_read_index * (dimindex (α) / 8))) by_ fs [bytes_in_word_def, word_mul_n2w]
+  \\ drule_all copy_word_forward_alias
+  \\ strip_tac
+  \\ simp_ [bytes_in_word_def, word_mul_n2w])
 
 /- HOL4: 0 < dimindex (:α) DIV 8 ∧ copy_count * (dimindex (:α) DIV 8) < dimword (:α) ∧
   ¬(copy_target − copy_source <₊ n2w copy_count * bytes_in_word) ∧ copy_write_index < copy_read_index ∧
@@ -232,7 +292,12 @@ theorem copy_word_addresses_distinct {α : Type} [Nonempty α] (copy_count : Nat
             copy_second_index < copy_count ∧
               word_add copy_target (word_mul (n2w copy_first_index) bytes_in_word) =
                 word_add copy_target (word_mul (n2w copy_second_index) bytes_in_word) →
-      copy_first_index = copy_second_index := by replayed
+      copy_first_index = copy_second_index := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (copy_first_index * (dimindex (α) / 8) < copy_count * (dimindex (α) / 8) ∧ copy_second_index * (dimindex (α) / 8) < copy_count * (dimindex (α) / 8)) by_ simp_ [LT_MULT_RCANCEL]
+  \\ hol_have (copy_first_index * (dimindex (α) / 8) < dimword (α) ∧ copy_second_index * (dimindex (α) / 8) < dimword (α)) by_ decide_tac
+  \\ fs [WORD_EQ_ADD_LCANCEL, bytes_in_word_def, word_mul_n2w, n2w_11, LESS_MOD, EQ_MULT_RCANCEL]
+  \\ decide_tac)
 
 /- HOL4: 0 < dimindex (:α) DIV 8 ∧ copy_count * (dimindex (:α) DIV 8) < dimword (:α) ∧
   ¬(copy_target − copy_source <₊ n2w copy_count * bytes_in_word) ∧
@@ -251,12 +316,23 @@ theorem copy_word_ranges_disjoint {α : Type} [Nonempty α] (copy_count : Nat) (
 /- HOL4: ∀xs ys a. eq_explode a m dm (xs ++ ys) = eq_explode a m dm xs ++ eq_explode (a + n2w (LENGTH xs) * bytes_in_word) m dm ys -/
 theorem eq_explode_APPEND {δ γ β α : Type} [Nonempty δ] [Nonempty γ] [Nonempty β] [Nonempty α] (m : word β → γ) (dm : δ) (xs : List α) (ys : List α) (a : word β) :
     eq_explode a m dm (APPEND xs ys) =
-      APPEND (eq_explode a m dm xs) (eq_explode (word_add a (word_mul (n2w (LENGTH xs)) bytes_in_word)) m dm ys) := by replayed
+      APPEND (eq_explode a m dm xs) (eq_explode (word_add a (word_mul (n2w (LENGTH xs)) bytes_in_word)) m dm ys) := by
+  hol4 ⟨xs ys a⟩ (Induct
+  \\ fs [eq_explode_def, bytes_in_word_def, word_mul_n2w]
+  \\ fs [RIGHT_ADD_DISTRIB]
+  \\ fs [GSYM word_add_n2w])
 
 /- HOL4: ∀xs ys a. eq_assum a m dm (xs ++ ys) ⇔ eq_assum a m dm xs ∧ eq_assum (a + n2w (LENGTH xs) * bytes_in_word) m dm ys -/
 theorem eq_assum_APPEND {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α] (m : γ) (dm : word β → Prop) (xs : List α) (ys : List α) (a : word β) :
     eq_assum a m dm (APPEND xs ys) =
-      (eq_assum a m dm xs ∧ eq_assum (word_add a (word_mul (n2w (LENGTH xs)) bytes_in_word)) m dm ys) := by replayed
+      (eq_assum a m dm xs ∧ eq_assum (word_add a (word_mul (n2w (LENGTH xs)) bytes_in_word)) m dm ys) := by
+  hol4 ⟨xs ys a⟩ (Induct
+  \\ fs [eq_assum_def, bytes_in_word_def, word_mul_n2w]
+  \\ fs [RIGHT_ADD_DISTRIB]
+  \\ fs [GSYM word_add_n2w]
+  \\ rw_ []
+  \\ eq_tac
+  \\ rw_ [])
 
 /- HOL4: ∀copy_values copy_base.
     eq_explode copy_base copy_memory copy_domain copy_values =
@@ -265,20 +341,36 @@ theorem eq_explode_GENLIST {α β γ δ : Type} [Nonempty α] [Nonempty β] [Non
     eq_explode copy_base copy_memory copy_domain copy_values =
       ZIP
         (copy_values,
-          GENLIST (fun i => copy_memory (word_add copy_base (word_mul (n2w i) bytes_in_word))) (LENGTH copy_values)) := by replayed
+          GENLIST (fun i => copy_memory (word_add copy_base (word_mul (n2w i) bytes_in_word))) (LENGTH copy_values)) := by
+  hol4 ⟨copy_values copy_base⟩ (Induct
+  >~ [(LENGTH [])]
+  >- simp_ [eq_explode_def, GENLIST, ZIP]
+  \\ qx_gen_tac copy_base
+  \\ simp_ [eq_explode_def, LENGTH, GENLIST_CONS, ZIP, WORD_MULT_CLAUSES, WORD_ADD_0, o_DEF, copy_word_address_SUC])
 
 /- HOL4: ∀copy_values copy_base.
     eq_assum copy_base copy_memory copy_domain copy_values ⇔
     ∀i. i < LENGTH copy_values ⇒ copy_base + n2w i * bytes_in_word ∈ copy_domain -/
 theorem eq_assum_GENLIST {α β γ : Type} [Nonempty α] [Nonempty β] [Nonempty γ] (copy_memory : γ) (copy_domain : word α → Prop) (copy_values : List β) (copy_base : word α) :
     eq_assum copy_base copy_memory copy_domain copy_values =
-      ∀ (i : Nat), i < LENGTH copy_values → IN (word_add copy_base (word_mul (n2w i) bytes_in_word)) copy_domain := by replayed
+      ∀ (i : Nat), i < LENGTH copy_values → IN (word_add copy_base (word_mul (n2w i) bytes_in_word)) copy_domain := by
+  hol4 ⟨copy_values copy_base⟩ (Induct
+  >~ [(LENGTH [])]
+  >- simp_ [eq_assum_def]
+  \\ rpt gen_tac
+  \\ once_rewrite_tac [FORALL_NUM]
+  \\ simp_ [eq_assum_def, LENGTH, WORD_MULT_CLAUSES, WORD_ADD_0, LESS_MONO_EQ, SUC_POS, copy_word_address_SUC])
+hol4_add_simps «data_to_word».«arch_size»
+hol4_del_simps «NORMEQ_CONV» «lift_disj_eq» «lift_imp_disj»
+hol4_add_simps «LENGTH_REPLICATE»
 
 /- HOL4: mem_load_byte_aux m⦇b ↦ Word v⦈ dm be a =
   if byte_align a = b then if b ∈ dm then SOME (get_byte a v be) else NONE else mem_load_byte_aux m dm be a -/
 theorem mem_load_byte_aux_update_word {α : Type} [Nonempty α] (b : word α) (v : word α) (m : word α → word_loc α) (dm : word α → Prop) (be : Prop) (a : word α) :
     mem_load_byte_aux (UPDATE b (Word v) m) dm be a =
-      if byte_align a = b then if IN b dm then some (get_byte a v be) else none else mem_load_byte_aux m dm be a := by replayed
+      if byte_align a = b then if IN b dm then some (get_byte a v be) else none else mem_load_byte_aux m dm be a := by
+  hol4 ⟨⟩ (Cases_on (byte_align a = b)
+  \\ rw_ [mem_load_byte_aux_def, APPLY_UPDATE_THM])
 
 /- HOL4: good_dimindex (:α) ∧ d < dimindex (:α) DIV 8 ∧ i < dimindex (:α) DIV 8 ⇒
   get_byte (n2w i)
@@ -327,13 +419,19 @@ theorem word_eq_word_bit {α : Type} [Nonempty α] (w : word α) (v : word α) :
 
 /- HOL4: ∀n. ZIP (REPLICATE n x,REPLICATE n y) = REPLICATE n (x,y) -/
 theorem ZIP_REPLICATE {α β : Type} [Nonempty α] [Nonempty β] (x : α) (y : β) (n : Nat) :
-    ZIP (REPLICATE n x, REPLICATE n y) = REPLICATE n (x, y) := by replayed
+    ZIP (REPLICATE n x, REPLICATE n y) = REPLICATE n (x, y) := by
+  hol4 ⟨n⟩ (Induct
+  \\ fs [REPLICATE])
 
 /- HOL4: ∀n l c r. n < LENGTH l + (LENGTH r + 1) ⇒ MEM (l ++ [c] ++ r)❲n❳ l ∨ (l ++ [c] ++ r)❲n❳ = c ∨ MEM (l ++ [c] ++ r)❲n❳ r -/
 theorem MEM_EL_APPEND_MID {α : Type} [Nonempty α] (n : Nat) (l : List α) (c : α) (r : List α) :
     n < LENGTH l + (LENGTH r + 1) →
       MEM (EL n (APPEND (APPEND l [c]) r)) l ∨
-        EL n (APPEND (APPEND l [c]) r) = c ∨ MEM (EL n (APPEND (APPEND l [c]) r)) r := by replayed
+        EL n (APPEND (APPEND l [c]) r) = c ∨ MEM (EL n (APPEND (APPEND l [c]) r)) r := by
+  hol4 ⟨n l c r⟩ (rw_ []
+  \\ hol_have (MEM (EL n (l ++ [c] ++ r)) (l ++ [c] ++ r)) by_ (irule EL_MEM
+   \\ gvs [])
+  \\ gvs [])
 
 /- HOL4: SUM ls ≤ MAX_LIST ls * LENGTH ls -/
 theorem MAX_LIST_sum_bound (ls : List Nat) : SUM ls ≤ MAX_LIST ls * LENGTH ls := by replayed
@@ -352,17 +450,32 @@ theorem w2i_i2w_IMP {α : Type} [Nonempty α] (i : Int) :
 
 /- HOL4: ∀a b. i2w a − i2w b = i2w (a − b) -/
 theorem word_i2w_sub {α : Type} [Nonempty α] (a : Int) (b : Int) :
-    (word_sub (i2w a) (i2w b) : word α) = i2w (a - b) := by replayed
+    (word_sub (i2w a) (i2w b) : word α) = i2w (a - b) := by
+  hol4 ⟨a b⟩ (fs [integer_word.word_i2w_add, word_sub_def, integer.int_sub, integer_word.MULT_MINUS_ONE])
 
 /- HOL4: ∀n radix chunk.
     0 < radix ∧ 0 < chunk ⇒
     n DIV radix = n DIV (radix * chunk) * chunk + 2 * n MOD (2 * (radix * chunk)) DIV (2 * radix) -/
 theorem smallnum_div_prefix (n : Nat) (radix : Nat) (chunk : Nat) :
-    0 < radix ∧ 0 < chunk → n / radix = n / (radix * chunk) * chunk + 2 * n % (2 * (radix * chunk)) / (2 * radix) := by replayed
+    0 < radix ∧ 0 < chunk → n / radix = n / (radix * chunk) * chunk + 2 * n % (2 * (radix * chunk)) / (2 * radix) := by
+  hol4 ⟨n radix chunk⟩ (rpt strip_tac
+  \\ simp_ [GSYM MOD_COMMON_FACTOR, ZERO_LESS_MULT, MULT_DIV_MULT]
+  \\ with_thm DIVISION (qspecl_then [chunk] mp_tac)
+  \\ simp_ []
+  \\ disch_then (qspecl_then [n / radix] mp_tac)
+  \\ simp_ [DIV_DIV_DIV_MULT, DIV_MOD_MOD_DIV])
 
 /- HOL4: ∀x d. 0 < d ∧ x < 2 * d ⇒ x DIV d = (if x < d then 0 else 1) ∧ x MOD d = if x < d then x else x − d -/
 theorem smallnum_div_digit (x : Nat) (d : Nat) :
-    0 < d ∧ x < 2 * d → (x / d = if x < d then 0 else 1) ∧ x % d = if x < d then x else x - d := by replayed
+    0 < d ∧ x < 2 * d → (x / d = if x < d then 0 else 1) ∧ x % d = if x < d then x else x - d := by
+  hol4 ⟨x d⟩ (rpt strip_tac
+  \\ Cases_on (x < d)
+  \\ simp_ [LESS_DIV_EQ_ZERO, LESS_MOD]
+  >- (simp_ [DIV_EQ_X]
+   \\ decide_tac)
+  \\ irule MOD_UNIQUE
+  \\ qexists_tac (1)
+  \\ decide_tac)
 
 /- HOL4: ∀n d r radix chunk.
     0 < radix ∧ 0 < chunk ∧ 0 < d ∧ r < d ∧ n < 2 * (radix * chunk) ∧
@@ -390,11 +503,16 @@ theorem smallnum_div_step (n : Nat) (d : Nat) (r : Nat) (radix : Nat) (chunk : N
 theorem Word64Rep_DataElement {α : Type} [Nonempty α] (a : itself α) (w : word (Fin 64)) :
     ∃ ws,
       (Word64Rep α w : heap_element (word_loc α) (tag × List (word_loc α))) =
-        heap_element.DataElement [] (LENGTH ws) (tag.Word64Tag, ws) := by replayed
+        heap_element.DataElement [] (LENGTH ws) (tag.Word64Tag, ws) := by
+  hol4 ⟨a w⟩ (Cases
+  \\ rw_ [Word64Rep_def])
 
 /- HOL4: ThunkBlock ev1 x1 = ThunkBlock ev2 x2 ⇔ ev1 = ev2 ∧ x1 = x2 -/
 theorem ThunkBlock_11 {α β : Type} [Nonempty α] [Nonempty β] (ev1 : thunk_mode) (x1 : heap_address α) (ev2 : thunk_mode) (x2 : heap_address α) :
-    ((ThunkBlock ev1 x1 : heap_element α (tag × List β)) = ThunkBlock ev2 x2) = (ev1 = ev2 ∧ x1 = x2) := by replayed
+    ((ThunkBlock ev1 x1 : heap_element α (tag × List β)) = ThunkBlock ev2 x2) = (ev1 = ev2 ∧ x1 = x2) := by
+  hol4 ⟨⟩ (rewrite_tac [ThunkBlock_def]
+  \\ simp_ [CONJ_ASSOC])
+attribute [hol_ss] ThunkBlock_11
 
 /- HOL4: ∀ck conf v refs x f tf heap.
     v_inv_ck ck conf v refs (x,f,tf,heap) ⇒ ∀ck'. ck' ≤ ck ⇒ v_inv_ck ck' conf v refs (x,f,tf,heap) -/
@@ -480,16 +598,28 @@ theorem MOD_EQ_0_0 (n : Nat) (b : Nat) : 0 < b → n % b = 0 → n < b → n = 0
 
 /- HOL4: ∀xs ys. LIST_REL P xs ys ⇒ EVERY (λ(x,y). P y x) (ZIP (ys,xs)) -/
 theorem EVERY2_IMP_EVERY {α β : Type} [Nonempty α] [Nonempty β] (P : α → β → Prop) (xs : List α) (ys : List β) :
-    LIST_REL P xs ys → EVERY (fun (x, y) => P y x) (ZIP (ys, xs)) := by replayed
+    LIST_REL P xs ys → EVERY (fun (x, y) => P y x) (ZIP (ys, xs)) := by
+  hol4 ⟨xs ys⟩ (Induct
+  \\ Cases_on ys
+  \\ fs [])
 
 /- HOL4: ∀xs ys P1 P2. (∀x y. MEM x xs ∧ MEM y ys ∧ P1 x y ⇒ P2 x y) ⇒ LIST_REL P1 xs ys ⇒ LIST_REL P2 xs ys -/
 theorem EVERY2_IMP_EVERY2 {α β : Type} [Nonempty α] [Nonempty β] (xs : List α) (ys : List β) (P1 : α → β → Prop) (P2 : α → β → Prop) :
     (∀ (x : α) (y : β), MEM x xs ∧ MEM y ys ∧ P1 x y → P2 x y) →
-      LIST_REL P1 xs ys → LIST_REL P2 xs ys := by replayed
+      LIST_REL P1 xs ys → LIST_REL P2 xs ys := by
+  hol4 ⟨xs ys P1 P2⟩ (Induct
+  \\ Cases_on ys
+  \\ fs []
+  \\ rpt strip_tac
+  \\ metis_tac [])
 
 /- HOL4: ∀l x zs P. MEM x l ∧ LIST_REL P zs l ⇒ ∃z. MEM z zs ∧ P z x -/
 theorem MEM_EVERY2_IMP {α β : Type} [Nonempty α] [Nonempty β] (l : List α) (x : α) (zs : List β) (P : β → α → Prop) :
-    MEM x l ∧ LIST_REL P zs l → ∃ z, MEM z zs ∧ P z x := by replayed
+    MEM x l ∧ LIST_REL P zs l → ∃ z, MEM z zs ∧ P z x := by
+  hol4 ⟨l x zs P⟩ (Induct
+  \\ Cases_on zs
+  \\ fs []
+  \\ metis_tac [])
 
 /- HOL4: ∀xs y ys zs P.
     LIST_REL P (xs ++ y::ys) zs ⇒
@@ -500,7 +630,10 @@ theorem EVERY2_APPEND_CONS {α β : Type} [Nonempty α] [Nonempty β] (xs : List
 
 /- HOL4: ∀xs ys. LIST_REL P xs ys ⇒ LIST_REL (λy x. P x y) ys xs -/
 theorem EVERY2_SWAP {α β : Type} [Nonempty α] [Nonempty β] (P : α → β → Prop) (xs : List α) (ys : List β) :
-    LIST_REL P xs ys → LIST_REL (fun y x => P x y) ys xs := by replayed
+    LIST_REL P xs ys → LIST_REL (fun y x => P x y) ys xs := by
+  hol4 ⟨xs ys⟩ (Induct
+  \\ Cases_on ys
+  \\ fs [])
 
 /- HOL4: ∀xs1 xs2 ys P. LIST_REL P (xs1 ++ xs2) ys ⇒ ∃ys1 ys2. ys = ys1 ++ ys2 ∧ LIST_REL P xs1 ys1 ∧ LIST_REL P xs2 ys2 -/
 theorem EVERY2_APPEND_IMP_APPEND {α β : Type} [Nonempty α] [Nonempty β] (xs1 : List α) (xs2 : List α) (ys : List β) (P : α → β → Prop) :
@@ -508,31 +641,60 @@ theorem EVERY2_APPEND_IMP_APPEND {α β : Type} [Nonempty α] [Nonempty β] (xs1
 
 /- HOL4: ∀xs. LIST_REL P (MAP FST xs) (MAP SND xs) ⇔ EVERY (λ(x,y). P x y) xs -/
 theorem EVERY2_MAP_FST_SND {β α : Type} [Nonempty β] [Nonempty α] (P : α → β → Prop) (xs : List (α × β)) :
-    LIST_REL P (MAP Prod.fst xs) (MAP Prod.snd xs) = EVERY (fun (x, y) => P x y) xs := by replayed
+    LIST_REL P (MAP Prod.fst xs) (MAP Prod.snd xs) = EVERY (fun (x, y) => P x y) xs := by
+  hol4 ⟨xs⟩ (Induct
+  \\ rw_ [LIST_REL_def]
+  \\ Cases_on h
+  \\ rw_ [])
 
 /- HOL4: FAPPLY (f |+ p) = (FAPPLY f)⦇FST p ↦ SND p⦈ -/
 theorem fapply_fupdate_update {α β : Type} [Nonempty α] [Nonempty β] (f : fmap α β) (p : α × β) :
-    FAPPLY (FUPDATE f p) = UPDATE (Prod.fst p) (Prod.snd p) (FAPPLY f) := by replayed
+    FAPPLY (FUPDATE f p) = UPDATE (Prod.fst p) (Prod.snd p) (FAPPLY f) := by
+  hol4 ⟨⟩ (Cases_on p
+  \\ simp_ [FUN_EQ_THM, FAPPLY_FUPDATE_THM, APPLY_UPDATE_THM]
+  \\ rw_ [])
 
 /- HOL4: ∀h1 z h2. heap_length h1 ≤ z ⇒ heap_lookup z (h1 ++ h2) = heap_lookup (z − heap_length h1) h2 -/
 theorem heap_lookup_APPEND1 {β α : Type} [Nonempty β] [Nonempty α] (h1 : List (heap_element α β)) (z : Nat) (h2 : List (heap_element α β)) :
-    heap_length h1 ≤ z → heap_lookup z (APPEND h1 h2) = heap_lookup (z - heap_length h1) h2 := by replayed
+    heap_length h1 ≤ z → heap_lookup z (APPEND h1 h2) = heap_lookup (z - heap_length h1) h2 := by
+  hol4 ⟨h1 z h2⟩ (Induct
+  \\ fs [heap_lookup_def, heap_length_def]
+  \\ rw_ []
+  \\ simp_ []
+  \\ fs []
+  \\ Cases_on h
+  \\ fs [el_length_def])
 
 /- HOL4: ∀h1 z h2. z < heap_length h1 ⇒ heap_lookup z (h1 ++ h2) = heap_lookup z h1 -/
 theorem heap_lookup_APPEND2 {β α : Type} [Nonempty β] [Nonempty α] (h1 : List (heap_element α β)) (z : Nat) (h2 : List (heap_element α β)) :
-    z < heap_length h1 → heap_lookup z (APPEND h1 h2) = heap_lookup z h1 := by replayed
+    z < heap_length h1 → heap_lookup z (APPEND h1 h2) = heap_lookup z h1 := by
+  hol4 ⟨h1 z h2⟩ (Induct
+  \\ fs [heap_lookup_def, heap_length_def]
+  \\ rw_ []
+  \\ simp_ [])
 
 /- HOL4: heap_lookup a (h1 ++ h2) = if a < heap_length h1 then heap_lookup a h1 else heap_lookup (a − heap_length h1) h2 -/
 theorem heap_lookup_APPEND {α β : Type} [Nonempty α] [Nonempty β] (a : Nat) (h1 : List (heap_element α β)) (h2 : List (heap_element α β)) :
-    heap_lookup a (APPEND h1 h2) = if a < heap_length h1 then heap_lookup a h1 else heap_lookup (a - heap_length h1) h2 := by replayed
+    heap_lookup a (APPEND h1 h2) = if a < heap_length h1 then heap_lookup a h1 else heap_lookup (a - heap_length h1) h2 := by
+  hol4 ⟨⟩ (rw_ [heap_lookup_APPEND2]
+  \\ simp_ [heap_lookup_APPEND1])
 
 /- HOL4: ∀xs f. LENGTH (ADDR_MAP f xs) = LENGTH xs -/
 theorem LENGTH_ADDR_MAP {α : Type} [Nonempty α] (xs : List (heap_address α)) (f : Nat → Nat) :
-    LENGTH (ADDR_MAP f xs) = LENGTH xs := by replayed
+    LENGTH (ADDR_MAP f xs) = LENGTH xs := by
+  hol4 ⟨xs f⟩ (Induct
+  \\ TRY (Cases_on h)
+  \\ rw_ [ADDR_MAP_def])
 
 /- HOL4: ∀xs n f. n < LENGTH xs ⇒ (ADDR_MAP f xs)❲n❳ = ADDR_APPLY f xs❲n❳ -/
 theorem EL_ADDR_MAP {α : Type} [Nonempty α] (xs : List (heap_address α)) (n : Nat) (f : Nat → Nat) :
-    n < LENGTH xs → EL n (ADDR_MAP f xs) = ADDR_APPLY f (EL n xs) := by replayed
+    n < LENGTH xs → EL n (ADDR_MAP f xs) = ADDR_APPLY f (EL n xs) := by
+  hol4 ⟨xs n f⟩ (Induct
+  \\ fs []
+  \\ Cases_on n
+  \\ Cases_on h
+  \\ fs [ADDR_MAP_def, ADDR_APPLY_def])
+hol4_add_simps «LIST_REL_def»
 
 /- HOL4: ∀ck w refs x f tf heap1.
     v_inv conf w refs (x,f,tf,heap1) ∧ gc_related g heap1 heap2 ∧ (∀ptr u. x = Pointer ptr u ⇒ ptr ∈ FDOM g) ⇒
@@ -576,7 +738,10 @@ theorem ThunkBlock_not_EQ {ε δ α γ β : Type} [Nonempty ε] [Nonempty δ] [N
       ¬(ThunkBlock ev x : heap_element (word_loc β) (tag × List (word_loc α))) = Word64Rep α w ∧
         ¬(ThunkBlock ev x : heap_element (word_loc β) (tag × List δ)) = BlockRep n xs ∧
           ¬(ThunkBlock ev x : heap_element (word_loc β) (tag × List ε)) = RefBlock zs ∧
-            ¬ThunkBlock ev x = Bytes be flag bs ys := by replayed
+            ¬ThunkBlock ev x = Bytes be flag bs ys := by
+  hol4 ⟨⟩ (simp_ [ThunkBlock_def, Bignum_def, Word64Rep_def, BlockRep_def, RefBlock_def, Bytes_def]
+  \\ pairarg_tac
+  \\ rw_ [])
 
 /- HOL4: ∀heap1 heap2.
     LIST_REL (gc_heap_inline_rel dest_evaluated_thunk_rel base) heap1 heap2 ⇒
@@ -631,11 +796,15 @@ theorem bc_stack_ref_inv_gc_related_roots_heap {α : Type} [Nonempty α] (g : fm
 theorem bc_stack_ref_inv_related {α : Type} [Nonempty α] (g : fmap Nat Nat) (roots1 : List (heap_address (word_loc α))) (heap1 : List (heap_element (word_loc α) (tag × List (word_loc α)))) (roots2 : List (heap_address (word_loc α))) (heap2 : List (heap_element (word_loc α) (tag × List (word_loc α)))) (conf : config) (ts : Nat) (stack : List v) (refs : spt (ref v)) (be : Prop) :
     gc_inline_related dest_evaluated_thunk_rel g (roots1, heap1) (roots2, heap2) ∧
         bc_stack_ref_inv conf ts stack refs (roots1, heap1, be) →
-      bc_stack_ref_inv conf ts stack refs (roots2, heap2, be) := by replayed
+      bc_stack_ref_inv conf ts stack refs (roots2, heap2, be) := by
+  hol4 ⟨⟩ (rw_ [gc_inline_related_def]
+  \\ metis_tac [bc_stack_ref_inv_gc_inline, bc_stack_ref_inv_gc_related_roots_heap])
 
 /- HOL4: data_up_to (heap_length xs) (xs ++ ys) ⇔ EVERY isDataElement xs -/
 theorem data_up_to_APPEND {α β : Type} [Nonempty α] [Nonempty β] (xs : List (heap_element α β)) (ys : List (heap_element α β)) :
-    data_up_to (heap_length xs) (APPEND xs ys) = EVERY isDataElement xs := by replayed
+    data_up_to (heap_length xs) (APPEND xs ys) = EVERY isDataElement xs := by
+  hol4 ⟨⟩ (fs [data_up_to_def, heap_split_APPEND_if, heap_split_0])
+attribute [hol_ss] data_up_to_APPEND
 
 /- HOL4: x ∈ reachable_addresses roots heap ⇔ ∃t x'. MEM (Pointer x' t) roots ∧ (gc_edge heap)꙳ x' x -/
 theorem IN_reachable_addresses {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α] (x : Nat) (roots : List (heap_address α)) (heap : List (heap_element β γ)) :
@@ -659,7 +828,14 @@ theorem IMP_all_reachable_from_roots {α β γ : Type} [Nonempty α] [Nonempty �
 /- HOL4: heap_lookup a (heap ++ heap_expand n) = SOME (DataElement ys l d) ⇔ heap_lookup a heap = SOME (DataElement ys l d) -/
 theorem heap_lookup_expand_eq_SOME {α β : Type} [Nonempty α] [Nonempty β] (a : Nat) (heap : List (heap_element α β)) (n : Nat) (ys : List (heap_address α)) (l : Nat) (d : β) :
     (heap_lookup a (APPEND heap (heap_expand n)) = some (heap_element.DataElement ys l d)) =
-      (heap_lookup a heap = some (heap_element.DataElement ys l d)) := by replayed
+      (heap_lookup a heap = some (heap_element.DataElement ys l d)) := by
+  hol4 ⟨⟩ (fs [heap_lookup_APPEND]
+  \\ Cases_on (heap_lookup a heap)
+  \\ fs []
+  \\ rw_ []
+  \\ imp_res_tac gc_shared.heap_lookup_LESS
+  \\ fs []
+  \\ rw_ [heap_lookup_def, heap_expand_def])
 
 /- HOL4: isSomeDataElement (heap_lookup a (heap ++ heap_expand n)) ⇔ isSomeDataElement (heap_lookup a heap) -/
 theorem isSomeDataElement_heap_lookup {β α : Type} (a : Nat) (heap : List (heap_element α β)) (n : Nat) :
@@ -676,7 +852,8 @@ theorem isSomeDataElement_heap_lookup {β α : Type} (a : Nat) (heap : List (hea
 
 /- HOL4: gc_related f heap (heap2 ++ heap_expand n) ⇔ gc_related f heap heap2 -/
 theorem gc_related_APPEND_heap_expand {α β : Type} [Nonempty α] [Nonempty β] (f : fmap Nat Nat) (heap : List (heap_element α β)) (heap2 : List (heap_element α β)) (n : Nat) :
-    gc_related f heap (APPEND heap2 (heap_expand n)) = gc_related f heap heap2 := by replayed
+    gc_related f heap (APPEND heap2 (heap_expand n)) = gc_related f heap heap2 := by
+  hol4 ⟨⟩ (fs [gc_related_def, isSomeDataElement_heap_lookup, heap_lookup_expand_eq_SOME])
 
 /- HOL4: abs_ml_inv conf stack refs (roots,heap,be,a,sp,sp1,gens) limit ts ∧ conf.gc_kind = Simple ⇒
   ∃roots2 heap2 a2.
@@ -765,7 +942,9 @@ theorem gen_gc_data_refs_split {β α : Type} [Nonempty β] [Nonempty α] (roots
 
 /- HOL4: EVERY (λx. ¬isRef x) (heap_expand n) -/
 theorem heap_expand_not_isRef {α β : Type} [Nonempty α] [Nonempty β] (n : Nat) :
-    EVERY (fun (x : heap_element α (tag × β)) => ¬isRef x) (heap_expand n) := by replayed
+    EVERY (fun (x : heap_element α (tag × β)) => ¬isRef x) (heap_expand n) := by
+  hol4 ⟨⟩ (Induct_on n
+  \\ fs [isRef_def, heap_expand_def])
 
 /- HOL4: heap_ok (h ++ heap_expand n ++ r) l ⇒
   gen_state_ok (heap_length h) (n + heap_length h) (h ++ heap_expand n ++ r) (reset_gens conf (heap_length h)) -/
@@ -809,7 +988,15 @@ theorem heap_split_heap_split {α β : Type} [Nonempty α] [Nonempty β] (heap :
 
 /- HOL4: ∀heap n x. heap_split n heap = SOME x ⇒ n ≤ heap_length heap -/
 theorem heap_split_LESS_EQ {α β : Type} [Nonempty α] [Nonempty β] (heap : List (heap_element α β)) (n : Nat) (x : List (heap_element α β) × List (heap_element α β)) :
-    heap_split n heap = some x → n ≤ heap_length heap := by replayed
+    heap_split n heap = some x → n ≤ heap_length heap := by
+  hol4 ⟨heap n x⟩ (Induct
+  \\ fs [heap_split_def]
+  \\ rw_ []
+  \\ every_case_tac
+  \\ fs []
+  \\ rveq
+  \\ res_tac
+  \\ fs [heap_length_def])
 
 /- HOL4: ∀x. EVERY (λx. ¬isRef x) (heap_expand x) -/
 theorem isRef_heap_expand {β α : Type} [Nonempty β] [Nonempty α] (x : Nat) :
@@ -836,11 +1023,31 @@ theorem gen_gc_partial_thm {α : Type} [Nonempty α] (conf : config) (stack : Li
 
 /- HOL4: data_pointers (heap ++ heap_expand n) = data_pointers heap -/
 theorem data_pointers_heap_expand {α β : Type} [Nonempty α] [Nonempty β] (heap : List (heap_element α β)) (n : Nat) :
-    data_pointers (APPEND heap (heap_expand n)) = data_pointers heap := by replayed
+    data_pointers (APPEND heap (heap_expand n)) = data_pointers heap := by
+  hol4 ⟨⟩ (Induct_on heap
+  \\ fs [data_pointers_def]
+  \\ rw_ [heap_expand_def, data_pointers_def]
+  \\ Cases_on h
+  \\ rw_ [heap_expand_def, data_pointers_def]
+  \\ fs [MAP_MAP_o, o_DEF, lookup_len_def, heap_lookup_def, el_length_def]
+  \\ fs [heap_expand_def, data_pointers_def])
 
 /- HOL4: data_length (heap ++ heap_expand n) = data_length heap -/
 theorem data_length_APPEND_heap_expand {α β : Type} [Nonempty α] [Nonempty β] (heap : List (heap_element α β)) (n : Nat) :
-    data_length (APPEND heap (heap_expand n)) = data_length heap := by replayed
+    data_length (APPEND heap (heap_expand n)) = data_length heap := by
+  hol4 ⟨⟩ (fs [data_length_def, data_pointers_heap_expand]
+  \\ Induct_on heap
+  \\ fs [data_length_def, data_pointers_def]
+  \\ rw_ [heap_expand_def, data_pointers_def]
+  \\ Cases_on h
+  \\ fs [data_pointers_def, el_length_def]
+  \\ fs [MAP_MAP_o, o_DEF, lookup_len_def, heap_lookup_def, el_length_def]
+  \\ qmatch_goalsub_abbrev_tac (SUM (MAP f1 _) = SUM (MAP f2 _))
+  \\ qmatch_asmsub_abbrev_tac (SUM (MAP g1 _) = SUM (MAP g2 _))
+  \\ qsuff_tac (f1 = g1 ∧ f2 = g2)
+  \\ fs []
+  \\ unabbrev_all_tac
+  \\ fs [FUN_EQ_THM, lookup_len_def, heap_expand_def])
 
 /- HOL4: EVERY isDataElement heap ⇒ data_length heap = heap_length heap -/
 theorem data_length_heap_length {α β : Type} [Nonempty α] [Nonempty β] (heap : List (heap_element α β)) :
@@ -848,15 +1055,33 @@ theorem data_length_heap_length {α β : Type} [Nonempty α] [Nonempty β] (heap
 
 /- HOL4: ∀x xs. data_length (x::xs) = data_length [x] + data_length xs -/
 theorem data_length_CONS {α β : Type} [Nonempty α] [Nonempty β] (x : heap_element α β) (xs : List (heap_element α β)) :
-    data_length (x :: xs) = data_length [x] + data_length xs := by replayed
+    data_length (x :: xs) = data_length [x] + data_length xs := by
+  hol4 ⟨x xs⟩ (Cases
+  \\ fs [data_length_def, data_pointers_def, el_length_def]
+  \\ fs [lookup_len_def, heap_lookup_def]
+  \\ fs [MAP_MAP_o, o_DEF]
+  \\ fs [lookup_len_def, heap_lookup_def, el_length_def]
+  \\ rw_ []
+  \\ AP_TERM_TAC
+  \\ AP_THM_TAC
+  \\ AP_TERM_TAC
+  \\ fs [FUN_EQ_THM]
+  \\ fs [lookup_len_def])
 
 /- HOL4: ∀xs ys. data_length (xs ++ ys) = data_length xs + data_length ys -/
 theorem data_length_APPEND {α β : Type} [Nonempty α] [Nonempty β] (xs : List (heap_element α β)) (ys : List (heap_element α β)) :
-    data_length (APPEND xs ys) = data_length xs + data_length ys := by replayed
+    data_length (APPEND xs ys) = data_length xs + data_length ys := by
+  hol4 ⟨xs ys⟩ (Induct
+  >- fs [data_length_def, data_pointers_def]
+  \\ simp_ []
+  \\ once_rewrite_tac [data_length_CONS]
+  \\ fs [])
 
 /- HOL4: data_length (heap_expand n) = 0 -/
 theorem data_length_heap_expand {α β : Type} [Nonempty α] [Nonempty β] (n : Nat) :
-    data_length (heap_expand n : List (heap_element α β)) = 0 := by replayed
+    data_length (heap_expand n : List (heap_element α β)) = 0 := by
+  hol4 ⟨⟩ (rw_ [heap_expand_def]
+  \\ EVAL_TAC)
 
 /- HOL4: abs_ml_inv conf stack refs (roots,heap,be,a,sp,sp1,gens) limit ts ∧ (do_partial ⇒ has_gen gens) ⇒
   ∃roots2 heap2 gens2 n2 a2.
@@ -873,7 +1098,39 @@ theorem gc_combined_thm {α : Type} [Nonempty α] (conf : config) (stack : List 
           abs_ml_inv conf stack refs (roots2, heap2, be, a2, n2, 0, gens2) limit ts ∧
             (¬data_to_word.recordtype.config.seldef.gc_kind conf = None ∧
                 (¬data_to_word.recordtype.config.seldef.gc_kind conf = Simple → ¬do_partial) →
-              all_reachable_from_roots roots2 heap2 ∧ heap_length heap2 = data_length heap2 + n2) := by replayed
+              all_reachable_from_roots roots2 heap2 ∧ heap_length heap2 = data_length heap2 + n2) := by
+  hol4 ⟨⟩ (Cases_on (conf.gc_kind)
+  \\ fs [gc_combined_def]
+  >- (fs [make_gc_conf_def]
+   \\ fs [abs_ml_inv_def]
+   \\ fs [unused_space_inv_def, gc_kind_inv_def]
+   \\ fs [data_up_to_def, heap_split_0])
+  >- (pairarg_tac
+   \\ fs []
+   \\ strip_tac
+   \\ drule full_gc_thm
+   \\ fs [make_gc_conf_def]
+   \\ strip_tac
+   \\ rveq
+   \\ fs []
+   \\ fs [heap_length_APPEND, heap_length_heap_expand, data_length_APPEND_heap_expand, data_length_heap_length])
+  \\ CASE_TAC
+  >- (pairarg_tac
+   \\ fs []
+   \\ strip_tac
+   \\ rveq
+   \\ drule gen_gc_partial_thm
+   \\ fs [reset_gens_def])
+  \\ fs []
+  \\ pairarg_tac
+  \\ fs []
+  \\ strip_tac
+  \\ drule gen_gc_thm
+  \\ fs [reset_gens_def]
+  \\ strip_tac
+  \\ fs [data_length_APPEND, data_length_heap_length]
+  \\ rewrite_tac [heap_length_APPEND, heap_length_heap_expand, data_length_heap_expand]
+  \\ simp_ [ADD_COMM])
 
 /- HOL4: ∀xs y x ys. heap_store (heap_length xs) y (xs ++ x::ys) = (xs ++ y ++ ys,heap_length y = el_length x) -/
 theorem heap_store_lemma {α β : Type} [Nonempty α] [Nonempty β] (xs : List (heap_element α β)) (y : List (heap_element α β)) (x : heap_element α β) (ys : List (heap_element α β)) :
@@ -882,7 +1139,12 @@ theorem heap_store_lemma {α β : Type} [Nonempty α] [Nonempty β] (xs : List (
 /- HOL4: isSomeDataElement (heap_lookup n (Unused k::xs)) ⇔ k < n ∧ isSomeDataElement (heap_lookup (n − (k + 1)) xs) -/
 theorem isSomeDataElement_heap_lookup_lemma1 {β α : Type} [Nonempty β] [Nonempty α] (n : Nat) (k : Nat) (xs : List (heap_element α β)) :
     isSomeDataElement (heap_lookup n (heap_element.Unused k :: xs)) =
-      (k < n ∧ isSomeDataElement (heap_lookup (n - (k + 1)) xs)) := by replayed
+      (k < n ∧ isSomeDataElement (heap_lookup (n - (k + 1)) xs)) := by
+  hol4 ⟨⟩ (rw_ [heap_lookup_def, isSomeDataElement_def, el_length_def, NOT_LESS]
+  >- (disj1_tac
+   \\ decide_tac)
+  \\ hol_have (k < n) by_ decide_tac
+  \\ fs [])
 
 /- HOL4: isSomeDataElement (heap_lookup n (heap_expand k ++ xs)) ⇔ k ≤ n ∧ isSomeDataElement (heap_lookup (n − k) xs) -/
 theorem isSomeDataElement_heap_lookup_lemma2 {β α : Type} [Nonempty β] [Nonempty α] (n : Nat) (k : Nat) (xs : List (heap_element α β)) :
@@ -892,7 +1154,14 @@ theorem isSomeDataElement_heap_lookup_lemma2 {β α : Type} [Nonempty β] [Nonem
 theorem isSomeDataElement_heap_lookup_lemma3 {β α : Type} [Nonempty β] [Nonempty α] (n : Nat) (x : heap_element α β) (xs : List (heap_element α β)) :
     ¬n = 0 →
       isSomeDataElement (heap_lookup n (x :: xs)) =
-        (el_length x ≤ n ∧ isSomeDataElement (heap_lookup (n - el_length x) xs)) := by replayed
+        (el_length x ≤ n ∧ isSomeDataElement (heap_lookup (n - el_length x) xs)) := by
+  hol4 ⟨⟩ (rw_ [heap_expand_def, heap_lookup_def, isSomeDataElement_def]
+  \\ Cases_on (n < el_length x)
+  \\ rw_ []
+  >- (disj1_tac
+   \\ decide_tac)
+  \\ hol_have (el_length x ≤ n) by_ decide_tac
+  \\ fs [])
 
 /- HOL4: unused_space_inv a sp heap ∧ el_length x ≤ sp ⇒
   ∃heap2.
@@ -948,7 +1217,9 @@ theorem IMP_heap_store_unused_alt {β α : Type} [Nonempty β] [Nonempty α] (a 
 /- HOL4: heap_store_rel h1 h2 ∧ heap_lookup n h1 = SOME (DataElement ys l d) ⇒ heap_lookup n h2 = SOME (DataElement ys l d) -/
 theorem heap_store_rel_lemma {β α : Type} [Nonempty β] [Nonempty α] (h1 : List (heap_element α β)) (h2 : List (heap_element α β)) (n : Nat) (ys : List (heap_address α)) (l : Nat) (d : β) :
     heap_store_rel h1 h2 ∧ heap_lookup n h1 = some (heap_element.DataElement ys l d) →
-      heap_lookup n h2 = some (heap_element.DataElement ys l d) := by replayed
+      heap_lookup n h2 = some (heap_element.DataElement ys l d) := by
+  hol4 ⟨⟩ (simp_ [heap_store_rel_def, isSomeDataElement_def]
+  \\ metis_tac [])
 
 /- HOL4: ∀ck w refs x f tf heap. v_inv conf w refs (x,f,tf,heap) ⇒ f ⊑ f1 ∧ tf ⊑ tf1 ∧ heap_store_rel heap heap1 ⇒ v_inv_ck ck conf w refs (x,f1,tf1,heap1) -/
 theorem v_inv_SUBMAP_lemma {α : Type} [Nonempty α] (conf : config) (f1 : fmap Nat Nat) (tf1 : fmap Nat Nat) (heap1 : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ck : Nat) (w : v) (refs : spt (ref v)) (x : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) :
@@ -958,7 +1229,8 @@ theorem v_inv_SUBMAP_lemma {α : Type} [Nonempty α] (conf : config) (f1 : fmap 
 /- HOL4: ∀w x. f ⊑ f1 ∧ tf ⊑ tf1 ∧ heap_store_rel heap heap1 ∧ v_inv conf w refs (x,f,tf,heap) ⇒ v_inv conf w refs (x,f1,tf1,heap1) -/
 theorem v_inv_SUBMAP {α : Type} [Nonempty α] (f : fmap Nat Nat) (f1 : fmap Nat Nat) (tf : fmap Nat Nat) (tf1 : fmap Nat Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (heap1 : List (heap_element (word_loc α) (tag × List (word_loc α)))) (conf : config) (refs : spt (ref v)) (w : v) (x : heap_address (word_loc α)) :
     SUBMAP f f1 ∧ SUBMAP tf tf1 ∧ heap_store_rel heap heap1 ∧ v_inv conf w refs (x, f, tf, heap) →
-      v_inv conf w refs (x, f1, tf1, heap1) := by replayed
+      v_inv conf w refs (x, f1, tf1, heap1) := by
+  hol4 ⟨w x⟩ (metis_tac [v_inv_eq, v_inv_SUBMAP_lemma])
 
 /- HOL4: ∀w x. heap_store_rel heap heap1 ∧ v_inv conf w refs (x,f,tf,heap) ⇒ v_inv conf w refs (x,f,tf,heap1) -/
 theorem heap_store_rel_v_inv {α : Type} [Nonempty α] (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (heap1 : List (heap_element (word_loc α) (tag × List (word_loc α)))) (conf : config) (refs : spt (ref v)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (w : v) (x : heap_address (word_loc α)) :
@@ -966,7 +1238,23 @@ theorem heap_store_rel_v_inv {α : Type} [Nonempty α] (heap : List (heap_elemen
 
 /- HOL4: heap_store_rel heap heap1 ∧ bc_ref_inv conf n refs (f,tf,heap,be) ⇒ bc_ref_inv conf n refs (f,tf,heap1,be) -/
 theorem heap_store_rel_bc_ref_inv {α : Type} [Nonempty α] (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (heap1 : List (heap_element (word_loc α) (tag × List (word_loc α)))) (conf : config) (n : Nat) (refs : spt (ref v)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (be : Prop) :
-    heap_store_rel heap heap1 ∧ bc_ref_inv conf n refs (f, tf, heap, be) → bc_ref_inv conf n refs (f, tf, heap1, be) := by replayed
+    heap_store_rel heap heap1 ∧ bc_ref_inv conf n refs (f, tf, heap, be) → bc_ref_inv conf n refs (f, tf, heap1, be) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ namedCases_on (FLOOKUP f n) ["", "ref_addr"]
+  \\ gvs [bc_ref_inv_def]
+  \\ namedCases_on (lookup n refs) ["", "ref_cell"]
+  \\ gvs []
+  \\ Cases_on ref_cell
+  \\ gvs []
+  \\ fs [RefBlock_def, Bytes_def, ThunkBlock_def, BlockRep_def]
+  \\ imp_res_tac heap_store_rel_lemma
+  \\ fs []
+  \\ imp_res_tac heap_store_rel_v_inv
+  \\ fs []
+  \\ qpat_x_assum (LIST_REL _ _ _) mp_tac
+  \\ match_mp_tac EVERY2_mono
+  \\ rpt strip_tac
+  \\ fs [])
 
 /- HOL4: heap_store_rel heap heap1 ∧ bc_stack_ref_inv conf ts stack refs (roots,heap,be) ⇒ bc_stack_ref_inv conf ts stack refs (roots,heap1,be) -/
 theorem heap_store_rel_bc_stack_ref_inv {α : Type} [Nonempty α] (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (heap1 : List (heap_element (word_loc α) (tag × List (word_loc α)))) (conf : config) (ts : Nat) (stack : List v) (refs : spt (ref v)) (roots : List (heap_address (word_loc α))) (be : Prop) :
@@ -1008,23 +1296,35 @@ theorem isDataElement_lemmas {α β γ δ ε φ ζ η iT j κ ι m : Type} [None
           isDataElement (RefBlock ws : heap_element ζ (data_to_word_memoryProof.tag × List η)) ∧
             isDataElement (Bytes y1 y2 y3 y4) ∧
               isDataElement (ThunkBlock ev v : heap_element j (data_to_word_memoryProof.tag × List κ)) ∧
-                isDataElement (Bignum i : heap_element ι (data_to_word_memoryProof.tag × List (word_loc m))) := by replayed
+                isDataElement (Bignum i : heap_element ι (data_to_word_memoryProof.tag × List (word_loc m))) := by
+  hol4 ⟨⟩ (rw_ [BlockRep_def, isDataElement_def, Bignum_def, i2mw_def, Word64Rep_def, RefBlock_def, Bytes_def, ThunkBlock_def])
+attribute [hol_ss] isDataElement_lemmas
 
 /- HOL4: ∀xs len. xs ≠ [] ⇒ heap_length (list_to_BlockReps conf x len xs) = 3 * LENGTH xs -/
 theorem list_to_BlockReps_heap_length {α β : Type} [Nonempty α] [Nonempty β] (conf : config) (x : heap_address (word_loc α)) (xs : List (heap_address (word_loc α))) (len : Nat) :
     ¬xs = [] →
       heap_length (list_to_BlockReps conf x len xs : List (heap_element (word_loc α) (tag × List β))) =
-        (3 : Nat) * LENGTH xs := by replayed
+        (3 : Nat) * LENGTH xs := by
+  hol4 ⟨xs len⟩ (Induct
+  \\ fs []
+  \\ rw_ [list_to_BlockReps_def, el_length_def, BlockRep_def]
+  \\ Cases_on xs
+  \\ fs [heap_length_def, el_length_def])
 
 /- HOL4: heap_lookup (heap_length h1) (h1 ++ h2) = heap_lookup 0 h2 -/
 theorem heap_lookup_heap_length {α β : Type} [Nonempty α] [Nonempty β] (h1 : List (heap_element α β)) (h2 : List (heap_element α β)) :
-    heap_lookup (heap_length h1) (APPEND h1 h2) = heap_lookup 0 h2 := by replayed
+    heap_lookup (heap_length h1) (APPEND h1 h2) = heap_lookup 0 h2 := by
+  hol4 ⟨⟩ (rw_ [heap_length_def, heap_lookup_def, heap_lookup_APPEND])
 
 /- HOL4: xs ≠ [] ⇒ isSomeDataElement (heap_lookup 0 (list_to_BlockReps conf x len xs)) -/
 theorem list_to_BlockReps_heap_lookup_0 {α β : Type} [Nonempty α] [Nonempty β] (xs : List (heap_address (word_loc α))) (conf : config) (x : heap_address (word_loc α)) (len : Nat) :
     ¬xs = [] →
       isSomeDataElement
-        (heap_lookup 0 (list_to_BlockReps conf x len xs) : Option (heap_element (word_loc α) (tag × List β))) := by replayed
+        (heap_lookup 0 (list_to_BlockReps conf x len xs) : Option (heap_element (word_loc α) (tag × List β))) := by
+  hol4 ⟨⟩ (Cases_on xs
+  \\ rw_ [list_to_BlockReps_def, BlockRep_def, isSomeDataElement_def]
+  \\ CASE_TAC
+  \\ fs [heap_lookup_def])
 
 /- HOL4: ∀xs x len. xs ≠ [] ⇒ EVERY isDataElement (list_to_BlockReps conf x len xs) -/
 theorem list_to_BlockReps_isDataElement {α β : Type} [Nonempty α] [Nonempty β] (conf : config) (xs : List (heap_address (word_loc α))) (x : heap_address (word_loc α)) (len : Nat) :
@@ -1043,15 +1343,29 @@ theorem list_to_BlockReps_data_up_to {α β : Type} [Nonempty α] [Nonempty β] 
 /- HOL4: xs ≠ [] ⇒ FILTER isForwardPointer (list_to_BlockReps conf x len xs) = [] -/
 theorem list_to_BlockReps_ForwardPointer {α β : Type} [Nonempty α] [Nonempty β] (xs : List (heap_address (word_loc α))) (conf : config) (x : heap_address (word_loc α)) (len : Nat) :
     ¬xs = [] →
-      (FILTER isForwardPointer (list_to_BlockReps conf x len xs) : List (heap_element (word_loc α) (tag × List β))) = [] := by replayed
+      (FILTER isForwardPointer (list_to_BlockReps conf x len xs) : List (heap_element (word_loc α) (tag × List β))) = [] := by
+  hol4 ⟨⟩ (rw_ [FILTER_EQ_NIL, EVERY_MEM]
+  \\ CCONTR_TAC
+  \\ fs []
+  \\ imp_res_tac list_to_BlockReps_isDataElement
+  \\ Cases_on x'
+  \\ fs [isForwardPointer_def, isDataElement_def])
 
 /- HOL4: ∀xs len x conf. xs ≠ [] ⇒ EVERY (λv. ¬isRef v) (list_to_BlockReps conf x len xs) -/
 theorem list_to_BlockReps_Ref {α β : Type} [Nonempty α] [Nonempty β] (xs : List (heap_address (word_loc α))) (len : Nat) (x : heap_address (word_loc α)) (conf : config) :
-    ¬xs = [] → EVERY (fun (v : heap_element (word_loc α) (tag × List β)) => ¬isRef v) (list_to_BlockReps conf x len xs) := by replayed
+    ¬xs = [] → EVERY (fun (v : heap_element (word_loc α) (tag × List β)) => ¬isRef v) (list_to_BlockReps conf x len xs) := by
+  hol4 ⟨xs len x conf⟩ (Induct
+  \\ rw_ [list_to_BlockReps_def, BlockRep_def]
+  \\ TRY CASE_TAC
+  \\ fs [isRef_def, isMutTag_def])
 
 /- HOL4: xs ≠ [] ⇒ list_to_BlockReps conf x len xs ≠ [] -/
 theorem list_to_BlockReps_NULL {α β : Type} [Nonempty α] [Nonempty β] (xs : List (heap_address (word_loc α))) (conf : config) (x : heap_address (word_loc α)) (len : Nat) :
-    ¬xs = [] → ¬(list_to_BlockReps conf x len xs : List (heap_element (word_loc α) (tag × List β))) = [] := by replayed
+    ¬xs = [] → ¬(list_to_BlockReps conf x len xs : List (heap_element (word_loc α) (tag × List β))) = [] := by
+  hol4 ⟨⟩ (Cases_on xs
+  \\ fs [list_to_BlockReps_def]
+  \\ CASE_TAC
+  \\ fs [])
 
 /- HOL4: MEM v (list_to_BlockReps conf x len (h::t)) ⇒
   MEM v (list_to_BlockReps conf x (len + 3) t) ∨
@@ -1060,7 +1374,11 @@ theorem list_to_BlockReps_MEM {α β : Type} [Nonempty α] [Nonempty β] (v : he
     MEM v (list_to_BlockReps conf x len (h :: t)) →
       MEM v (list_to_BlockReps conf x (len + 3) t) ∨
         v = BlockRep cons_tag [h, heap_address.Pointer (len + 3) (Word (ptr_bits conf cons_tag 2))] ∨
-          v = BlockRep cons_tag [h, x] := by replayed
+          v = BlockRep cons_tag [h, x] := by
+  hol4 ⟨⟩ (rw_ [list_to_BlockReps_def, BlockRep_def]
+  \\ fs []
+  \\ Cases_on t
+  \\ fs [list_to_BlockReps_def])
 
 /- HOL4: ∀xs len ys l d ptr u.
     (let
@@ -1096,7 +1414,11 @@ theorem list_to_BlockReps_Pointer {α β : Type} [Nonempty α] [Nonempty β] (co
 /- HOL4: ∀xs t r ts. MEM r (get_refs (list_to_v ts t xs)) ⇒ ∃x. (MEM x xs ∨ x = t) ∧ MEM r (get_refs x) -/
 theorem list_to_v_get_refs (xs : List v) (t : v) (r : Nat) (ts : Nat) :
     MEM r (get_refs (list_to_v ts t xs)) →
-      ∃ x, (MEM x xs ∨ x = t) ∧ MEM r (get_refs x) := by replayed
+      ∃ x, (MEM x xs ∨ x = t) ∧ MEM r (get_refs x) := by
+  hol4 ⟨xs t r ts⟩ (Induct
+  \\ rw_ [dataSem.list_to_v_def]
+  \\ fs [get_refs_def]
+  \\ metis_tac [])
 
 /- HOL4: ∀conf v refs x f tf hs ha hb sp.
     0 < heap_length hs ∧ heap_length hs ≤ sp ∧ v_inv conf v refs (x,f,tf,ha ++ heap_expand sp ++ hb) ⇒
@@ -1195,20 +1517,36 @@ theorem all_ts_cons (refs : spt (ref v)) (stack : List v) (ts : Nat) (tag : Nat)
 /- HOL4: ∀refs stack v. (∀ts tag xs. v ≠ Block ts tag xs) ⇒ all_ts refs (v::stack) = all_ts refs stack -/
 theorem all_ts_cons_no_block (refs : spt (ref v)) (stack : List v) (v : dataSem.v) :
     (∀ (ts tag : Nat) (xs : List dataSem.v), ¬v = dataSem.v.Block ts tag xs) →
-      all_ts refs (v :: stack) = all_ts refs stack := by replayed
+      all_ts refs (v :: stack) = all_ts refs stack := by
+  hol4 ⟨refs stack v⟩ (rw_ [all_ts_def, FUN_EQ_THM]
+  \\ eq_tac
+  \\ Cases_on v
+  \\ rw_ []
+  \\ fs [v_all_ts_def, MEM_FLAT, MEM_MAP]
+  \\ metis_tac [v_all_ts_def])
 
 /- HOL4: ∀refs stack v t. (∀ts tag xs. v ≠ Block ts tag xs) ∧ t ∈ all_ts refs (v::stack) ⇒ t ∈ all_ts refs stack -/
 theorem all_ts_in_no_block (refs : spt (ref v)) (stack : List v) (v : dataSem.v) (t : Nat) :
     (∀ (ts tag : Nat) (xs : List dataSem.v), ¬v = dataSem.v.Block ts tag xs) ∧ IN t (all_ts refs (v :: stack)) →
-      IN t (all_ts refs stack) := by replayed
+      IN t (all_ts refs stack) := by
+  hol4 ⟨refs stack v t⟩ (rw_ []
+  \\ drule all_ts_cons_no_block
+  \\ rw_ []
+  \\ fs [])
 
 /- HOL4: ∀refs x y. all_ts refs (x ++ y) = all_ts refs x ∪ all_ts refs y -/
 theorem all_ts_append (refs : spt (ref v)) (x : List v) (y : List v) :
-    all_ts refs (APPEND x y) = UNION (all_ts refs x) (all_ts refs y) := by replayed
+    all_ts refs (APPEND x y) = UNION (all_ts refs x) (all_ts refs y) := by
+  hol4 ⟨refs x y⟩ (rw_ [all_ts_def, FUN_EQ_THM]
+  \\ eq_tac
+  \\ rw_ []
+  \\ fs [v_all_ts_def, MEM_FLAT, MEM_MAP]
+  \\ metis_tac [v_all_ts_def])
 
 /- HOL4: ∀refs x xs. all_ts refs (x::xs) = all_ts refs [x] ∪ all_ts refs xs -/
 theorem all_ts_head (refs : spt (ref v)) (x : v) (xs : List v) :
-    all_ts refs (x :: xs) = UNION (all_ts refs [x]) (all_ts refs xs) := by replayed
+    all_ts refs (x :: xs) = UNION (all_ts refs [x]) (all_ts refs xs) := by
+  hol4 ⟨refs x xs⟩ (rw_ [GSYM all_ts_append])
 
 /- HOL4: ∀l ts tag xs. MEM (Block ts tag xs) (v_all_vs l) ⇒ ∃x y. v_all_vs l = x ++ Block ts tag xs::v_all_vs xs ++ y -/
 theorem v_all_vs_MEM (l : List v) (ts : Nat) (tag : Nat) (xs : List v) :
@@ -1222,18 +1560,36 @@ theorem v_in_all_vs (x : v) (y : v) (stack : List v) (refs : spt (ref v)) :
 /- HOL4: ∀l ts tag xs. MEM (Block ts tag xs) (v_all_vs l) ⇒ ∃x. MEM x l ∧ MEM (Block ts tag xs) (v_all_vs [x]) -/
 theorem v_all_vs_MEM2 (l : List v) (ts : Nat) (tag : Nat) (xs : List v) :
     MEM (v.Block ts tag xs) (v_all_vs l) →
-      ∃ x, MEM x l ∧ MEM (v.Block ts tag xs) (v_all_vs [x]) := by replayed
+      ∃ x, MEM x l ∧ MEM (v.Block ts tag xs) (v_all_vs [x]) := by
+  hol4 ⟨l ts tag xs⟩ (Induct
+  \\ rw_ [v_all_vs_def]
+  \\ Cases_on h
+  \\ fs [v_all_vs_def]
+  >- metis_tac []
+  >- metis_tac []
+  >- (qexists_tac (Block n0 n l')
+   \\ rw_ [v_all_vs_def])
+  >- (qexists_tac (Block n0 n l')
+   \\ rw_ [v_all_vs_def])
+  >- (first_x_assum drule
+   \\ rw_ []
+   \\ metis_tac [])
+  \\ metis_tac [])
 
 /- HOL4: ∀x ts tag xs. MEM (Block ts tag xs) (v_all_vs [x]) ⇒ MEM ts (v_all_ts x) -/
 theorem v_all_vs_ts (x : v) (ts : Nat) (tag : Nat) (xs : List v) :
     MEM (v.Block ts tag xs) (v_all_vs [x]) → MEM ts (v_all_ts x) := by replayed
 
 /- HOL4: ∀l v. MEM v l ⇒ MEM v (v_all_vs l) -/
-theorem MEM_v_all_vs (l : List v) (v : dataSem.v) : MEM v l → MEM v (v_all_vs l) := by replayed
+theorem MEM_v_all_vs (l : List v) (v : dataSem.v) : MEM v l → MEM v (v_all_vs l) := by
+  hol4 ⟨l v⟩ (recInduct v_all_vs_ind
+  \\ rw_ [v_all_vs_def]
+  \\ metis_tac [])
 
 /- HOL4: ∀v stack refs. MEM v stack ⇒ v ∈ all_vs refs stack -/
 theorem MEM_stack_all_vs (v : dataSem.v) (stack : List dataSem.v) (refs : spt (ref dataSem.v)) :
-    MEM v stack → IN v (all_vs refs stack) := by replayed
+    MEM v stack → IN v (all_vs refs stack) := by
+  hol4 ⟨v stack refs⟩ (rw_ [all_vs_def, MEM_v_all_vs])
 
 /- HOL4: ∀x y ts. MEM ts (v_all_ts x) ∧ MEM x (v_all_vs [y]) ⇒ MEM ts (v_all_ts y) -/
 theorem v_all_vs_ts_MEM (x : v) (y : v) (ts : Nat) :
@@ -1241,7 +1597,14 @@ theorem v_all_vs_ts_MEM (x : v) (y : v) (ts : Nat) :
 
 /- HOL4: ∀x y z. MEM y (v_all_vs x) ∧ MEM z (v_all_vs [y]) ⇒ MEM z (v_all_vs x) -/
 theorem v_all_vs_trans (x : List v) (y : v) (z : v) :
-    MEM y (v_all_vs x) ∧ MEM z (v_all_vs [y]) → MEM z (v_all_vs x) := by replayed
+    MEM y (v_all_vs x) ∧ MEM z (v_all_vs [y]) → MEM z (v_all_vs x) := by
+  hol4 ⟨x y z⟩ (rw_ []
+  \\ Cases_on y
+  \\ fs [v_all_vs_def]
+  \\ rveq
+  \\ fs [v_all_vs_def]
+  \\ (drule v_all_vs_MEM \\ disch_then assume_tac)
+  \\ fs [])
 
 /- HOL4: ∀x ts stack refs. x ∈ all_vs refs stack ∧ MEM ts (v_all_ts x) ⇒ ts ∈ all_ts refs stack -/
 theorem MEM_in_all_ts (x : v) (ts : Nat) (stack : List v) (refs : spt (ref v)) :
@@ -1249,7 +1612,9 @@ theorem MEM_in_all_ts (x : v) (ts : Nat) (stack : List v) (refs : spt (ref v)) :
 
 /- HOL4: ∀x y refs stack. x ∈ all_vs refs stack ∧ MEM y (v_all_vs [x]) ⇒ y ∈ all_vs refs stack -/
 theorem MEM_in_all_vs (x : v) (y : v) (refs : spt (ref v)) (stack : List v) :
-    IN x (all_vs refs stack) ∧ MEM y (v_all_vs [x]) → IN y (all_vs refs stack) := by replayed
+    IN x (all_vs refs stack) ∧ MEM y (v_all_vs [x]) → IN y (all_vs refs stack) := by
+  hol4 ⟨x y refs stack⟩ (rw_ [all_vs_def]
+  \\ metis_tac [v_all_vs_trans])
 
 /- HOL4: ∀x y ts. MEM x (v_all_vs y) ∧ MEM ts (v_all_ts x) ⇒ MEM ts (FLAT (MAP v_all_ts y)) -/
 theorem v_all_vs_ts_list (x : v) (y : List v) (ts : Nat) :
@@ -1263,7 +1628,8 @@ theorem v_inv_tf_update_thm_lemma {α : Type} [Nonempty α] (conf : config) (ck 
 /- HOL4: ∀conf v refs y f tf heap ts' a.
     v_inv conf v refs (y,f,tf,heap) ∧ ts' ∉ FDOM tf ⇒ v_inv conf v refs (y,f,tf⟨ts' ↦ a⟩,heap) -/
 theorem v_inv_tf_update_thm {α : Type} [Nonempty α] (conf : config) (v : dataSem.v) (refs : spt (ref dataSem.v)) (y : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ts' : Nat) (a : Nat) :
-    v_inv conf v refs (y, f, tf, heap) ∧ ¬IN ts' (FDOM tf) → v_inv conf v refs (y, f, FUPDATE tf (ts', a), heap) := by replayed
+    v_inv conf v refs (y, f, tf, heap) ∧ ¬IN ts' (FDOM tf) → v_inv conf v refs (y, f, FUPDATE tf (ts', a), heap) := by
+  hol4 ⟨conf v refs y f tf heap ts' a⟩ (metis_tac [v_inv_eq, v_inv_tf_update_thm_lemma])
 
 /- HOL4: ∀ck v refs y f tf heap ts' a.
     v_inv conf v refs (y,f,tf,heap) ∧ ts' ∉ all_ts refs stack ∧ ¬MEM ts' (v_all_ts v) ⇒
@@ -1277,7 +1643,8 @@ theorem v_inv_tf_update_thm_alt_lemma {α : Type} [Nonempty α] (conf : config) 
     v_inv conf v refs (y,f,tf⟨ts' ↦ a⟩,heap) -/
 theorem v_inv_tf_update_thm_alt {α : Type} [Nonempty α] (conf : config) (v : dataSem.v) (refs : spt (ref dataSem.v)) (y : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ts' : Nat) (a : Nat) (stack : List dataSem.v) :
     v_inv conf v refs (y, f, tf, heap) ∧ ¬IN ts' (all_ts refs stack) ∧ ¬MEM ts' (v_all_ts v) →
-      v_inv conf v refs (y, f, FUPDATE tf (ts', a), heap) := by replayed
+      v_inv conf v refs (y, f, FUPDATE tf (ts', a), heap) := by
+  hol4 ⟨conf v refs y f tf heap ts' a stack⟩ (metis_tac [v_inv_eq, v_inv_tf_update_thm_alt_lemma])
 
 /- HOL4: ∀ck v1 refs v2.
     v_inv conf v1 refs v2 ⇒
@@ -1289,7 +1656,11 @@ theorem v_inv_tf_update_lemma {α : Type} [Nonempty α] (conf : config) (stack :
       ∀ (ts tag : Nat) (xs : List v) (y : heap_address (word_loc α)) (f tf : fmap Nat Nat)
         (heap : List (heap_element (word_loc α) (data_to_word_memoryProof.tag × List (word_loc α)))),
         v1 = v.Block ts tag xs ∧ v2 = (y, f, tf, heap) ∧ IN v1 (all_vs refs stack) ∧ ¬IN ts' (all_ts refs stack) →
-          v_inv_ck ck conf v1 refs (y, f, FUPDATE tf (ts', a), heap) := by replayed
+          v_inv_ck ck conf v1 refs (y, f, FUPDATE tf (ts', a), heap) := by
+  hol4 ⟨ck v1 refs v2⟩ (rpt strip_tac
+  \\ gvs []
+  \\ irule v_inv_tf_update_thm_alt_lemma
+  \\ metis_tac [MEM_in_all_ts])
 
 /- HOL4: ∀conf refs y f tf heap heap1 a stack ts ts' tag xs.
     Block ts tag xs ∈ all_vs refs stack ∧ ts' ∉ all_ts refs stack ∧ v_inv conf (Block ts tag xs) refs (y,f,tf,heap) ⇒
@@ -1297,7 +1668,8 @@ theorem v_inv_tf_update_lemma {α : Type} [Nonempty α] (conf : config) (stack :
 theorem v_inv_tf_update {α β : Type} [Nonempty α] [Nonempty β] (conf : config) (refs : spt (ref v)) (y : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (heap1 : β) (a : Nat) (stack : List v) (ts : Nat) (ts' : Nat) (tag : Nat) (xs : List v) :
     IN (v.Block ts tag xs) (all_vs refs stack) ∧
         ¬IN ts' (all_ts refs stack) ∧ v_inv conf (v.Block ts tag xs) refs (y, f, tf, heap) →
-      v_inv conf (v.Block ts tag xs) refs (y, f, FUPDATE tf (ts', a), heap) := by replayed
+      v_inv conf (v.Block ts tag xs) refs (y, f, FUPDATE tf (ts', a), heap) := by
+  hol4 ⟨conf refs y f tf heap heap1 a stack ts ts' tag xs⟩ (metis_tac [v_inv_eq, v_inv_tf_update_lemma])
 
 /- HOL4: ∀ck v1 refs y f tf heap.
     v_inv conf v1 refs (y,f,tf,heap) ⇒
@@ -1317,11 +1689,16 @@ theorem v_inv_tf_restrict {α : Type} [Nonempty α] (conf : config) (v : dataSem
       v_inv conf v refs (y, f, DRESTRICT tf P, heap) := by replayed
 
 /- HOL4: ∀x y. v_all_vs (x ++ y) = v_all_vs x ++ v_all_vs y -/
-theorem v_all_vs_append (x : List v) (y : List v) : v_all_vs (APPEND x y) = APPEND (v_all_vs x) (v_all_vs y) := by replayed
+theorem v_all_vs_append (x : List v) (y : List v) : v_all_vs (APPEND x y) = APPEND (v_all_vs x) (v_all_vs y) := by
+  hol4 ⟨x y⟩ (recInduct v_all_vs_ind
+  \\ rw_ [v_all_vs_def])
 
 /- HOL4: ∀x v xs. MEM x (v_all_vs (v::xs)) ⇒ MEM x (v_all_vs [v]) ∨ MEM x (v_all_vs xs) -/
 theorem MEM_v_all_vs_split (x : v) (v : dataSem.v) (xs : List dataSem.v) :
-    MEM x (v_all_vs (v :: xs)) → MEM x (v_all_vs [v]) ∨ MEM x (v_all_vs xs) := by replayed
+    MEM x (v_all_vs (v :: xs)) → MEM x (v_all_vs [v]) ∨ MEM x (v_all_vs xs) := by
+  hol4 ⟨x v xs⟩ (once_rewrite_tac [CONS_APPEND]
+  \\ once_rewrite_tac [v_all_vs_append]
+  \\ simp_ [v_all_vs_def])
 
 /- HOL4: MEM x (v_all_vs (v::y::xs)) ⇒ MEM x (v_all_vs (v::xs)) ∨ MEM x (v_all_vs [y]) -/
 theorem MEM_v_all_vs_split2 (x : v) (v : dataSem.v) (y : dataSem.v) (xs : List dataSem.v) :
@@ -1338,7 +1715,8 @@ theorem MEM_v_all_vs_extend_hd (x : v) (v : dataSem.v) (xs : List dataSem.v) :
 
 /- HOL4: MEM x (v_all_vs xs) ⇒ MEM x (v_all_vs (xs ++ ys)) -/
 theorem MEM_v_all_vs_extend_append (x : v) (xs : List v) (ys : List v) :
-    MEM x (v_all_vs xs) → MEM x (v_all_vs (APPEND xs ys)) := by replayed
+    MEM x (v_all_vs xs) → MEM x (v_all_vs (APPEND xs ys)) := by
+  hol4 ⟨⟩ (simp_ [v_all_vs_append])
 
 /- HOL4: ∀xs i x. i < LENGTH xs ∧ MEM x (v_all_vs [xs❲i❳]) ⇒ MEM x (v_all_vs xs) -/
 theorem MEM_v_all_vs_EL (xs : List v) (i : Nat) (x : v) :
@@ -1346,15 +1724,39 @@ theorem MEM_v_all_vs_EL (xs : List v) (i : Nat) (x : v) :
 
 /- HOL4: ∀xs i v x. MEM x (v_all_vs xs❲i ↦ v❳) ⇒ MEM x (v_all_vs [v]) ∨ MEM x (v_all_vs xs) -/
 theorem MEM_v_all_vs_LUPDATE (xs : List v) (i : Nat) (v : dataSem.v) (x : dataSem.v) :
-    MEM x (v_all_vs (LUPDATE v i xs)) → MEM x (v_all_vs [v]) ∨ MEM x (v_all_vs xs) := by replayed
+    MEM x (v_all_vs (LUPDATE v i xs)) → MEM x (v_all_vs [v]) ∨ MEM x (v_all_vs xs) := by
+  hol4 ⟨xs i v x⟩ (Induct
+  \\ gvs [LUPDATE_DEF, v_all_vs_def]
+  \\ rw_ []
+  \\ with_thm MEM_v_all_vs_split dxrule
+  \\ simp_ []
+  \\ strip_tac
+  \\ simp_ []
+  >- (drule MEM_v_all_vs_extend_hd
+   \\ simp_ [])
+  >- (drule MEM_v_all_vs_extend_tl
+   \\ simp_ [])
+  \\ first_x_assum (also drule (plain disch_then assume_tac))
+  \\ gvs []
+  \\ drule MEM_v_all_vs_extend_hd
+  \\ simp_ [])
 
 /- HOL4: all_vs refs (Block t tag xs::ys) = Block t tag xs INSERT all_vs refs (xs ++ ys) -/
 theorem all_vs_Block (refs : spt (ref v)) (t : Nat) (tag : Nat) (xs : List v) (ys : List v) :
-    all_vs refs (v.Block t tag xs :: ys) = INSERT (v.Block t tag xs) (all_vs refs (APPEND xs ys)) := by replayed
+    all_vs refs (v.Block t tag xs :: ys) = INSERT (v.Block t tag xs) (all_vs refs (APPEND xs ys)) := by
+  hol4 ⟨⟩ (fs [all_vs_def, v_all_vs_def, v_all_vs_append]
+  \\ gvs [EXTENSION]
+  \\ metis_tac [])
 
 /- HOL4: blocks_unique ts s ⇒ blocks_unique (ts + 1) (Block ts tag xs INSERT s) -/
 theorem blocks_unique_cons_thm (ts : Nat) (s : v → Prop) (tag : Nat) (xs : List v) :
-    blocks_unique ts s → blocks_unique (ts + 1) (INSERT (v.Block ts tag xs) s) := by replayed
+    blocks_unique ts s → blocks_unique (ts + 1) (INSERT (v.Block ts tag xs) s) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ gvs []
+  \\ metis_tac [DECIDE (n < m → n < m + (1 : Nat)), DECIDE (¬ (n < (n : Nat)))])
 
 /- HOL4: abs_ml_inv conf (xs ++ stack) refs (roots,heap,be,a,sp,sp1,gens) limit ts ∧ LENGTH xs < sp ∧ xs ≠ [] ⇒
   ∃rs roots2 heap2.
@@ -1417,7 +1819,18 @@ theorem cons_thm_boxed {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty �
 
 /- HOL4: blocks_unique ts (all_vs refs (ws ++ stack)) ⇒ blocks_unique ts (all_vs refs (Word64 w64::stack)) -/
 theorem blocks_unique_Word64 (ts : Nat) (refs : spt (ref v)) (ws : List v) (stack : List v) (w64 : word (Fin 64)) :
-    blocks_unique ts (all_vs refs (APPEND ws stack)) → blocks_unique ts (all_vs refs (v.Word64 w64 :: stack)) := by replayed
+    blocks_unique ts (all_vs refs (APPEND ws stack)) → blocks_unique ts (all_vs refs (v.Word64 w64 :: stack)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: abs_ml_inv conf (ws ++ stack) refs (rs ++ roots,heap,be,a,sp,sp1,gens) limit ts ∧ LENGTH ws = LENGTH rs ∧
   Word64Rep (:α) w64 = DataElement [] len (Word64Tag,xs) ∧ LENGTH xs < sp ⇒
@@ -1440,7 +1853,18 @@ theorem word64_alt_thm {α : Type} [Nonempty α] (conf : config) (ws : List v) (
 
 /- HOL4: blocks_unique ts (all_vs refs (ws ++ stack)) ⇒ blocks_unique ts (all_vs refs (Number i::stack)) -/
 theorem blocks_unique_Number (ts : Nat) (refs : spt (ref v)) (ws : List v) (stack : List v) (i : Int) :
-    blocks_unique ts (all_vs refs (APPEND ws stack)) → blocks_unique ts (all_vs refs (v.Number i :: stack)) := by replayed
+    blocks_unique ts (all_vs refs (APPEND ws stack)) → blocks_unique ts (all_vs refs (v.Number i :: stack)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: abs_ml_inv conf (ws ++ stack) refs (rs ++ roots,heap,be,a,sp,sp1,gens) limit ts ∧ LENGTH ws = LENGTH rs ∧
   ¬small_int (dimindex (:α)) i ∧ Bignum i = DataElement [] len (tag,xs) ∧ LENGTH xs < sp ⇒
@@ -1465,12 +1889,24 @@ theorem bignum_alt_thm {α : Type} [Nonempty α] (conf : config) (ws : List v) (
 /- HOL4: ref_edge (insert ptr (ValueArray xs) refs) x y ⇔ if x = ptr then MEM y (get_refs (Block 0 ARB xs)) else ref_edge refs x y -/
 theorem ref_edge_ValueArray (ptr : Nat) (xs : List v) (refs : spt (ref v)) (x : Nat) (y : Nat) :
     ref_edge (sptree.insert ptr (ValueArray xs) refs) x y =
-      if x = ptr then MEM y (get_refs (v.Block 0 ARB xs)) else ref_edge refs x y := by replayed
+      if x = ptr then MEM y (get_refs (v.Block 0 ARB xs)) else ref_edge refs x y := by
+  hol4 ⟨⟩ (simp_ [FUN_EQ_THM, ref_edge_def]
+  \\ rpt strip_tac
+  \\ fs [FLOOKUP_DEF, FAPPLY_FUPDATE_THM]
+  \\ Cases_on (x = ptr)
+  \\ fs []
+  \\ rw_ [lookup_insert])
 
 /- HOL4: ref_edge (insert ptr (Thunk ev v) refs) x y ⇔ if x = ptr then MEM y (get_refs (Block 0 ARB [v])) else ref_edge refs x y -/
 theorem ref_edge_Thunk (ptr : Nat) (ev : thunk_mode) (v : dataSem.v) (refs : spt (ref dataSem.v)) (x : Nat) (y : Nat) :
     ref_edge (sptree.insert ptr (bvlSem.Thunk ev v) refs) x y =
-      if x = ptr then MEM y (get_refs (dataSem.v.Block 0 ARB [v])) else ref_edge refs x y := by replayed
+      if x = ptr then MEM y (get_refs (dataSem.v.Block 0 ARB [v])) else ref_edge refs x y := by
+  hol4 ⟨⟩ (simp_ [FUN_EQ_THM, ref_edge_def]
+  \\ rpt strip_tac
+  \\ fs [FLOOKUP_DEF, FAPPLY_FUPDATE_THM]
+  \\ Cases_on (x = ptr)
+  \\ fs []
+  \\ rw_ [lookup_insert])
 
 /- HOL4: reachable_refs (xs ++ RefPtr b ptr::stack) (insert ptr (ValueArray xs) refs) n ⇒ reachable_refs (xs ++ RefPtr b ptr::stack) refs n -/
 theorem reachable_refs_UPDATE (xs : List v) (b : Prop) (ptr : Nat) (stack : List v) (refs : spt (ref v)) (n : Nat) :
@@ -1504,12 +1940,23 @@ theorem v_inv_ByteArray_insert_lemma {α : Type} [Nonempty α] (conf : config) (
     v_inv conf v1 (insert ptr (ByteArray fl xs) refs) (v2,f,tf,heap) -/
 theorem v_inv_ByteArray_insert {α : Type} [Nonempty α] (conf : config) (v1 : v) (refs : spt (ref v)) (v2 : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ptr : Nat) (fl : Prop) (xs : List (word (Fin 8))) :
     v_inv conf v1 refs (v2, f, tf, heap) ∧ (IN ptr (domain refs) → ∃ a b, lookup ptr refs = some (bvlSem.ByteArray a b)) →
-      v_inv conf v1 (sptree.insert ptr (bvlSem.ByteArray fl xs) refs) (v2, f, tf, heap) := by replayed
+      v_inv conf v1 (sptree.insert ptr (bvlSem.ByteArray fl xs) refs) (v2, f, tf, heap) := by
+  hol4 ⟨conf v1 refs v2 f tf heap ptr fl xs⟩ (metis_tac [v_inv_eq, v_inv_ByteArray_insert_lemma])
 
 /- HOL4: ∀ha. LENGTH x = LENGTH y ⇒ heap_store (heap_length ha) [RefBlock x] (ha ++ RefBlock y::hb) = (ha ++ RefBlock x::hb,T) -/
 theorem heap_store_RefBlock_thm {α β : Type} [Nonempty α] [Nonempty β] (x : List (heap_address α)) (y : List (heap_address α)) (hb : List (heap_element α (tag × List β))) (ha : List (heap_element α (tag × List β))) :
     LENGTH x = LENGTH y →
-      heap_store (heap_length ha) [RefBlock x] (APPEND ha (RefBlock y :: hb)) = (APPEND ha (RefBlock x :: hb), True) := by replayed
+      heap_store (heap_length ha) [RefBlock x] (APPEND ha (RefBlock y :: hb)) = (APPEND ha (RefBlock x :: hb), True) := by
+  hol4 ⟨ha⟩ (Induct
+  \\ fs [heap_store_def, heap_length_def]
+  >- fs [RefBlock_def, el_length_def]
+  \\ strip_tac
+  \\ rpt strip_tac
+  \\ fs []
+  \\ hol_have (¬(el_length h + SUM (MAP el_length ha) < el_length h) ∧ el_length h ≠ 0) by_ (Cases_on h
+   \\ fs [el_length_def]
+   \\ decide_tac)
+  \\ fs [LET_DEF])
 
 /- HOL4: heap_lookup n (ha ++ RefBlock y::hb) = SOME x ⇔
   if n < heap_length ha then heap_lookup n ha = SOME x
@@ -1566,7 +2013,18 @@ theorem v_inv_Ref_lemma {α : Type} [Nonempty α] (conf : config) (heap2 : List 
 theorem v_inv_Ref {α : Type} [Nonempty α] (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (heap2 : List (heap_element (word_loc α) (tag × List (word_loc α)))) (conf : config) (refs : spt (ref v)) :
     RefBlock_inv heap heap2 →
       ∀ (x : v) (h : heap_address (word_loc α)) (f tf : fmap Nat Nat),
-        v_inv conf x refs (h, f, tf, heap2) = v_inv conf x refs (h, f, tf, heap) := by replayed
+        v_inv conf x refs (h, f, tf, heap2) = v_inv conf x refs (h, f, tf, heap) := by
+  hol4 ⟨⟩ (rw_ []
+  \\ Cases_on (v_inv conf x refs (h,f,tf,heap))
+  \\ gvs []
+  >- (drule v_inv_Ref_lemma
+   \\ gvs [v_inv_eq])
+  \\ strip_tac
+  \\ drule v_inv_Ref_lemma
+  \\ gvs []
+  \\ qexists_tac (heap)
+  \\ gvs [RefBlock_inv_def, v_inv_eq]
+  \\ metis_tac [])
 
 /- HOL4: ∀ck v1 refs y f tf heap.
     v_inv conf v1 refs (y,f,tf,heap) ∧ RefBlock_inv heap heap2 ∧
@@ -1584,7 +2042,8 @@ theorem v_inv_ValueArray_insert_lemma {α : Type} [Nonempty α] (conf : config) 
 theorem v_inv_ValueArray_insert {α : Type} [Nonempty α] (conf : config) (v1 : v) (refs : spt (ref v)) (v2 : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ptr : Nat) (xs : List v) (heap2 : List (heap_element (word_loc α) (tag × List (word_loc α)))) :
     RefBlock_inv heap heap2 ∧
         v_inv conf v1 refs (v2, f, tf, heap) ∧ (IN ptr (domain refs) → ∃ as, lookup ptr refs = some (ValueArray as)) →
-      v_inv conf v1 (sptree.insert ptr (ValueArray xs) refs) (v2, f, tf, heap2) := by replayed
+      v_inv conf v1 (sptree.insert ptr (ValueArray xs) refs) (v2, f, tf, heap2) := by
+  hol4 ⟨conf v1 refs v2 f tf heap ptr xs heap2⟩ (metis_tac [v_inv_eq, v_inv_ValueArray_insert_lemma, v_inv_Ref])
 
 /- HOL4: ∀ck v1 refs y f tf heap.
     v_inv conf v1 refs (y,f,tf,heap) ∧ ptr ∉ domain refs ∧ FDOM f ⊆ domain refs ⇒
@@ -1598,7 +2057,8 @@ theorem v_inv_MutBlock_insert_lemma {α : Type} [Nonempty α] (conf : config) (p
     v_inv conf v1 (insert ptr (MutBlock tag fin l cv r) refs) (v2,f,tf,heap) -/
 theorem v_inv_MutBlock_insert {α : Type} [Nonempty α] (conf : config) (v1 : v) (refs : spt (ref v)) (v2 : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ptr : Nat) (tag : Nat) (fin : Prop) (l : List v) (cv : v) (r : List v) :
     v_inv conf v1 refs (v2, f, tf, heap) ∧ ¬IN ptr (domain refs) ∧ SUBSET (FDOM f) (domain refs) →
-      v_inv conf v1 (sptree.insert ptr (MutBlock tag fin l cv r) refs) (v2, f, tf, heap) := by replayed
+      v_inv conf v1 (sptree.insert ptr (MutBlock tag fin l cv r) refs) (v2, f, tf, heap) := by
+  hol4 ⟨conf v1 refs v2 f tf heap ptr tag fin l cv r⟩ (metis_tac [v_inv_eq, v_inv_MutBlock_insert_lemma])
 
 /- HOL4: ∀ck v1 refs y f tf heap.
     v_inv conf v1 refs (y,f,tf,heap) ∧ lookup ptr refs = SOME (MutBlock tag fin1 ll cv rr) ⇒
@@ -1612,7 +2072,8 @@ theorem v_inv_MutBlock_fin_lemma {α : Type} [Nonempty α] (conf : config) (ptr 
     v_inv cnf vv (insert pp (MutBlock tg b2 l1 c1 r1) rfs) (yy,ff,tff,hp) -/
 theorem v_inv_MutBlock_fin {α : Type} [Nonempty α] (cnf : config) (vv : v) (rfs : spt (ref v)) (yy : heap_address (word_loc α)) (ff : fmap Nat Nat) (tff : fmap Nat Nat) (hp : List (heap_element (word_loc α) (tag × List (word_loc α)))) (pp : Nat) (tg : Nat) (b1 : Prop) (b2 : Prop) (l1 : List v) (c1 : v) (r1 : List v) :
     v_inv cnf vv rfs (yy, ff, tff, hp) ∧ lookup pp rfs = some (MutBlock tg b1 l1 c1 r1) →
-      v_inv cnf vv (sptree.insert pp (MutBlock tg b2 l1 c1 r1) rfs) (yy, ff, tff, hp) := by replayed
+      v_inv cnf vv (sptree.insert pp (MutBlock tg b2 l1 c1 r1) rfs) (yy, ff, tff, hp) := by
+  hol4 ⟨cnf vv rfs yy ff tff hp pp tg b1 b2 l1 c1 r1⟩ (metis_tac [v_inv_eq, v_inv_MutBlock_fin_lemma])
 
 /- HOL4: (∀x. (∃n r'. lookup n refs1 = SOME r' ∧ find_ref r' x) ∨ MEM x stack1 ⇒ (∃n r'. lookup n refs2 = SOME r' ∧ find_ref r' x) ∨ MEM x stack2) ⇒
   all_ts refs1 stack1 ⊆ all_ts refs2 stack2 -/
@@ -1644,12 +2105,29 @@ theorem all_ts_mutcons (ptr : Nat) (refs : spt (ref v)) (l : List v) (c : v) (r 
 /- HOL4: blocks_unique ts (all_vs refs (l ++ [c] ++ r ++ stack)) ⇒ blocks_unique ts (all_vs (insert ptr (MutBlock tag F l c r) refs) (RefPtr F ptr::stack)) -/
 theorem blocks_unique_mutcons (ts : Nat) (refs : spt (ref v)) (l : List v) (c : v) (r : List v) (stack : List v) (ptr : Nat) (tag : Nat) :
     blocks_unique ts (all_vs refs (APPEND (APPEND (APPEND l [c]) r) stack)) →
-      blocks_unique ts (all_vs (sptree.insert ptr (MutBlock tag False l c r) refs) (v.RefPtr False ptr :: stack)) := by replayed
+      blocks_unique ts (all_vs (sptree.insert ptr (MutBlock tag False l c r) refs) (v.RefPtr False ptr :: stack)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: ref_edge (insert ptr (MutBlock tag fin l c r) refs) x y ⇔ if x = ptr then MEM y (get_refs (Block 0 ARB (l ++ [c] ++ r))) else ref_edge refs x y -/
 theorem ref_edge_MutBlock (ptr : Nat) (tag : Nat) (fin : Prop) (l : List v) (c : v) (r : List v) (refs : spt (ref v)) (x : Nat) (y : Nat) :
     ref_edge (sptree.insert ptr (MutBlock tag fin l c r) refs) x y =
-      if x = ptr then MEM y (get_refs (v.Block 0 ARB (APPEND (APPEND l [c]) r))) else ref_edge refs x y := by replayed
+      if x = ptr then MEM y (get_refs (v.Block 0 ARB (APPEND (APPEND l [c]) r))) else ref_edge refs x y := by
+  hol4 ⟨⟩ (simp_ [FUN_EQ_THM, ref_edge_def]
+  \\ rpt strip_tac
+  \\ fs [FLOOKUP_DEF, FAPPLY_FUPDATE_THM]
+  \\ Cases_on (x = ptr)
+  \\ fs []
+  \\ rw_ [lookup_insert])
 
 /- HOL4: ∀r1 n.
     (ref_edge (insert ptr (MutBlock tag F l c r) refs))꙳ r1 n ⇒
@@ -1681,7 +2159,10 @@ theorem take_el_drop {α : Type} [Nonempty α] (index : Nat) (vals : List α) :
 /- HOL4: ptr ∉ domain refs ∧ dest_thunk v refs = NotThunk ⇒ dest_thunk v (insert ptr x refs) = NotThunk -/
 theorem dest_thunk_insert_fresh (ptr : Nat) (refs : spt (ref v)) (v : dataSem.v) (x : ref dataSem.v) :
     ¬IN ptr (domain refs) ∧ dest_thunk v refs = dest_thunk_ret.NotThunk →
-      dest_thunk v (sptree.insert ptr x refs) = dest_thunk_ret.NotThunk := by replayed
+      dest_thunk v (sptree.insert ptr x refs) = dest_thunk_ret.NotThunk := by
+  hol4 ⟨⟩ (rw_ [oneline dest_thunk_def]
+  \\ every_case_tac
+  \\ gvs [lookup_insert, AllCaseEqs, domain_lookup])
 
 /- HOL4: abs_ml_inv conf (l ++ [c] ++ r ++ stack) refs (roots,heap,be,a,sp,sp1,gens) limit ts ∧ LENGTH (l ++ [c] ++ r) < sp ∧ ptr ∉ domain refs ∧
   (∀gs. conf.gc_kind ≠ Generational gs) ⇒
@@ -1733,7 +2214,17 @@ theorem mutcons_thm {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α] 
 /- HOL4: ∀ha. heap_store (heap_length ha) [ThunkBlock ev1 v1] (ha ++ ThunkBlock ev2 v2::hb) = (ha ++ ThunkBlock ev1 v1::hb,T) -/
 theorem heap_store_ThunkBlock_thm {α β : Type} [Nonempty α] [Nonempty β] (ev1 : thunk_mode) (v1 : heap_address α) (ev2 : thunk_mode) (v2 : heap_address α) (hb : List (heap_element α (tag × List β))) (ha : List (heap_element α (tag × List β))) :
     heap_store (heap_length ha) [ThunkBlock ev1 v1] (APPEND ha (ThunkBlock ev2 v2 :: hb)) =
-      (APPEND ha (ThunkBlock ev1 v1 :: hb), True) := by replayed
+      (APPEND ha (ThunkBlock ev1 v1 :: hb), True) := by
+  hol4 ⟨ha⟩ (Induct
+  \\ fs [heap_store_def, heap_length_def]
+  >- (fs [ThunkBlock_def, el_length_def]
+   \\ strip_tac)
+  \\ rpt strip_tac
+  \\ fs []
+  \\ hol_have (¬(el_length h + SUM (MAP el_length ha) < el_length h) ∧ el_length h ≠ 0) by_ (Cases_on h
+   \\ fs [el_length_def]
+   \\ decide_tac)
+  \\ fs [LET_DEF])
 
 /- HOL4: heap_lookup n (ha ++ ThunkBlock ev v::hb) = SOME x ⇔
   if n < heap_length ha then heap_lookup n ha = SOME x
@@ -1822,7 +2313,34 @@ theorem v_inv_Thunk_insert {α : Type} [Nonempty α] (conf : config) (v1 : v) (r
 /- HOL4: ∀heap a b h1 h2 x. heap_split a heap = SOME (h1,h2) ∧ heap_lookup b heap = SOME x ⇒ if b < a then MEM x h1 else MEM x h2 -/
 theorem heap_lookup_heap_split {β α : Type} [Nonempty β] [Nonempty α] (heap : List (heap_element α β)) (a : Nat) (b : Nat) (h1 : List (heap_element α β)) (h2 : List (heap_element α β)) (x : heap_element α β) :
     heap_split a heap = some (h1, h2) ∧ heap_lookup b heap = some x →
-      if b < a then MEM x h1 else MEM x h2 := by replayed
+      if b < a then MEM x h1 else MEM x h2 := by
+  hol4 ⟨heap a b h1 h2 x⟩ (rpt strip_tac
+  \\ drule heap_lookup_SPLIT
+  \\ fs []
+  \\ strip_tac
+  \\ rveq
+  \\ fs []
+  \\ fs [GSYM APPEND_ASSOC, APPEND]
+  \\ fs [heap_split_APPEND_if]
+  \\ CASE_TAC
+  \\ fs [GSYM NOT_LESS]
+  \\ every_case_tac
+  \\ fs []
+  \\ rveq
+  \\ fs []
+  \\ fs [NOT_LESS]
+  \\ CCONTR_TAC
+  \\ fs []
+  \\ fs [heap_split_def]
+  \\ Cases_on (a = heap_length ha)
+  \\ fs []
+  \\ rveq
+  \\ fs []
+  \\ rfs []
+  \\ every_case_tac
+  \\ fs []
+  \\ rveq
+  \\ fs [])
 
 /- HOL4: ∀heap heap2 a x n. heap_store a x heap = (heap2,T) ∧ n < a ⇒ heap_lookup n heap = heap_lookup n heap2 -/
 theorem heap_store_heap_lookup {α β : Type} [Nonempty α] [Nonempty β] (heap : List (heap_element α β)) (heap2 : List (heap_element α β)) (a : Nat) (x : List (heap_element α β)) (n : Nat) :
@@ -1832,7 +2350,15 @@ theorem heap_store_heap_lookup {α β : Type} [Nonempty α] [Nonempty β] (heap 
 theorem data_up_to_alt {δ γ β α : Type} [Nonempty δ] [Nonempty γ] [Nonempty β] [Nonempty α] (n : Nat) (x : heap_element γ δ) (xs : List (heap_element γ δ)) :
     data_up_to n ([] : List (heap_element α β)) = (n = 0) ∧
       data_up_to n (x :: xs) =
-        if n = 0 then True else if n < el_length x ∨ ¬isDataElement x then False else data_up_to (n - el_length x) xs := by replayed
+        if n = 0 then True else if n < el_length x ∨ ¬isDataElement x then False else data_up_to (n - el_length x) xs := by
+  hol4 ⟨⟩ (fs [data_up_to_def, heap_split_def]
+  \\ CASE_TAC
+  \\ fs []
+  \\ rpt (CASE_TAC
+   \\ fs [])
+  \\ rw_ []
+  \\ eq_tac
+  \\ rw_ [])
 
 /- HOL4: ∀heap a b heap2 y. data_up_to a heap ∧ heap_store b [y] heap = (heap2,T) ∧ isDataElement y ⇒ data_up_to a heap2 -/
 theorem data_up_to_heap_store {α β : Type} [Nonempty α] [Nonempty β] (heap : List (heap_element α β)) (a : Nat) (b : Nat) (heap2 : List (heap_element α β)) (y : heap_element α β) :
@@ -1842,7 +2368,18 @@ theorem data_up_to_heap_store {α β : Type} [Nonempty α] [Nonempty β] (heap :
   blocks_unique ts (all_vs (insert ptr (ValueArray xs) refs) (xs ++ RefPtr b ptr::stack)) -/
 theorem blocks_unique_update_ref (ts : Nat) (refs : spt (ref v)) (xs : List v) (b : Prop) (ptr : Nat) (stack : List v) :
     blocks_unique ts (all_vs refs (APPEND xs (v.RefPtr b ptr :: stack))) →
-      blocks_unique ts (all_vs (sptree.insert ptr (ValueArray xs) refs) (APPEND xs (v.RefPtr b ptr :: stack))) := by replayed
+      blocks_unique ts (all_vs (sptree.insert ptr (ValueArray xs) refs) (APPEND xs (v.RefPtr b ptr :: stack))) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def, lookup_insert, AllCaseEqs]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: abs_ml_inv conf (xs ++ RefPtr b ptr::stack) refs (roots,heap,be,a,sp,sp1,gens) limit ts ∧
   lookup ptr refs = SOME (ValueArray xs1) ∧ LENGTH xs = LENGTH xs1 ⇒
@@ -1913,7 +2450,17 @@ theorem update_thunk_thm {α : Type} [Nonempty α] (conf : config) (h : v) (ptr 
 theorem heap_store_BlockRep_thm {β α : Type} [Nonempty β] [Nonempty α] (x : List (heap_address α)) (y : List (heap_address α)) (tag : Nat) (hb : List (heap_element α (data_to_word_memoryProof.tag × List β))) (ha : List (heap_element α (data_to_word_memoryProof.tag × List β))) :
     LENGTH x = LENGTH y →
       heap_store (heap_length ha) [BlockRep tag x] (APPEND ha (BlockRep tag y :: hb)) =
-        (APPEND ha (BlockRep tag x :: hb), True) := by replayed
+        (APPEND ha (BlockRep tag x :: hb), True) := by
+  hol4 ⟨ha⟩ (Induct
+  \\ fs [heap_store_def, heap_length_def]
+  >- fs [BlockRep_def, el_length_def]
+  \\ strip_tac
+  \\ rpt strip_tac
+  \\ fs []
+  \\ hol_have (¬(el_length h + SUM (MAP el_length ha) < el_length h) ∧ el_length h ≠ 0) by_ (Cases_on h
+   \\ fs [el_length_def]
+   \\ decide_tac)
+  \\ fs [LET_DEF])
 
 /- HOL4: heap_lookup n (ha ++ BlockRep tag y::hb) = SOME x ⇔
   if n < heap_length ha then heap_lookup n ha = SOME x
@@ -1987,7 +2534,8 @@ theorem v_inv_MutBlock_hole_lemma {α : Type} [Nonempty α] (conf : config) (ptr
     v_inv cnf vv rfs (yy,ff,tff,hp) ∧ lookup pp rfs = SOME (MutBlock tg b1 l1 c1 r1) ⇒ v_inv cnf vv (insert pp (MutBlock tg b2 l1 c2 r1) rfs) (yy,ff,tff,hp) -/
 theorem v_inv_MutBlock_hole {α : Type} [Nonempty α] (cnf : config) (vv : v) (rfs : spt (ref v)) (yy : heap_address (word_loc α)) (ff : fmap Nat Nat) (tff : fmap Nat Nat) (hp : List (heap_element (word_loc α) (tag × List (word_loc α)))) (pp : Nat) (tg : Nat) (b1 : Prop) (b2 : Prop) (l1 : List v) (c1 : v) (c2 : v) (r1 : List v) :
     v_inv cnf vv rfs (yy, ff, tff, hp) ∧ lookup pp rfs = some (MutBlock tg b1 l1 c1 r1) →
-      v_inv cnf vv (sptree.insert pp (MutBlock tg b2 l1 c2 r1) rfs) (yy, ff, tff, hp) := by replayed
+      v_inv cnf vv (sptree.insert pp (MutBlock tg b2 l1 c2 r1) rfs) (yy, ff, tff, hp) := by
+  hol4 ⟨cnf vv rfs yy ff tff hp pp tg b1 b2 l1 c1 c2 r1⟩ (metis_tac [v_inv_eq, v_inv_MutBlock_hole_lemma])
 
 /- HOL4: lookup ptr refs = SOME (MutBlock tag fin l cv r) ∧ blocks_unique ts (all_vs refs (h::RefPtr F ptr::stack)) ⇒
   blocks_unique ts (all_vs (insert ptr (MutBlock tag fin l h r) refs) (h::RefPtr F ptr::stack)) -/
@@ -2026,7 +2574,10 @@ theorem update_mutblock_thm {α : Type} [Nonempty α] (conf : config) (h : v) (p
 
 /- HOL4: ∀ws bs be. LENGTH (write_bytes bs ws be) = LENGTH ws -/
 theorem LENGTH_write_bytes {α : Type} [Nonempty α] (ws : List (word α)) (bs : List (word (Fin 8))) (be : Prop) :
-    LENGTH (write_bytes bs ws be) = LENGTH ws := by replayed
+    LENGTH (write_bytes bs ws be) = LENGTH ws := by
+  hol4 ⟨ws bs be⟩ (Induct
+  \\ fs [write_bytes_def])
+attribute [hol_ss] LENGTH_write_bytes
 
 /- HOL4: ∀xs ys. (∀x y. MEM x xs ⇒ P x y ⇒ Q x y) ⇒ LIST_REL P xs ys ⇒ LIST_REL Q xs ys -/
 theorem LIST_REL_IMP_LIST_REL {β α : Type} [Nonempty β] [Nonempty α] (P : α → β → Prop) (Q : α → β → Prop) (xs : List α) (ys : List β) :
@@ -2040,7 +2591,8 @@ theorem v_inv_IMP_lemma {α : Type} [Nonempty α] (conf : config) (ha : List (he
 /- HOL4: ∀y x f tf ha. v_inv conf y refs (x,f,tf,ha ++ [Bytes be fl xs ws] ++ hb) ⇒ v_inv conf y refs (x,f,tf,ha ++ [Bytes be fl ys ws] ++ hb) -/
 theorem v_inv_IMP {α : Type} [Nonempty α] (conf : config) (refs : spt (ref v)) (be : Prop) (fl : Prop) (xs : List (word (Fin 8))) (ws : List (word α)) (hb : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ys : List (word (Fin 8))) (y : v) (x : heap_address (word_loc α)) (f : fmap Nat Nat) (tf : fmap Nat Nat) (ha : List (heap_element (word_loc α) (tag × List (word_loc α)))) :
     v_inv conf y refs (x, f, tf, APPEND (APPEND ha [Bytes be fl xs ws]) hb) →
-      v_inv conf y refs (x, f, tf, APPEND (APPEND ha [Bytes be fl ys ws]) hb) := by replayed
+      v_inv conf y refs (x, f, tf, APPEND (APPEND ha [Bytes be fl ys ws]) hb) := by
+  hol4 ⟨y x f tf ha⟩ (metis_tac [v_inv_eq, v_inv_IMP_lemma])
 
 /- HOL4: gen_state_ok a k (ha ++ [Bytes be fl xs ws] ++ hb) gens ⇒ gen_state_ok a k (ha ++ [Bytes be fl ys ws] ++ hb) gens -/
 theorem gen_state_ok_update_byte {α : Type} [Nonempty α] (a : Nat) (k : Nat) (ha : List (heap_element (word_loc α) (tag × List (word_loc α)))) (be : Prop) (fl : Prop) (xs : List (word (Fin 8))) (ws : List (word α)) (hb : List (heap_element (word_loc α) (tag × List (word_loc α)))) (gens : gen_state) (ys : List (word (Fin 8))) :
@@ -2061,7 +2613,18 @@ theorem unused_space_inv_byte_update {α : Type} [Nonempty α] (a : Nat) (sp : N
   blocks_unique ts (all_vs (insert ptr (ByteArray fl ys) refs) (RefPtr b ptr::stack)) -/
 theorem blocks_unique_insert_ByteArray (ts : Nat) (refs : spt (ref v)) (b : Prop) (ptr : Nat) (stack : List v) (fl : Prop) (ys : List (word (Fin 8))) :
     blocks_unique ts (all_vs refs (v.RefPtr b ptr :: stack)) →
-      blocks_unique ts (all_vs (sptree.insert ptr (bvlSem.ByteArray fl ys) refs) (v.RefPtr b ptr :: stack)) := by replayed
+      blocks_unique ts (all_vs (sptree.insert ptr (bvlSem.ByteArray fl ys) refs) (v.RefPtr b ptr :: stack)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: abs_ml_inv conf (RefPtr b ptr::stack) refs (roots,heap,be,a,sp,sp1,gens) limit ts ∧
   lookup ptr refs = SOME (ByteArray fl xs) ∧ LENGTH xs = LENGTH ys ⇒
@@ -2104,7 +2667,18 @@ theorem heap_store_unused_gen_state_ok {β α : Type} [Nonempty β] [Nonempty α
   blocks_unique ts (all_vs (insert ptr (ValueArray xs) refs) (xs ++ RefPtr T ptr::stack)) -/
 theorem blocks_unique_new_ref (ts : Nat) (refs : spt (ref v)) (xs : List v) (stack : List v) (ptr : Nat) :
     blocks_unique ts (all_vs refs (APPEND xs stack)) →
-      blocks_unique ts (all_vs (sptree.insert ptr (ValueArray xs) refs) (APPEND xs (v.RefPtr True ptr :: stack))) := by replayed
+      blocks_unique ts (all_vs (sptree.insert ptr (ValueArray xs) refs) (APPEND xs (v.RefPtr True ptr :: stack))) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: abs_ml_inv conf (xs ++ stack) refs (roots,heap,be,a,sp,sp1,gens) limit ts ∧ ptr ∉ domain refs ∧ LENGTH xs + 1 ≤ sp ⇒
   ∃p rs roots2 heap2.
@@ -2240,7 +2814,18 @@ theorem el_thm {α : Type} [Nonempty α] (conf : config) (t0 : Nat) (n : Nat) (x
   blocks_unique ts (all_vs (insert ptr (ByteArray fl bs) refs) (RefPtr b ptr::stack)) -/
 theorem blocks_unique_new_byte_alt (ts : Nat) (refs : spt (ref v)) (stack : List v) (ptr : Nat) (fl : Prop) (bs : List (word (Fin 8))) (b : Prop) :
     blocks_unique ts (all_vs refs stack) →
-      blocks_unique ts (all_vs (sptree.insert ptr (bvlSem.ByteArray fl bs) refs) (v.RefPtr b ptr :: stack)) := by replayed
+      blocks_unique ts (all_vs (sptree.insert ptr (bvlSem.ByteArray fl bs) refs) (v.RefPtr b ptr :: stack)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: abs_ml_inv conf stack refs (roots,heap,be,a,sp,sp1,gens) limit ts ∧
   Abbrev (ws = LENGTH bs DIV (dimindex (:α) DIV 8) + 1) ∧ ptr ∉ domain refs ∧ ws + 1 ≤ sp ⇒
@@ -2262,7 +2847,16 @@ theorem ref_eq_thm {α : Type} [Nonempty α] (conf : config) (p1 : Nat) (p2 : Na
     abs_ml_inv conf (v.RefPtr True p1 :: v.RefPtr True p2 :: stack) refs (r1 :: r2 :: roots, heap, be, a, sp, sp1, gens)
         limit ts →
       (p1 = p2) = (r1 = r2) ∧
-        ∃ p1 p2, r1 = heap_address.Pointer p1 (Word (n2w 0)) ∧ r2 = heap_address.Pointer p2 (Word (n2w 0)) := by replayed
+        ∃ p1 p2, r1 = heap_address.Pointer p1 (Word (n2w 0)) ∧ r2 = heap_address.Pointer p2 (Word (n2w 0)) := by
+  hol4 ⟨⟩ (fs [abs_ml_inv_def, bc_stack_ref_inv_def]
+  \\ rpt strip_tac
+  \\ fs [v_inv_RefPtr_T, INJ_DEF]
+  \\ res_tac
+  \\ fs []
+  \\ fs []
+  \\ eq_tac
+  \\ rw_ []
+  \\ fs [])
 
 /- HOL4: abs_ml_inv conf (Number i1::Number i2::stack) refs (r1::r2::roots,heap,be,a,sp,sp1,gens) limit ts ∧
   small_int (dimindex (:α)) i1 ∧ small_int (dimindex (:α)) i2 ⇒
@@ -2284,11 +2878,17 @@ theorem small_int_IMP_MIN_MAX {α : Type} [Nonempty α] (i : Int) :
   (i1 < i2 ⇔ Smallnum i1 < Smallnum i2) -/
 theorem num_less_thm {α : Type} [Nonempty α] (i1 : Int) (i2 : Int) :
     good_dimindex α ∧ small_int (dimindex α) i1 ∧ small_int (dimindex α) i2 →
-      (i1 < i2) = word_lt (Smallnum i1 : word α) (Smallnum i2) := by replayed
+      (i1 < i2) = word_lt (Smallnum i1 : word α) (Smallnum i2) := by
+  hol4 ⟨⟩ (fs [integer_word.WORD_LTi, Smallnum_i2w]
+  \\ strip_tac
+  \\ imp_res_tac small_int_IMP_MIN_MAX
+  \\ fs [integer_word.w2i_i2w]
+  \\ decide_tac)
 
 /- HOL4: good_dimindex (:α) ⇒ small_num (dimindex (:α) = 64) = small_int (dimindex (:α)) -/
 theorem small_num_small_int {α : Type} [Nonempty α] :
     good_dimindex α → small_num (dimindex α = 64) = small_int (dimindex α) := by replayed
+attribute [hol_ss] small_num_small_int
 
 /- HOL4: b ≠ 0 ∧ ABS r < ABS b ⇒
   (let
@@ -2302,7 +2902,14 @@ theorem signed_floor_decomposition (b : Int) (r : Int) (q : Int) :
       let adjust := ¬r = int_of_num 0 ∧ ¬(r < int_of_num 0) = (b < int_of_num 0);
       let q' := if adjust then q - int_of_num 1 else q;
       let r' := if adjust then r + b else r;
-      q * b + r = q' * b + r' ∧ if b < int_of_num 0 then b < r' ∧ r' ≤ int_of_num 0 else int_of_num 0 ≤ r' ∧ r' < b := by replayed
+      q * b + r = q' * b + r' ∧ if b < int_of_num 0 then b < r' ∧ r' ≤ int_of_num 0 else int_of_num 0 ≤ r' ∧ r' < b := by
+  hol4 ⟨⟩ (rpt strip_tac
+  \\ simp_ []
+  \\ Cases_on (b < 0)
+  \\ Cases_on (r < 0)
+  \\ Cases_on (r = 0)
+  \\ gvs [integer.INT_ABS, integer.INT_SUB_RDISTRIB]
+  \\ decide_tac)
 
 /- HOL4: b ≠ 0 ⇒
   (let
@@ -2358,7 +2965,13 @@ theorem small_int_rem (bits : Nat) (b : Int) (a : Int) :
 
 /- HOL4: small_int bits b ∧ b ≠ 0 ⇒ small_int bits (a % b) -/
 theorem small_int_mod (bits : Nat) (b : Int) (a : Int) :
-    small_int bits b ∧ ¬b = int_of_num 0 → small_int bits (int_mod a b) := by replayed
+    small_int bits b ∧ ¬b = int_of_num 0 → small_int bits (int_mod a b) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ drule integer.INT_MOD_BOUNDS
+  \\ disch_then (qspecl_then [a] assume_tac)
+  \\ Cases_on (b < 0)
+  \\ fs [small_int_def]
+  \\ decide_tac)
 
 /- HOL4: b ≠ 0 ⇒ ABS (a / b) ≤ ABS a -/
 theorem signed_div_abs_le (b : Int) (a : Int) : ¬b = int_of_num 0 → ABS (int_div a b) ≤ ABS a := by replayed
@@ -2387,7 +3000,10 @@ theorem small_int_Smallnum_xor_sign {α : Type} [Nonempty α] (i : Int) (j : Int
 
 /- HOL4: good_dimindex (:α) ∧ index_in_bounds NONE i ⇒ small_int (dimindex (:α)) i -/
 theorem index_in_bounds_NONE_small_int {α : Type} [Nonempty α] (i : Int) :
-    good_dimindex α ∧ index_in_bounds none i → small_int (dimindex α) i := by replayed
+    good_dimindex α ∧ index_in_bounds none i → small_int (dimindex α) i := by
+  hol4 ⟨⟩ (rw_ [misc.good_dimindex_def, semanticPrimitives.index_in_bounds_def, small_int_def]
+  \\ fs []
+  \\ decide_tac)
 
 /- HOL4: ∀refs stack stack'. PERM stack stack' ⇒ all_ts refs stack = all_ts refs stack' -/
 theorem all_ts_permute (refs : spt (ref v)) (stack : List v) (stack' : List v) :
@@ -2399,7 +3015,20 @@ theorem reachable_refs_stack_subset (x : List v) (y : List v) (refs : spt (ref v
 
 /- HOL4: ∀xs h0 h1 x. MEM (h0,h1) xs ∧ MEM x (v_all_vs [h0]) ⇒ MEM x (v_all_vs (MAP FST xs)) -/
 theorem MEM_v_all_vs_FST {α : Type} [Nonempty α] (xs : List (v × α)) (h0 : v) (h1 : α) (x : v) :
-    MEM (h0, h1) xs ∧ MEM x (v_all_vs [h0]) → MEM x (v_all_vs (MAP Prod.fst xs)) := by replayed
+    MEM (h0, h1) xs ∧ MEM x (v_all_vs [h0]) → MEM x (v_all_vs (MAP Prod.fst xs)) := by
+  hol4 ⟨xs h0 h1 x⟩ (Induct
+  \\ gvs [v_all_vs_def]
+  \\ rw_ []
+  \\ gvs []
+  \\ once_rewrite_tac [CONS_APPEND]
+  \\ once_rewrite_tac [v_all_vs_append]
+  \\ gvs []
+  \\ disj2_tac
+  \\ gvs []
+  \\ last_x_assum irule
+  \\ gvs []
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: ∀ys xs x. set ys ⊆ set xs ∧ MEM x (v_all_vs (MAP FST ys)) ⇒ MEM x (v_all_vs (MAP FST xs)) -/
 theorem MEM_v_all_vs_SUBSET {α : Type} [Nonempty α] (ys : List (v × α)) (xs : List (v × α)) (x : v) :
@@ -2410,7 +3039,20 @@ theorem MEM_v_all_vs_SUBSET {α : Type} [Nonempty α] (ys : List (v × α)) (xs 
   blocks_unique ts (all_vs refs (MAP FST ys ++ stack)) -/
 theorem blocks_unique_stack_permute {α : Type} [Nonempty α] (ys : List (v × α)) (xs : List (v × α)) (ts : Nat) (refs : spt (ref v)) (stack : List v) :
     SUBSET (LIST_TO_SET ys) (LIST_TO_SET xs) ∧ blocks_unique ts (all_vs refs (APPEND (MAP Prod.fst xs) stack)) →
-      blocks_unique ts (all_vs refs (APPEND (MAP Prod.fst ys) stack)) := by replayed
+      blocks_unique ts (all_vs refs (APPEND (MAP Prod.fst ys) stack)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ imp_res_tac MEM_v_all_vs_SUBSET
+  \\ gvs []
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: ∀xs ys.
     abs_ml_inv conf (MAP FST xs ++ stack) refs (MAP SND xs ++ roots,heap,be,a,sp,sp1,gens) limit ts ∧ set ys ⊆ set xs ⇒
@@ -2431,7 +3073,18 @@ theorem pop_thm {α : Type} [Nonempty α] (conf : config) (xs : List v) (stack :
 
 /- HOL4: blocks_unique ts (all_vs refs (xs ++ stack)) ⇒ blocks_unique ts (all_vs refs (xs ++ xs ++ stack)) -/
 theorem blocks_unique_duplicate (ts : Nat) (refs : spt (ref v)) (xs : List v) (stack : List v) :
-    blocks_unique ts (all_vs refs (APPEND xs stack)) → blocks_unique ts (all_vs refs (APPEND (APPEND xs xs) stack)) := by replayed
+    blocks_unique ts (all_vs refs (APPEND xs stack)) → blocks_unique ts (all_vs refs (APPEND (APPEND xs xs) stack)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: abs_ml_inv conf (xs ++ stack) refs (rs ++ roots,heap,be,a,sp,sp1,gens) limit ts ∧ LENGTH xs = LENGTH rs ⇒
   abs_ml_inv conf (xs ++ xs ++ stack) refs (rs ++ rs ++ roots,heap,be,a,sp,sp1,gens) limit ts -/
@@ -2451,7 +3104,18 @@ theorem duplicate1_thm {α : Type} [Nonempty α] (conf : config) (x1 : v) (stack
   blocks_unique ts (all_vs refs (xs1 ++ xs3 ++ xs2 ++ stack)) -/
 theorem blocks_unique_move (ts : Nat) (refs : spt (ref v)) (xs1 : List v) (xs2 : List v) (xs3 : List v) (stack : List v) :
     blocks_unique ts (all_vs refs (APPEND (APPEND (APPEND xs1 xs2) xs3) stack)) →
-      blocks_unique ts (all_vs refs (APPEND (APPEND (APPEND xs1 xs3) xs2) stack)) := by replayed
+      blocks_unique ts (all_vs refs (APPEND (APPEND (APPEND xs1 xs3) xs2) stack)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: ∀xs1 rs1 xs2 rs2 xs3 rs3.
     abs_ml_inv conf (xs1 ++ xs2 ++ xs3 ++ stack) refs (rs1 ++ rs2 ++ rs3 ++ roots,heap,be,a,sp,sp1,gens) limit ts ∧
@@ -2494,15 +3158,34 @@ theorem abs_ml_inv_Num {α : Type} [Nonempty α] (conf : config) (stack : List v
 
 /- HOL4: heap_store_unused a sp' x heap = (heap2,T) ⇒ heap_length heap2 = heap_length heap -/
 theorem heap_store_unused_IMP_length {α β : Type} [Nonempty α] [Nonempty β] (a : Nat) (sp' : Nat) (x : heap_element α β) (heap : List (heap_element α β)) (heap2 : List (heap_element α β)) :
-    heap_store_unused a sp' x heap = (heap2, True) → heap_length heap2 = heap_length heap := by replayed
+    heap_store_unused a sp' x heap = (heap2, True) → heap_length heap2 = heap_length heap := by
+  hol4 ⟨⟩ (fs [heap_store_unused_def]
+  \\ CASE_TAC
+  \\ fs []
+  \\ imp_res_tac heap_lookup_SPLIT
+  \\ fs []
+  \\ fs [GSYM APPEND_ASSOC, APPEND, heap_store_lemma]
+  \\ rw_ []
+  \\ fs []
+  \\ fs [heap_length_APPEND, el_length_def, heap_length_def])
 
 /- HOL4: heap_store_unused_alt a sp' x heap = (heap2,T) ⇒ heap_length heap2 = heap_length heap -/
 theorem heap_store_unused_alt_IMP_length {α β : Type} [Nonempty α] [Nonempty β] (a : Nat) (sp' : Nat) (x : heap_element α β) (heap : List (heap_element α β)) (heap2 : List (heap_element α β)) :
-    heap_store_unused_alt a sp' x heap = (heap2, True) → heap_length heap2 = heap_length heap := by replayed
+    heap_store_unused_alt a sp' x heap = (heap2, True) → heap_length heap2 = heap_length heap := by
+  hol4 ⟨⟩ (fs [heap_store_unused_alt_def]
+  \\ CASE_TAC
+  \\ fs []
+  \\ imp_res_tac heap_lookup_SPLIT
+  \\ fs []
+  \\ fs [GSYM APPEND_ASSOC, APPEND, heap_store_lemma]
+  \\ rw_ []
+  \\ fs []
+  \\ fs [heap_length_APPEND, el_length_def, heap_length_def])
 
 /- HOL4: b2w T = 1w ∧ b2w F = 0w -/
 theorem b2w_def {α β : Type} [Nonempty α] [Nonempty β] :
-    (b2w True : word α) = n2w 1 ∧ (b2w False : word β) = n2w 0 := by replayed
+    (b2w True : word α) = n2w 1 ∧ (b2w False : word β) = n2w 0 := by
+  hol4 ⟨⟩ (EVAL_TAC)
 
 /- HOL4: 2 < dimindex (:α) ∧ 2 < k ⇒ (word_bit 2 (n2w (len * 2 ** k + tag * 4 + 3)) ⇔ ODD tag) -/
 theorem shifted_header_bit_2 {α : Type} [Nonempty α] (k : Nat) (len : Nat) (tag : Nat) :
@@ -2534,14 +3217,22 @@ theorem word_payload_T_IMP {α β : Type} [Nonempty α] [Nonempty β] (l5 : List
 
 /- HOL4: gen_starts_in_store c gens x ⇒ ∃w. x = SOME (Word w) -/
 theorem gen_starts_in_store_IMP {α : Type} [Nonempty α] (c : config) (gens : gen_state) (x : Option (word_loc α)) :
-    gen_starts_in_store c gens x → ∃ w, x = some (Word w) := by replayed
+    gen_starts_in_store c gens x → ∃ w, x = some (Word w) := by
+  hol4 ⟨⟩ (Cases_on x
+  \\ Cases_on gens
+  \\ fs [gen_starts_in_store_def]
+  \\ Cases_on x'
+  \\ fs [gen_starts_in_store_def])
 
 /- HOL4: x = SOME w ⇒ THE x = w -/
-theorem IMP_THE_EQ {α : Type} [Nonempty α] (x : Option α) (w : α) : x = some w → THE x = w := by replayed
+theorem IMP_THE_EQ {α : Type} [Nonempty α] (x : Option α) (w : α) : x = some w → THE x = w := by
+  hol4 ⟨⟩ (fs [])
 
 /- HOL4: ∀xs. LIST_REL P (MAP f xs) (MAP g xs) ⇔ EVERY (λx. P (f x) (g x)) xs -/
 theorem EVERY2_MAP_MAP {α β γ : Type} [Nonempty α] [Nonempty β] [Nonempty γ] (P : β → γ → Prop) (f : α → β) (g : α → γ) (xs : List α) :
-    LIST_REL P (MAP f xs) (MAP g xs) = EVERY (fun x => P (f x) (g x)) xs := by replayed
+    LIST_REL P (MAP f xs) (MAP g xs) = EVERY (fun x => P (f x) (g x)) xs := by
+  hol4 ⟨xs⟩ (Induct
+  \\ fs [])
 
 /- HOL4: ∀xs x. MEM x xs ⇔ ∃n. n < LENGTH xs ∧ xs❲n❳ = x ∧ ∀m. m < n ⇒ xs❲m❳ ≠ xs❲n❳ -/
 theorem MEM_FIRST_EL {α : Type} [Nonempty α] (xs : List α) (x : α) :
@@ -2564,11 +3255,20 @@ theorem word_ml_inv_rearrange {α : Type} [Nonempty α] (ys : List (v × word_lo
 /- HOL4: (∀x. MEM x ys ⇒ MEM x xs) ⇒ memory_rel c be ts refs sp st m dm xs ⇒ memory_rel c be ts refs sp st m dm ys -/
 theorem memory_rel_rearrange {α : Type} [Nonempty α] (ys : List (v × word_loc α)) (xs : List (v × word_loc α)) (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) :
     (∀ (x : v × word_loc α), MEM x ys → MEM x xs) →
-      memory_rel c be ts refs sp st m dm xs → memory_rel c be ts refs sp st m dm ys := by replayed
+      memory_rel c be ts refs sp st m dm xs → memory_rel c be ts refs sp st m dm ys := by
+  hol4 ⟨⟩ (fs [memory_rel_def]
+  \\ rw_ []
+  \\ asm_exists_tac
+  \\ fs []
+  \\ qpat_x_assum (word_ml_inv _ _ _ _ _ _) mp_tac
+  \\ match_mp_tac word_ml_inv_rearrange
+  \\ fs [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm (x::xs) ⇒ memory_rel c be ts refs sp st m dm xs -/
 theorem memory_rel_tl {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (x : v × word_loc α) (xs : List (v × word_loc α)) :
-    memory_rel c be ts refs sp st m dm (x :: xs) → memory_rel c be ts refs sp st m dm xs := by replayed
+    memory_rel c be ts refs sp st m dm (x :: xs) → memory_rel c be ts refs sp st m dm xs := by
+  hol4 ⟨⟩ (match_mp_tac memory_rel_rearrange
+  \\ fs [])
 
 /- HOL4: word_ml_inv (heap,be,a,sp,sp1,gens) limit ts c refs ws ∧ good_dimindex (:α) ⇒
   word_ml_inv (heap,be,a,sp,sp1,gens) limit ts c refs ((Unit,Word 0w)::ws) -/
@@ -2579,7 +3279,13 @@ theorem word_ml_inv_Unit {α : Type} [Nonempty α] (heap : List (heap_element (w
 /- HOL4: memory_rel c be ts refs sp st m dm xs ∧ good_dimindex (:α) ⇒ memory_rel c be ts refs sp st m dm ((Unit,Word 0w)::xs) -/
 theorem memory_rel_Unit {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (xs : List (v × word_loc α)) :
     memory_rel c be ts refs sp st m dm xs ∧ good_dimindex α →
-      memory_rel c be ts refs sp st m dm ((dataSem.Unit, Word (n2w 0)) :: xs) := by replayed
+      memory_rel c be ts refs sp st m dm ((dataSem.Unit, Word (n2w 0)) :: xs) := by
+  hol4 ⟨⟩ (fs [memory_rel_def]
+  \\ rw_ []
+  \\ asm_exists_tac
+  \\ fs []
+  \\ match_mp_tac word_ml_inv_Unit
+  \\ fs [])
 
 /- HOL4: get_lowerbits conf a ⋙ shift_length conf = 0w -/
 theorem get_lowerbits_LSL_shift_length {α : Type} [Nonempty α] (conf : config) (a : word_loc α) :
@@ -2602,13 +3308,19 @@ theorem get_real_addr_get_addr {α β γ : Type} [Nonempty α] [Nonempty β] [No
 theorem get_real_offset_thm {α : Type} [Nonempty α] (index : Nat) :
     good_dimindex α →
       (get_real_offset (n2w ((2 : Nat) * index)) : Option (word α)) =
-        some (word_add bytes_in_word (word_mul (n2w index) bytes_in_word)) := by replayed
+        some (word_add bytes_in_word (word_mul (n2w index) bytes_in_word)) := by
+  hol4 ⟨⟩ (fs [misc.good_dimindex_def, dimword_def]
+  \\ rw_ []
+  \\ fs [get_real_offset_def, bytes_in_word_def, word_mul_n2w, WORD_MUL_LSL])
 
 /- HOL4: ∀xs ys a.
     word_heap a (xs ++ ys) conf = word_heap a xs conf * word_heap (a + bytes_in_word * n2w (heap_length xs)) ys conf -/
 theorem word_heap_APPEND {α β : Type} [Nonempty α] [Nonempty β] (conf : config) (xs : List (heap_element (word_loc α) (tag × List (word_loc α)))) (ys : List (heap_element (word_loc α) (tag × List (word_loc α)))) (a : word β) :
     word_heap a (APPEND xs ys) conf =
-      STAR (word_heap a xs conf) (word_heap (word_add a (word_mul bytes_in_word (n2w (heap_length xs)))) ys conf) := by replayed
+      STAR (word_heap a xs conf) (word_heap (word_add a (word_mul bytes_in_word (n2w (heap_length xs)))) ys conf) := by
+  hol4 ⟨xs ys a⟩ (Induct
+  \\ fs [word_heap_def, heap_length_def, SEP_CLAUSES, STAR_ASSOC]
+  \\ fs [GSYM word_add_n2w, WORD_LEFT_ADD_DISTRIB])
 
 /- HOL4: (∀v. P v) ⇔ ∀n. n < dimword (:α) ⇒ P (n2w n) -/
 theorem FORALL_WORD {α : Type} [Nonempty α] (P : word α → Prop) :
@@ -2652,7 +3364,9 @@ theorem word_ml_inv_neg_num {α β γ : Type} [Nonempty α] [Nonempty β] [Nonem
 /- HOL4: ∀xs ys a. word_list a (xs ++ ys) = word_list a xs * word_list (a + n2w (LENGTH xs) * bytes_in_word) ys -/
 theorem word_list_APPEND {α β : Type} [Nonempty α] [Nonempty β] (xs : List α) (ys : List α) (a : word β) :
     word_list a (APPEND xs ys) =
-      STAR (word_list a xs) (word_list (word_add a (word_mul (n2w (LENGTH xs)) bytes_in_word)) ys) := by replayed
+      STAR (word_list a xs) (word_list (word_add a (word_mul (n2w (LENGTH xs)) bytes_in_word)) ys) := by
+  hol4 ⟨xs ys a⟩ (Induct
+  \\ fs [word_list_def, SEP_CLAUSES, STAR_ASSOC, GSYM word_add_n2w, WORD_LEFT_ADD_DISTRIB])
 
 /- HOL4: ∀v refs stack ts. v ∈ all_vs refs stack ⇒ all_ts refs stack = all_ts refs (v::stack) -/
 theorem all_ts_head_eq {α : Type} [Nonempty α] (v : dataSem.v) (refs : spt (ref dataSem.v)) (stack : List dataSem.v) (ts : α) :
@@ -2695,7 +3409,10 @@ theorem memory_rel_El {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : N
 
 /- HOL4: memory_rel c be ts refs sp st m dm (x::y::z) ⇒ memory_rel c be ts refs sp st m dm (y::x::z) -/
 theorem memory_rel_swap {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (x : v × word_loc α) (y : v × word_loc α) (z : List (v × word_loc α)) :
-    memory_rel c be ts refs sp st m dm (x :: y :: z) → memory_rel c be ts refs sp st m dm (y :: x :: z) := by replayed
+    memory_rel c be ts refs sp st m dm (x :: y :: z) → memory_rel c be ts refs sp st m dm (y :: x :: z) := by
+  hol4 ⟨⟩ (match_mp_tac memory_rel_rearrange
+  \\ rw_ []
+  \\ rw_ [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((RefPtr bl nn,ptr)::vars) ∧ lookup nn refs = SOME (ValueArray vals) ∧
   good_dimindex (:α) ∧ index < LENGTH vals ⇒
@@ -2812,15 +3529,41 @@ theorem memory_rel_Deref {α : Type} [Nonempty α] (c : config) (be : Prop) (ts 
 
 /- HOL4: (LENGTH xs = 1 ⇔ ∃a1. xs = [a1]) ∧ (1 = LENGTH xs ⇔ ∃a1. xs = [a1]) -/
 theorem LENGTH_EQ_1 {α : Type} [Nonempty α] (xs : List α) :
-    ((LENGTH xs = 1) = ∃ a1, xs = [a1]) ∧ (1 = LENGTH xs) = ∃ a1, xs = [a1] := by replayed
+    ((LENGTH xs = 1) = ∃ a1, xs = [a1]) ∧ (1 = LENGTH xs) = ∃ a1, xs = [a1] := by
+  hol4 ⟨⟩ (rw_ []
+  \\ eq_tac
+  \\ rw_ []
+  \\ fs []
+  \\ Cases_on xs
+  \\ fs [LENGTH_NIL])
 
 /- HOL4: (LENGTH xs = 2 ⇔ ∃a1 a2. xs = [a1; a2]) ∧ (2 = LENGTH xs ⇔ ∃a1 a2. xs = [a1; a2]) -/
 theorem LENGTH_EQ_2 {α : Type} [Nonempty α] (xs : List α) :
-    ((LENGTH xs = 2) = ∃ a1 a2, xs = [a1, a2]) ∧ (2 = LENGTH xs) = ∃ a1 a2, xs = [a1, a2] := by replayed
+    ((LENGTH xs = 2) = ∃ a1 a2, xs = [a1, a2]) ∧ (2 = LENGTH xs) = ∃ a1 a2, xs = [a1, a2] := by
+  hol4 ⟨⟩ (rw_ []
+  \\ eq_tac
+  \\ rw_ []
+  \\ fs []
+  \\ Cases_on xs
+  \\ fs []
+  \\ Cases_on t
+  \\ fs [LENGTH_NIL])
 
 /- HOL4: (LENGTH xs = 3 ⇔ ∃a1 a2 a3. xs = [a1; a2; a3]) ∧ (3 = LENGTH xs ⇔ ∃a1 a2 a3. xs = [a1; a2; a3]) -/
 theorem LENGTH_EQ_3 {α : Type} [Nonempty α] (xs : List α) :
-    ((LENGTH xs = 3) = ∃ a1 a2 a3, xs = [a1, a2, a3]) ∧ (3 = LENGTH xs) = ∃ a1 a2 a3, xs = [a1, a2, a3] := by replayed
+    ((LENGTH xs = 3) = ∃ a1 a2 a3, xs = [a1, a2, a3]) ∧ (3 = LENGTH xs) = ∃ a1 a2 a3, xs = [a1, a2, a3] := by
+  hol4 ⟨⟩ (rw_ []
+  \\ eq_tac
+  \\ rw_ []
+  \\ fs []
+  \\ Cases_on xs
+  \\ fs []
+  \\ Cases_on t
+  \\ fs [LENGTH_NIL]
+  \\ Cases_on t'
+  \\ fs [LENGTH_NIL]
+  \\ Cases_on t
+  \\ fs [LENGTH_NIL])
 
 /- HOL4: ∀xs ys a h1 h2.
     heap_split a (xs ++ ys) = SOME (h1,h2) ⇔
@@ -2829,7 +3572,13 @@ theorem LENGTH_EQ_3 {α : Type} [Nonempty α] (xs : List α) :
 theorem heap_split_SOME_APPEND {α β : Type} [Nonempty α] [Nonempty β] (xs : List (heap_element α β)) (ys : List (heap_element α β)) (a : Nat) (h1 : List (heap_element α β)) (h2 : List (heap_element α β)) :
     (heap_split a (APPEND xs ys) = some (h1, h2)) =
       if a < heap_length xs then ∃ ha hb, heap_split a xs = some (ha, hb) ∧ h1 = ha ∧ h2 = APPEND hb ys
-      else ∃ ha hb, heap_split (a - heap_length xs) ys = some (ha, hb) ∧ h1 = APPEND xs ha ∧ h2 = hb := by replayed
+      else ∃ ha hb, heap_split (a - heap_length xs) ys = some (ha, hb) ∧ h1 = APPEND xs ha ∧ h2 = hb := by
+  hol4 ⟨xs ys a h1 h2⟩ (fs [heap_split_APPEND_if]
+  \\ rw_ []
+  \\ every_case_tac
+  \\ fs []
+  \\ eq_tac
+  \\ rw_ [])
 
 /- HOL4: gc_kind_inv c a sp sp1 gens (ha ++ DataElement (ys1 ++ y::ys2) l (RefTag,[])::hb) ⇒
   gc_kind_inv c a sp sp1 gens (ha ++ DataElement (ys1 ++ z::ys2) l (RefTag,[])::hb) -/
@@ -2871,7 +3620,17 @@ theorem take_lupdate_drop_slice {α : Type} [Nonempty α] (copy_head : α) (copy
       APPEND (APPEND (TAKE (Nat.succ copy_prefix) (LUPDATE copy_head copy_prefix copy_old)) copy_tail)
           (DROP (LENGTH copy_tail + Nat.succ copy_prefix) (LUPDATE copy_head copy_prefix copy_old)) =
         APPEND (APPEND (TAKE copy_prefix copy_old) (copy_head :: copy_tail))
-          (DROP (copy_prefix + Nat.succ (LENGTH copy_tail)) copy_old) := by replayed
+          (DROP (copy_prefix + Nat.succ (LENGTH copy_tail)) copy_old) := by
+  hol4 ⟨copy_head copy_tail copy_prefix copy_old⟩ ((gen_tac \\ gen_tac)
+  \\ Induct
+  >- (Cases
+   \\ simp_ [LUPDATE_def, TAKE_def, DROP_def, ADD_CLAUSES])
+  \\ pop_assum assume_tac
+  \\ Cases
+  \\ fs [LUPDATE_def, TAKE_def, DROP_def, ADD_CLAUSES]
+  \\ qmatch_goalsub_rename_tac (copy_slice_index < LENGTH copy_suffix)
+  \\ last_x_assum (qspecl_then [copy_suffix] mp_tac)
+  \\ fs [ADD_CLAUSES, ADD_COMM])
 
 /- HOL4: ∀copy_values copy_words copy_offset copy_array copy_refs copy_memory copy_result copy_roots.
     lookup copy_location copy_refs = SOME (ValueArray copy_array) ∧ good_dimindex (:α) ∧
@@ -2970,7 +3729,8 @@ theorem less_pow_dimindex_sub_imp {α : Type} [Nonempty α] (n : Nat) (k : Nat) 
 
 /- HOL4: encode_header c n k = SOME w ⇒ w ≠ 0 -/
 theorem encode_header_NEQ_0 (c : config) (n : Nat) (k : Nat) (w : Nat) :
-    encode_header c n k = some w → ¬w = 0 := by replayed
+    encode_header c n k = some w → ¬w = 0 := by
+  hol4 ⟨⟩ (fs [encode_header_def, make_header_def])
 
 /- HOL4: encode_header c tag len = SOME hd ∧ c.len_size + 5 < dimindex (:α) ∧ good_dimindex (:α) ∧ arch_width_bits c.arch_width = dimindex (:α) ⇒
   len < 2 ** (dimindex (:α) − 4) ∧ decode_length c (n2w hd) = n2w len -/
@@ -3064,7 +3824,11 @@ theorem store_list_thm {α : Type} [Nonempty α] (xs : List (word_loc α)) (a : 
 
 /- HOL4: word_payload addrs ll tags tt1 conf = (h,ts,T) ⇒ LENGTH ts = ll -/
 theorem word_payload_IMP {α β : Type} [Nonempty α] [Nonempty β] (addrs : List (heap_address (word_loc β))) (ll : Nat) (tags : tag) (tt1 : List (word_loc β)) (conf : config) (h : word α) (ts : List (word_loc β)) :
-    word_payload addrs ll tags tt1 conf = (h, ts, True) → LENGTH ts = ll := by replayed
+    word_payload addrs ll tags tt1 conf = (h, ts, True) → LENGTH ts = ll := by
+  hol4 ⟨⟩ (Cases_on tags
+  \\ fs [word_payload_def]
+  \\ rw_ []
+  \\ fs [])
 
 /- HOL4: ∀temp p curr. (p * word_el curr temp conf) s ⇒ (p * word_list_exists curr (el_length temp)) s -/
 theorem word_el_IMP_word_list_exists {α β : Type} [Nonempty α] [Nonempty β] (conf : config) (s : word β × word_loc α → Prop) (temp : heap_element (word_loc α) (tag × List (word_loc α))) (p : (word β × word_loc α → Prop) → Prop) (curr : word β) :
@@ -3086,7 +3850,10 @@ theorem EVERY2_f_EQ {β α : Type} [Nonempty β] [Nonempty α] (rs : List α) (w
 
 /- HOL4: word_heap a (heap_expand n) conf = word_list_exists a n -/
 theorem word_heap_heap_expand {α β : Type} [Nonempty α] [Nonempty β] (a : word α) (n : Nat) (conf : config) :
-    (word_heap a (heap_expand n) conf : (word α × word_loc β → Prop) → Prop) = word_list_exists a n := by replayed
+    (word_heap a (heap_expand n) conf : (word α × word_loc β → Prop) → Prop) = word_list_exists a n := by
+  hol4 ⟨⟩ (Cases_on n
+  \\ fs [heap_expand_def]
+  \\ fs [word_heap_def, word_list_exists_def, LENGTH_NIL, FUN_EQ_THM, SEP_EXISTS_THM, cond_STAR, word_list_def, word_el_def, SEP_CLAUSES])
 
 /- HOL4: get_lowerbits c v = get_lowerbits c v ‖ 1w -/
 theorem get_lowerbits_or_1 {α : Type} [Nonempty α] (c : config) (v : word_loc α) :
@@ -3265,7 +4032,9 @@ theorem memory_rel_MutCons {α : Type} [Nonempty α] (c : config) (be : Prop) (t
 /- HOL4: INJ (FAPPLY tf) (FDOM tf) s ∧ ts2 ∉ FDOM tf ∧ x ∉ FRANGE tf ∧ x ∈ s ⇒ INJ (FAPPLY tf⟨ts2 ↦ x⟩) (FDOM tf⟨ts2 ↦ x⟩) s -/
 theorem INJ_FUPDATE {α β : Type} [Nonempty α] [Nonempty β] (tf : fmap α β) (s : β → Prop) (ts2 : α) (x : β) :
     INJ (FAPPLY tf) (FDOM tf) s ∧ ¬IN ts2 (FDOM tf) ∧ ¬IN x (FRANGE tf) ∧ IN x s →
-      INJ (FAPPLY (FUPDATE tf (ts2, x))) (FDOM (FUPDATE tf (ts2, x))) s := by replayed
+      INJ (FAPPLY (FUPDATE tf (ts2, x))) (FDOM (FUPDATE tf (ts2, x))) s := by
+  hol4 ⟨⟩ (gvs [INJ_DEF, FRANGE_DEF, FAPPLY_FUPDATE_THM]
+  \\ metis_tac [])
 
 /- HOL4: ∀v refs ts_opt v' refs' ts'. finalise_cons v refs ts_opt = SOME (v',refs',ts') ∧ lookup ptr refs = NONE ⇒ lookup ptr refs' = NONE -/
 theorem finalise_cons_none (ptr : Nat) (v : dataSem.v) (refs : spt (ref dataSem.v)) (ts_opt : Option Nat) (v' : dataSem.v) (refs' : spt (ref dataSem.v)) (ts' : Option Nat) :
@@ -3284,24 +4053,38 @@ theorem bc_stack_ref_inv_swap_refs {α : Type} [Nonempty α] (c : config) (ts : 
 
 /- HOL4: blocks_unique ts vs2 ∧ vs1 ⊆ vs2 ⇒ blocks_unique ts vs1 -/
 theorem blocks_unique_SUBSET (ts : Nat) (vs2 : v → Prop) (vs1 : v → Prop) :
-    blocks_unique ts vs2 ∧ SUBSET vs1 vs2 → blocks_unique ts vs1 := by replayed
+    blocks_unique ts vs2 ∧ SUBSET vs1 vs2 → blocks_unique ts vs1 := by
+  hol4 ⟨⟩ (rw_ [blocks_unique_def, SUBSET_DEF]
+  \\ metis_tac [])
 
 /- HOL4: blocks_unique ts vs ⇒ blocks_unique (SUC ts) (Block ts tag l INSERT vs) -/
 theorem blocks_unique_INSERT (ts : Nat) (vs : v → Prop) (tag : Nat) (l : List v) :
-    blocks_unique ts vs → blocks_unique (Nat.succ ts) (INSERT (v.Block ts tag l) vs) := by replayed
+    blocks_unique ts vs → blocks_unique (Nat.succ ts) (INSERT (v.Block ts tag l) vs) := by
+  hol4 ⟨⟩ (rw_ [blocks_unique_def]
+  \\ gvs []
+  \\ metis_tac [prim_rec.LESS_REFL, prim_rec.LESS_SUC])
 
 /- HOL4: all_ts refs stack ⊆ all_ts refs (x::stack) -/
 theorem all_ts_CONS_SUBSET (refs : spt (ref v)) (stack : List v) (x : v) :
-    SUBSET (all_ts refs stack) (all_ts refs (x :: stack)) := by replayed
+    SUBSET (all_ts refs stack) (all_ts refs (x :: stack)) := by
+  hol4 ⟨⟩ (irule all_ts_SUBSET_gen
+  \\ rw_ []
+  \\ metis_tac [])
 
 /- HOL4: MEM v (v_all_vs stack) ⇒ v ∈ all_vs refs stack -/
 theorem in_all_vs_stack (v : dataSem.v) (stack : List dataSem.v) (refs : spt (ref dataSem.v)) :
-    MEM v (v_all_vs stack) → IN v (all_vs refs stack) := by replayed
+    MEM v (v_all_vs stack) → IN v (all_vs refs stack) := by
+  hol4 ⟨⟩ (rw_ [all_vs_def])
 
 /- HOL4: lookup n refs = SOME (MutBlock tg fin l c r) ∧ MEM v (v_all_vs (l ++ [c] ++ r)) ⇒ v ∈ all_vs refs stack -/
 theorem in_all_vs_MutBlock (n : Nat) (refs : spt (ref v)) (tg : Nat) (fin : Prop) (l : List v) (c : v) (r : List v) (v : dataSem.v) (stack : List dataSem.v) :
     lookup n refs = some (MutBlock tg fin l c r) ∧ MEM v (v_all_vs (APPEND (APPEND l [c]) r)) →
-      IN v (all_vs refs stack) := by replayed
+      IN v (all_vs refs stack) := by
+  hol4 ⟨⟩ (rw_ [all_vs_def, v_all_vs_append]
+  \\ disj1_tac
+  \\ disj2_tac
+  \\ qexistsl_tac [n, tg, fin, l, c, r]
+  \\ gvs [])
 
 /- HOL4: x ∈ all_vs refs stack ⇒ all_vs refs (x::stack) ⊆ all_vs refs stack -/
 theorem all_vs_CONS_SUBSET (x : v) (refs : spt (ref v)) (stack : List v) :
@@ -3309,7 +4092,13 @@ theorem all_vs_CONS_SUBSET (x : v) (refs : spt (ref v)) (stack : List v) :
 
 /- HOL4: lookup ptr refs = SOME (MutBlock tag fin left cen right) ⇒ all_vs refs (cen::stack) ⊆ all_vs refs stack -/
 theorem all_vs_MutBlock_centre (ptr : Nat) (refs : spt (ref v)) (tag : Nat) (fin : Prop) (left : List v) (cen : v) (right : List v) (stack : List v) :
-    lookup ptr refs = some (MutBlock tag fin left cen right) → SUBSET (all_vs refs (cen :: stack)) (all_vs refs stack) := by replayed
+    lookup ptr refs = some (MutBlock tag fin left cen right) → SUBSET (all_vs refs (cen :: stack)) (all_vs refs stack) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ irule all_vs_CONS_SUBSET
+  \\ irule in_all_vs_MutBlock
+  \\ first_x_assum irule_at
+  \\ irule MEM_v_all_vs
+  \\ simp_ [])
 
 /- HOL4: lookup ptr refs = SOME (MutBlock tag F left cen right) ⇒
   all_vs (insert ptr (MutBlock tag T left cen right) refs) (Block ts2 tag (left ++ [res] ++ right)::vars) ⊆
@@ -3329,7 +4118,10 @@ theorem reachable_refs_MutBlock_centre (ptr : Nat) (refs : spt (ref v)) (tag : N
 /- HOL4: lookup ptr refs = SOME (MutBlock tg fin1 l c r) ⇒ ref_edge (insert ptr (MutBlock tg fin2 l c r) refs) = ref_edge refs -/
 theorem ref_edge_insert_MutBlock (ptr : Nat) (refs : spt (ref v)) (tg : Nat) (fin1 : Prop) (l : List v) (c : v) (r : List v) (fin2 : Prop) :
     lookup ptr refs = some (MutBlock tg fin1 l c r) →
-      ref_edge (sptree.insert ptr (MutBlock tg fin2 l c r) refs) = ref_edge refs := by replayed
+      ref_edge (sptree.insert ptr (MutBlock tg fin2 l c r) refs) = ref_edge refs := by
+  hol4 ⟨⟩ (rw_ [FUN_EQ_THM, ref_edge_MutBlock]
+  \\ rw_ []
+  \\ gvs [ref_edge_def])
 
 /- HOL4: lookup ptr refs = SOME (MutBlock tag F left cen right) ∧
   reachable_refs (Block ts2 tag (left ++ [res] ++ right)::vars) (insert ptr (MutBlock tag T left cen right) refs) n ⇒
@@ -3343,7 +4135,10 @@ theorem reachable_refs_MutBlock_T (ptr : Nat) (refs : spt (ref v)) (tag : Nat) (
 /- HOL4: lookup ptr refs = SOME (MutBlock tg fin1 l c r) ⇒ dest_thunk v (insert ptr (MutBlock tg fin2 l c r) refs) = dest_thunk v refs -/
 theorem dest_thunk_insert_MutBlock (ptr : Nat) (refs : spt (ref v)) (tg : Nat) (fin1 : Prop) (l : List v) (c : v) (r : List v) (v : dataSem.v) (fin2 : Prop) :
     lookup ptr refs = some (MutBlock tg fin1 l c r) →
-      dest_thunk v (sptree.insert ptr (MutBlock tg fin2 l c r) refs) = dest_thunk v refs := by replayed
+      dest_thunk v (sptree.insert ptr (MutBlock tg fin2 l c r) refs) = dest_thunk v refs := by
+  hol4 ⟨⟩ (rw_ [oneline dest_thunk_def]
+  \\ every_case_tac
+  \\ gvs [lookup_insert, AllCaseEqs])
 
 /- HOL4: bc_stack_ref_inv c ts (RefPtr b ptr::vars) refs (x::xs,heap,be) ∧
   lookup ptr refs = SOME (MutBlock tag F left cen right) ⇒
@@ -3364,7 +4159,17 @@ theorem bc_stack_ref_inv_MutBlock_centre {α : Type} [Nonempty α] (c : config) 
   bc_stack_ref_inv c ts vars (union (delete ptr refs) (insert ptr x frame)) (xs,heap,be) -/
 theorem bc_stack_ref_inv_union_del_ins_lemma {α : Type} [Nonempty α] (c : config) (ts : Nat) (vars : List v) (refs : spt (ref v)) (frame : spt (ref v)) (xs : List (heap_address (word_loc α))) (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (be : Prop) (ptr : Nat) (x : ref v) :
     bc_stack_ref_inv c ts vars (union refs frame) (xs, heap, be) ∧ lookup ptr refs = some x →
-      bc_stack_ref_inv c ts vars (union (delete ptr refs) (sptree.insert ptr x frame)) (xs, heap, be) := by replayed
+      bc_stack_ref_inv c ts vars (union (delete ptr refs) (sptree.insert ptr x frame)) (xs, heap, be) := by
+  hol4 ⟨⟩ (rw_ []
+  \\ irule bc_stack_ref_inv_swap_refs
+  \\ last_x_assum irule_at
+  \\ rw_ []
+  \\ rewrite_tac [sptree.lookup_union, sptree.lookup_delete]
+  \\ simp_ [lookup_insert]
+  \\ Cases_on (lookup n refs)
+  \\ gvs []
+  \\ rw_ []
+  \\ gvs [])
 
 /- HOL4: bc_stack_ref_inv c ts2 (res::RefPtr b ptr::vars) refs
     (zs❲LENGTH left❳::Pointer ptr_n (Word (ptr_bits c tag (LENGTH left + (LENGTH right + 1))))::xs,heap,be) ∧
@@ -3407,7 +4212,8 @@ theorem memory_rel_Cons_empty {α : Type} [Nonempty α] (c : config) (be : Prop)
   memory_rel c be ts refs sp st m dm ((Block 0 tag [],Word w)::vars) -/
 theorem IMP_memory_rel_Cons_empty {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (vars : List (v × word_loc α)) (tag : Nat) (w : word α) :
     memory_rel c be ts refs sp st m dm vars ∧ tag < dimword α / 4 ∧ ¬is_exn_tag tag ∧ good_dimindex α ∧ w = BlockNil tag →
-      memory_rel c be ts refs sp st m dm ((v.Block 0 tag [], Word w) :: vars) := by replayed
+      memory_rel c be ts refs sp st m dm ((v.Block 0 tag [], Word w) :: vars) := by
+  hol4 ⟨⟩ (metis_tac [memory_rel_Cons_empty])
 
 /- HOL4: memory_rel c be ts refs sp st m dm (ZIP (vals,ws) ++ vars) ∧ LENGTH vals = LENGTH ws ∧
   encode_header c 2 (LENGTH ws) = SOME hd ∧ new ∉ domain refs ∧ LENGTH ws < sp ∧ good_dimindex (:α) ⇒
@@ -3525,7 +4331,15 @@ theorem memory_rel_Cons_alt {α β : Type} [Nonempty α] [Nonempty β] (c : conf
 /- HOL4: memory_rel c be ts refs sp st m dm ((v,w)::vars) ⇒ memory_rel c be ts refs sp st m dm (REPLICATE n (v,w) ++ vars) -/
 theorem memory_rel_REPLICATE {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (v : dataSem.v) (w : word_loc α) (vars : List (dataSem.v × word_loc α)) (n : Nat) :
     memory_rel c be ts refs sp st m dm ((v, w) :: vars) →
-      memory_rel c be ts refs sp st m dm (APPEND (REPLICATE n (v, w)) vars) := by replayed
+      memory_rel c be ts refs sp st m dm (APPEND (REPLICATE n (v, w)) vars) := by
+  hol4 ⟨⟩ (match_mp_tac memory_rel_rearrange
+  \\ fs []
+  \\ rw_ []
+  \\ fs []
+  \\ Induct_on n
+  \\ fs [REPLICATE]
+  \\ rw_ []
+  \\ fs [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((v,w)::vars) ∧ encode_header c 2 n = SOME hd ∧ new ∉ domain refs ∧ n < sp ∧
   good_dimindex (:α) ⇒
@@ -3662,7 +4476,20 @@ theorem write_bytes_inj_lemma {α : Type} [Nonempty α] (be : Prop) :
     good_dimindex α →
       ∀ (w1 w2 : List (word α)) (bs bs' : List (word (Fin 8))),
         write_bytes bs w1 be = write_bytes bs w2 be ∧ LENGTH w1 = LENGTH w2 ∧ LENGTH bs' = LENGTH bs →
-          write_bytes bs' w1 be = write_bytes bs' w2 be := by replayed
+          write_bytes bs' w1 be = write_bytes bs' w2 be := by
+  hol4 ⟨⟩ (strip_tac
+  \\ Induct
+  >- rw_ []
+  \\ rw_ [Once write_bytes_def]
+  \\ Cases_on w2
+  \\ fs [write_bytes_def]
+  \\ rw_ []
+  >- (match_mp_tac bytes_to_word_eq_lemma
+   \\ fs [])
+  \\ first_x_assum match_mp_tac
+  \\ rw_ []
+  \\ asm_exists_tac
+  \\ simp_ [])
 
 /- HOL4: dimindex (:α) = 64 ⇒
   set_byte 0w b1
@@ -3692,7 +4519,10 @@ theorem set_byte_all_64 {α : Type} [Nonempty α] (b1 : word (Fin 8)) (b2 : word
                 (set_byte (n2w 4) b5 (set_byte (n2w 5) b6 (set_byte (n2w 6) b7 (set_byte (n2w 7) b8 y be) be) be) be) be)
               be)
             be)
-          be := by replayed
+          be := by
+  hol4 ⟨⟩ (Cases_on be
+  \\ rw_ [set_byte_def, byte_index_def, dimword_def, word_slice_alt_def]
+  \\ word_bit_eq [])
 
 /- HOL4: dimindex (:α) = 32 ⇒
   set_byte 0w b1 (set_byte 1w b2 (set_byte 2w b3 (set_byte 3w b8 x be) be) be) be =
@@ -3700,7 +4530,10 @@ theorem set_byte_all_64 {α : Type} [Nonempty α] (b1 : word (Fin 8)) (b2 : word
 theorem set_byte_all_32 {α : Type} [Nonempty α] (b1 : word (Fin 8)) (b2 : word (Fin 8)) (b3 : word (Fin 8)) (b8 : word (Fin 8)) (x : word α) (be : Prop) (y : word α) :
     dimindex α = 32 →
       set_byte (n2w 0) b1 (set_byte (n2w 1) b2 (set_byte (n2w 2) b3 (set_byte (n2w 3) b8 x be) be) be) be =
-        set_byte (n2w 0) b1 (set_byte (n2w 1) b2 (set_byte (n2w 2) b3 (set_byte (n2w 3) b8 y be) be) be) be := by replayed
+        set_byte (n2w 0) b1 (set_byte (n2w 1) b2 (set_byte (n2w 2) b3 (set_byte (n2w 3) b8 y be) be) be) be := by
+  hol4 ⟨⟩ (Cases_on be
+  \\ rw_ [set_byte_def, byte_index_def, dimword_def, word_slice_alt_def]
+  \\ word_bit_eq [])
 
 /- HOL4: dimindex (:α) = 64 ⇒
   word_of_byte (w2w w) =
@@ -3763,16 +4596,36 @@ theorem byte_header_decode_mod (n : Nat) (k : Nat) (e : Nat) (s : Nat) (t : Nat)
     0 < k ∧ n + k < 2 ^ s * k ∧ t < 2 ^ e → ((n + k) * 2 ^ e + t) % (2 ^ s * k * 2 ^ e) / (k * 2 ^ e) = (n + k) / k := by replayed
 
 /- HOL4: s + 7 < 32 ⇒ 2 ** (32 − s) = 4 * 2 ** (30 − s) -/
-theorem byte_header_exp_shift32 (s : Nat) : s + 7 < 32 → 2 ^ (32 - s) = 4 * 2 ^ (30 - s) := by replayed
+theorem byte_header_exp_shift32 (s : Nat) : s + 7 < 32 → 2 ^ (32 - s) = 4 * 2 ^ (30 - s) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (32 - s = 2 + (30 - s)) by_ decide_tac
+  \\ pop_assum subst_all
+  \\ rewrite_tac [arithmetic.EXP_ADD]
+  \\ EVAL_TAC)
 
 /- HOL4: s + 7 < 32 ⇒ 2 ** 32 = 2 ** s * 4 * 2 ** (30 − s) -/
-theorem byte_header_exp_mod32 (s : Nat) : s + 7 < 32 → 2 ^ 32 = 2 ^ s * 4 * 2 ^ (30 - s) := by replayed
+theorem byte_header_exp_mod32 (s : Nat) : s + 7 < 32 → 2 ^ 32 = 2 ^ s * 4 * 2 ^ (30 - s) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (32 = s + 2 + (30 - s)) by_ decide_tac
+  \\ pop_assum rewrite_with
+  \\ rewrite_tac [arithmetic.EXP_ADD]
+  \\ EVAL_TAC)
 
 /- HOL4: s + 7 < 64 ⇒ 2 ** (64 − s) = 8 * 2 ** (61 − s) -/
-theorem byte_header_exp_shift64 (s : Nat) : s + 7 < 64 → 2 ^ (64 - s) = 8 * 2 ^ (61 - s) := by replayed
+theorem byte_header_exp_shift64 (s : Nat) : s + 7 < 64 → 2 ^ (64 - s) = 8 * 2 ^ (61 - s) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (64 - s = 3 + (61 - s)) by_ decide_tac
+  \\ pop_assum subst_all
+  \\ rewrite_tac [arithmetic.EXP_ADD]
+  \\ EVAL_TAC)
 
 /- HOL4: s + 7 < 64 ⇒ 2 ** 64 = 2 ** s * 8 * 2 ** (61 − s) -/
-theorem byte_header_exp_mod64 (s : Nat) : s + 7 < 64 → 2 ^ 64 = 2 ^ s * 8 * 2 ^ (61 - s) := by replayed
+theorem byte_header_exp_mod64 (s : Nat) : s + 7 < 64 → 2 ^ 64 = 2 ^ s * 8 * 2 ^ (61 - s) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (64 = s + 3 + (61 - s)) by_ decide_tac
+  \\ pop_assum rewrite_with
+  \\ rewrite_tac [arithmetic.EXP_ADD]
+  \\ EVAL_TAC)
 
 /- HOL4: s + 7 < 32 ⇒ 23 < 2 ** (30 − s) -/
 theorem byte_header_tag32 (s : Nat) : s + 7 < 32 → 23 < 2 ^ (30 - s) := by replayed
@@ -3796,7 +4649,14 @@ theorem decode_length_make_byte_header {α : Type} [Nonempty α] (c : config) (l
           w2n (decode_length c (n2w (make_byte_header c fl len)) : word α) ≤ len / (dimindex α / (8 : Nat)) + (1 : Nat) := by replayed
 
 /- HOL4: ∀n k s. 0 < k ∧ n DIV k + 1 < 2 ** s ⇒ n + k < 2 ** s * k -/
-theorem byte_len_limit_num (n : Nat) (k : Nat) (s : Nat) : 0 < k ∧ n / k + 1 < 2 ^ s → n + k < 2 ^ s * k := by replayed
+theorem byte_len_limit_num (n : Nat) (k : Nat) (s : Nat) : 0 < k ∧ n / k + 1 < 2 ^ s → n + k < 2 ^ s * k := by
+  hol4 ⟨n k s⟩ (rw_ []
+  \\ hol_have ((n + k) / k = n / k + 1) by_ (hol_have (n + k = 1 * k + n) by_ decide_tac
+   \\ pop_assum subst_all
+   \\ fs [arithmetic.ADD_DIV_ADD_DIV])
+  \\ hol_have ((n + k) / k < 2 ^ s) by_ fs []
+  \\ qpat_x_assum ((n + k) / k < 2 ^ s) mp_tac
+  \\ simp_ [arithmetic.DIV_LT_X, MULT_COMM])
 
 /- HOL4: good_dimindex (:α) ∧ arch_width_bits c.arch_width = dimindex (:α) ∧ c.len_size + 9 < dimindex (:α) ∧ byte_len (dimindex (:α)) n < 2 ** c.len_size ⇒
   decode_length c (n2w (make_byte_header c fl n)) = n2w (byte_len (dimindex (:α)) n) ∧
@@ -3877,11 +4737,15 @@ theorem memory_rel_RefByte_alt {α β : Type} [Nonempty α] [Nonempty β] (c : c
 
 /- HOL4: memory_rel c be ts refs sp st m dm (v::vars) ⇒ memory_rel c be ts refs sp st m dm vars -/
 theorem memory_rel_tail {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (v : dataSem.v × word_loc α) (vars : List (dataSem.v × word_loc α)) :
-    memory_rel c be ts refs sp st m dm (v :: vars) → memory_rel c be ts refs sp st m dm vars := by replayed
+    memory_rel c be ts refs sp st m dm (v :: vars) → memory_rel c be ts refs sp st m dm vars := by
+  hol4 ⟨⟩ (match_mp_tac memory_rel_rearrange
+  \\ fs [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm (vs ++ vars) ⇒ memory_rel c be ts refs sp st m dm vars -/
 theorem memory_rel_drop {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (vs : List (v × word_loc α)) (vars : List (v × word_loc α)) :
-    memory_rel c be ts refs sp st m dm (APPEND vs vars) → memory_rel c be ts refs sp st m dm vars := by replayed
+    memory_rel c be ts refs sp st m dm (APPEND vs vars) → memory_rel c be ts refs sp st m dm vars := by
+  hol4 ⟨⟩ (match_mp_tac memory_rel_rearrange
+  \\ fs [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm vars ∧ n ≤ sp ∧ FLOOKUP st NextFree = SOME (Word f) ⇒
   (word_list_exists f n * SEP_T) (fun2set (m,dm)) -/
@@ -3900,7 +4764,18 @@ theorem word_addr_eq_Loc {α : Type} [Nonempty α] (c : config) (v : heap_addres
 /- HOL4: blocks_unique ts (all_vs refs (MAP FST vars)) ⇒ blocks_unique ts (all_vs refs (CodePtr lab::MAP FST vars)) -/
 theorem blocks_unique_CodePtr {α : Type} [Nonempty α] (ts : Nat) (refs : spt (ref v)) (vars : List (v × α)) (lab : Nat) :
     blocks_unique ts (all_vs refs (MAP Prod.fst vars)) →
-      blocks_unique ts (all_vs refs (v.CodePtr lab :: MAP Prod.fst vars)) := by replayed
+      blocks_unique ts (all_vs refs (v.CodePtr lab :: MAP Prod.fst vars)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm vars ⇒ memory_rel c be ts refs sp st m dm ((CodePtr lab,Loc lab 0)::vars) -/
 theorem memory_rel_CodePtr {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (vars : List (v × word_loc α)) (lab : Nat) :
@@ -4003,7 +4878,19 @@ theorem memory_rel_FromList {α β : Type} [Nonempty α] [Nonempty β] (v : data
                         (sp - (LENGTH vs + ((1 : Nat) : Nat))) (FUPDATE st (NextFree, Word f1)) m1 dm
                         ((dataSem.v.Block (if vs = [] then (0 : Nat) else ts) tag vs,
                             make_cons_ptr c (word_sub free curr) tag (LENGTH vs)) ::
-                          vars) := by replayed
+                          vars) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (∃ f, FLOOKUP st NextFree = some (Word f)) by_ fs [memory_rel_def, heap_in_memory_store_def]
+  \\ rpt_drule copy_list_thm
+  \\ hol_have (Nat.succ (LENGTH vs) ≤ sp) by_ decide_tac
+  \\ rpt_drule memory_rel_IMP_word_list_exists
+  \\ strip_tac
+  \\ disch_then drule
+  \\ disch_then (qspecl_then [Word (n2w hd)] assume_tac)
+  \\ fs []
+  \\ rpt_drule memory_rel_Cons_alt
+  \\ strip_tac
+  \\ fs [])
 
 /- HOL4: s + 2 < d ∧ k < 2 ** (d − (s + 2)) ⇒ BITS (d − s − 1) 2 (4 * k + n * 2 ** (d − s) + 3) = k -/
 theorem header_bits (s : Nat) (d : Nat) (k : Nat) (n : Nat) :
@@ -4011,7 +4898,11 @@ theorem header_bits (s : Nat) (d : Nat) (k : Nat) (n : Nat) :
 
 /- HOL4: s + 2 < d ∧ k < 2 ** (d − (s + 2)) ⇒ SLICE (d − s − 1) 2 (4 * k + n * 2 ** (d − s) + 3) = 4 * k -/
 theorem header_slice (s : Nat) (d : Nat) (k : Nat) (n : Nat) :
-    s + 2 < d ∧ k < 2 ^ (d - (s + 2)) → SLICE (d - s - 1) 2 (4 * k + n * 2 ^ (d - s) + 3) = 4 * k := by replayed
+    s + 2 < d ∧ k < 2 ^ (d - (s + 2)) → SLICE (d - s - 1) 2 (4 * k + n * 2 ^ (d - s) + 3) = 4 * k := by
+  hol4 ⟨⟩ (strip_tac
+  \\ simp_ [bit.SLICE_THM]
+  \\ with_thm header_bits (qspecl_then [s, n, k, d] mp_tac)
+  \\ fs [])
 
 /- HOL4: s + 2 < d ∧ k < 2 ** (d − (s + 2)) ⇒ SLICE (d − (s + 1)) 2 (4 * k + (n * 2 ** (d − s) + 3)) = 4 * k -/
 theorem header_slice_right (s : Nat) (d : Nat) (k : Nat) (n : Nat) :
@@ -4034,10 +4925,15 @@ theorem make_header_tag_mask {α : Type} [Nonempty α] (c : config) (k : Nat) (n
       (word_and (tag_mask c) (n2w (make_header c k n)) : word α) = n2w ((4 : Nat) * k) := by replayed
 
 /- HOL4: BIT 1 (4 * x + 3) -/
-theorem header_bit1 (x : Nat) : BIT 1 (4 * x + 3) := by replayed
+theorem header_bit1 (x : Nat) : BIT 1 (4 * x + 3) := by
+  hol4 ⟨⟩ (simp_ [bit.BIT_def, bit.BITS_THM]
+  \\ once_rewrite_tac [DECIDE (4*x+3=(2*x)*2+3)]
+  \\ simp_ [arithmetic.ADD_DIV_ADD_DIV])
 
 /- HOL4: BIT 1 (4 * a + (4 * b + 3)) -/
-theorem header_bit1_right (a : Nat) (b : Nat) : BIT 1 (4 * a + (4 * b + 3)) := by replayed
+theorem header_bit1_right (a : Nat) (b : Nat) : BIT 1 (4 * a + (4 * b + 3)) := by
+  hol4 ⟨⟩ (once_rewrite_tac [DECIDE (4*a+(4*b+3)=4*(a+b)+3)]
+  \\ simp_ [header_bit1])
 
 /- HOL4: arch_width_bits c.arch_width = dimindex (:α) ∧ c.len_size + 2 < dimindex (:α) ⇒ word_bit 1 (n2w (make_header c tag len)) -/
 theorem header_word_bit1 {α : Type} [Nonempty α] (c : config) (tag : Nat) (len : Nat) :
@@ -4074,13 +4970,27 @@ theorem encode_header_tag_mask_lsr {α : Type} [Nonempty α] (c : config) (tag :
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((Block ts' tag l,w)::rest) ∧ good_dimindex (:α) ⇒ tag < dimword (:α) DIV 4 -/
 theorem memory_rel_tag_limit {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (ts' : Nat) (tag : Nat) (l : List v) (w : word_loc α) (rest : List (v × word_loc α)) :
-    memory_rel c be ts refs sp st m dm ((v.Block ts' tag l, w) :: rest) ∧ good_dimindex α → tag < dimword α / 4 := by replayed
+    memory_rel c be ts refs sp st m dm ((v.Block ts' tag l, w) :: rest) ∧ good_dimindex α → tag < dimword α / 4 := by
+  hol4 ⟨⟩ (strip_tac
+  \\ drule memory_rel_Block_IMP
+  \\ fs []
+  \\ rw_ []
+  \\ every_case_tac
+  \\ fs []
+  \\ imp_res_tac encode_header_tag_mask
+  \\ fs [X_LT_DIV]
+  \\ fs [memory_rel_def, heap_in_memory_store_def, encode_header_def, dimword_def, X_LT_DIV]
+  \\ qpat_x_assum (16 * (4 * tag + 1) ≤ 2 ^ arch_width_bits c.arch_width) mp_tac
+  \\ fs []
+  \\ decide_tac)
 
 /- HOL4: n < k DIV 4 ⇒ 2 * n < k -/
-theorem LESS_DIV_4_IMP (n : Nat) (k : Nat) : n < k / 4 → 2 * n < k := by replayed
+theorem LESS_DIV_4_IMP (n : Nat) (k : Nat) : n < k / 4 → 2 * n < k := by
+  hol4 ⟨⟩ (fs [X_LT_DIV])
 
 /- HOL4: BIT 0 (m * n) ⇔ BIT 0 m ∧ BIT 0 n -/
-theorem MULT_BIT0 (m : Nat) (n : Nat) : BIT 0 (m * n) = (BIT 0 m ∧ BIT 0 n) := by replayed
+theorem MULT_BIT0 (m : Nat) (n : Nat) : BIT 0 (m * n) = (BIT 0 m ∧ BIT 0 n) := by
+  hol4 ⟨⟩ (fs [bit.BIT0_ODD, ODD_MULT])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((Block ts' tag l,w)::rest) ∧ n < dimword (:α) DIV 4 ∧ ¬is_exn_tag n ∧
   good_dimindex (:α) ⇒
@@ -4096,7 +5006,15 @@ theorem memory_rel_test_nil_eq {α : Type} [Nonempty α] (c : config) (be : Prop
 theorem memory_rel_test_none_eq {α : Type} [Nonempty α] (c : config) (n : Nat) (len : Nat) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (ts' : Nat) (tag : Nat) (l : List v) (w : word_loc α) (rest : List (v × word_loc α)) :
     encode_header c (4 * n) len = none ∧
         memory_rel c be ts refs sp st m dm ((v.Block ts' tag l, w) :: rest) ∧ ¬len = 0 ∧ good_dimindex α →
-      ¬(tag = n ∧ LENGTH l = len) := by replayed
+      ¬(tag = n ∧ LENGTH l = len) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ drule memory_rel_Block_IMP
+  \\ fs []
+  \\ rw_ []
+  \\ CCONTR_TAC
+  \\ fs []
+  \\ rw_ []
+  \\ rfs [LENGTH_NIL, PULL_EXISTS])
 
 /- HOL4: s + 2 < d ∧ t < 2 ** (d − (s + 2)) ⇒ 4 * t + 3 < 2 ** (d − s) -/
 theorem header_remainder_bound (s : Nat) (d : Nat) (t : Nat) :
@@ -4104,7 +5022,18 @@ theorem header_remainder_bound (s : Nat) (d : Nat) (t : Nat) :
 
 /- HOL4: 4 * t1 + 3 < p ∧ 4 * t2 + 3 < p ⇒ (l1 * p + 4 * t1 + 3 = l2 * p + 4 * t2 + 3 ⇔ t1 = t2 ∧ l1 = l2) -/
 theorem header_unique (t1 : Nat) (p : Nat) (t2 : Nat) (l1 : Nat) (l2 : Nat) :
-    4 * t1 + 3 < p ∧ 4 * t2 + 3 < p → (l1 * p + 4 * t1 + 3 = l2 * p + 4 * t2 + 3) = (t1 = t2 ∧ l1 = l2) := by replayed
+    4 * t1 + 3 < p ∧ 4 * t2 + 3 < p → (l1 * p + 4 * t1 + 3 = l2 * p + 4 * t2 + 3) = (t1 = t2 ∧ l1 = l2) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ reverse eq_tac
+  >- simp_ []
+  \\ strip_tac
+  \\ hol_have (l1*p+4*t1+3 = l1*p+(4*t1+3)) by_ decide_tac
+  \\ hol_have (l2*p+4*t2+3 = l2*p+(4*t2+3)) by_ decide_tac
+  \\ imp_res_tac arithmetic.DIVMOD_UNIQ
+  \\ fs []
+  \\ hol_have (4*t1+(l1*p+3)=4*t2+(l2*p+3)) by_ decide_tac
+  \\ fs []
+  \\ decide_tac)
 
 /- HOL4: encode_header c t1 l1 = SOME w1 ∧ encode_header c t2 l2 = SOME w2 ∧ c.len_size + 2 < arch_width_bits c.arch_width ⇒
   (w1 = w2 ⇔ t1 = t2 ∧ l1 = l2) -/
@@ -4149,10 +5078,17 @@ theorem low_header_one_six_bits (k : Nat) (b : Nat) :
     6 ≤ k → ∀ (i : Nat), i ≤ 5 → BIT i (2 ^ k + b) = BIT i b := by replayed
 
 /- HOL4: ¬BIT 3 (16 * t + 3) -/
-theorem bit3_16 (t : Nat) : ¬BIT 3 (16 * t + 3) := by replayed
+theorem bit3_16 (t : Nat) : ¬BIT 3 (16 * t + 3) := by
+  hol4 ⟨⟩ (rewrite_tac [bit.BIT_def]
+  \\ with_thm bit.BITS_SUM2 (qspecl_then [3, 3, t, 3] mp_tac)
+  \\ simp_ [])
 
 /- HOL4: 5 ≤ k ⇒ ¬BIT 3 (16 * t + (n * 2 ** k + 3)) -/
-theorem block_header_bit3 (k : Nat) (t : Nat) (n : Nat) : 5 ≤ k → ¬BIT 3 (16 * t + (n * 2 ^ k + 3)) := by replayed
+theorem block_header_bit3 (k : Nat) (t : Nat) (n : Nat) : 5 ≤ k → ¬BIT 3 (16 * t + (n * 2 ^ k + 3)) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (16 * t + (n * 2 ^ k + 3) = n * 2 ^ k + (16 * t + 3)) by_ decide_tac
+  \\ pop_assum rewrite_with
+  \\ fs [low_header_bits, bit3_16])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((RefPtr bl p,v)::vars) ∧ lookup p refs = SOME (ValueArray vals) ∧
   good_dimindex (:α) ⇒
@@ -4185,17 +5121,52 @@ theorem memory_rel_copy_source_IMP {α : Type} [Nonempty α] (c : config) (be : 
   blocks_unique ts (all_vs refs (x::MAP FST vars)) -/
 theorem blocks_unique_Thunk {α : Type} [Nonempty α] (p : Nat) (refs : spt (ref v)) (ev : thunk_mode) (x : v) (ts : Nat) (bl : Prop) (vars : List (v × α)) :
     lookup p refs = some (bvlSem.Thunk ev x) ∧ blocks_unique ts (all_vs refs (v.RefPtr bl p :: MAP Prod.fst vars)) →
-      blocks_unique ts (all_vs refs (x :: MAP Prod.fst vars)) := by replayed
+      blocks_unique ts (all_vs refs (x :: MAP Prod.fst vars)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ imp_res_tac MEM_v_all_vs_split
+  \\ gvs []
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: lookup p refs = SOME (Thunk ev v') ∧ blocks_unique ts (all_vs refs (RefPtr F p::MAP FST vars)) ⇒
   blocks_unique ts (all_vs refs (v'::RefPtr F p::MAP FST vars)) -/
 theorem blocks_unique_Thunk2 {α : Type} [Nonempty α] (p : Nat) (refs : spt (ref v)) (ev : thunk_mode) (v' : v) (ts : Nat) (vars : List (v × α)) :
     lookup p refs = some (bvlSem.Thunk ev v') ∧ blocks_unique ts (all_vs refs (v.RefPtr False p :: MAP Prod.fst vars)) →
-      blocks_unique ts (all_vs refs (v' :: v.RefPtr False p :: MAP Prod.fst vars)) := by replayed
+      blocks_unique ts (all_vs refs (v' :: v.RefPtr False p :: MAP Prod.fst vars)) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ drule_all blocks_unique_Thunk
+  \\ simp_ []
+  \\ simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ imp_res_tac MEM_v_all_vs_split2
+  \\ gvs [v_all_vs_def]
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: good_dimindex (:α) ∧ ¬word_bit 3 header ⇒ header && 60w ≠ 24w ∧ header && 60w ≠ 56w -/
 theorem block_header_not_thunk {α : Type} [Nonempty α] (header : word α) :
-    good_dimindex α ∧ ¬word_bit 3 header → ¬word_and header (n2w 60) = n2w 24 ∧ ¬word_and header (n2w 60) = n2w 56 := by replayed
+    good_dimindex α ∧ ¬word_bit 3 header → ¬word_and header (n2w 60) = n2w 24 ∧ ¬word_and header (n2w 60) = n2w 56 := by
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (3 < dimindex (α)) by_ fs [misc.good_dimindex_def]
+  \\ gvs [word_bit_def]
+  \\ simp_ [fcp.CART_EQ, PULL_EXISTS]
+  \\ qexistsl_tac [3, 3]
+  \\ simp_ [word_and_def, fcp.FCP_BETA, word_index, bit.BIT_def, bit.BITS_THM])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((RefPtr bl p,v)::vars) ∧ lookup p refs = SOME (Thunk ev z) ∧ good_dimindex (:α) ⇒
   ¬bl ∧ ev = Evaluated ∧
@@ -4248,7 +5219,10 @@ theorem memory_rel_Thunk_inlined {α : Type} [Nonempty α] (c : config) (be : Pr
 
 /- HOL4: good_dimindex (:α) ∧ w ≠ v ∧ byte_align w = byte_align v ∧ get_byte w s be = x ⇒ get_byte w (set_byte v b s be) be = x -/
 theorem get_byte_set_byte_alt {α : Type} [Nonempty α] (w : word α) (v : word α) (s : word α) (be : Prop) (x : word (Fin 8)) (b : word (Fin 8)) :
-    good_dimindex α ∧ ¬w = v ∧ byte_align w = byte_align v ∧ get_byte w s be = x → get_byte w (set_byte v b s be) be = x := by replayed
+    good_dimindex α ∧ ¬w = v ∧ byte_align w = byte_align v ∧ get_byte w s be = x → get_byte w (set_byte v b s be) be = x := by
+  hol4 ⟨⟩ (rw_ []
+  \\ rpt_drule misc.get_byte_set_byte_diff
+  \\ fs [])
 
 /- HOL4: ∀zs t.
     i < LENGTH zs ∧ i < 2 ** k ∧ 2 ** k = dimindex (:α) DIV 8 ∧ good_dimindex (:α) ⇒
@@ -4259,7 +5233,17 @@ theorem get_byte_bytes_to_word {α : Type} [Nonempty α] (i : Nat) (k : Nat) (be
 
 /- HOL4: k MOD n = 0 ∧ x MOD n = t ∧ 0 < k ∧ 0 < n ∧ n ≤ k ⇒ x MOD k MOD n = t -/
 theorem MOD_MULT_MOD_LEMMA (k : Nat) (n : Nat) (x : Nat) (t : Nat) :
-    k % n = 0 ∧ x % n = t ∧ 0 < k ∧ 0 < n ∧ n ≤ k → x % k % n = t := by replayed
+    k % n = 0 ∧ x % n = t ∧ 0 < k ∧ 0 < n ∧ n ≤ k → x % k % n = t := by
+  hol4 ⟨⟩ (rw_ []
+  \\ drule DIVISION
+  \\ disch_then (qspecl_then [k] mp_tac)
+  \\ strip_tac
+  \\ qpat_x_assum (_ = _) rewrite_with
+  \\ fs []
+  \\ Cases_on (0 < k / n)
+  \\ fs [MOD_MULT_MOD]
+  \\ fs [DIV_EQ_X]
+  \\ rfs [DIV_EQ_X])
 
 /- HOL4: good_dimindex (:α) ⇒ w2n (a' + byte_align a) MOD (dimindex (:α) DIV 8) = w2n a' MOD (dimindex (:α) DIV 8) -/
 theorem w2n_add_byte_align_lemma {α : Type} [Nonempty α] (a' : word α) (a : word α) :
@@ -4267,7 +5251,11 @@ theorem w2n_add_byte_align_lemma {α : Type} [Nonempty α] (a' : word α) (a : w
 
 /- HOL4: good_dimindex (:α) ⇒ get_byte (a' + byte_align a) w be = get_byte a' w be -/
 theorem get_byte_byte_align {α : Type} [Nonempty α] (a' : word α) (a : word α) (w : word α) (be : Prop) :
-    good_dimindex α → get_byte (word_add a' (byte_align a)) w be = get_byte a' w be := by replayed
+    good_dimindex α → get_byte (word_add a' (byte_align a)) w be = get_byte a' w be := by
+  hol4 ⟨⟩ (fs [get_byte_def]
+  \\ rw_ []
+  \\ rpt AP_TERM_TAC
+  \\ fs [byte_index_def, w2n_add_byte_align_lemma])
 
 /- HOL4: good_dimindex (:α) ∧ a = byte_align a + a' ⇒ get_byte a w be = get_byte a' w be -/
 theorem get_byte_eq {α : Type} [Nonempty α] (a : word α) (a' : word α) (w : word α) (be : Prop) :
@@ -4308,7 +5296,12 @@ theorem heap_in_memory_store_UpdateByte {α : Type} [Nonempty α] (heap : List (
 /- HOL4: a < dimword (:α) ∧ t < 2 ** k ∧ a * 2 ** k + t < dimword (:α) ⇒ n2w (a * 2 ** k + t) ⋙ k = n2w a -/
 theorem word_header_lsr {α : Type} [Nonempty α] (a : Nat) (t : Nat) (k : Nat) :
     a < dimword α ∧ t < (2 : Nat) ^ k ∧ a * (2 : Nat) ^ k + t < dimword α →
-      (word_lsr (n2w (a * (2 : Nat) ^ k + t)) k : word α) = n2w a := by replayed
+      (word_lsr (n2w (a * (2 : Nat) ^ k + t)) k : word α) = n2w a := by
+  hol4 ⟨⟩ (strip_tac
+  \\ rewrite_tac [GSYM w2n_11, w2n_lsr, w2n_n2w]
+  \\ fs [arithmetic.LESS_MOD, arithmetic.ADD_DIV_ADD_DIV, arithmetic.LESS_DIV_EQ_ZERO]
+  \\ once_rewrite_tac [ADD_COMM]
+  \\ simp_ [arithmetic.ADD_DIV_ADD_DIV, arithmetic.LESS_DIV_EQ_ZERO])
 
 /- HOL4: good_dimindex (:α) ∧ arch_width_bits c.arch_width = dimindex (:α) ⇒
   make_byte_header c fl len = (len + 2 ** shift (dimindex (:α))) * 2 ** (dimindex (:α) − c.len_size − shift (dimindex (:α))) + if fl then 7 else 23 -/
@@ -4317,7 +5310,9 @@ theorem byte_header_formula {α : Type} [Nonempty α] (c : config) (fl : Prop) (
       make_byte_header c fl len =
         (len + 2 ^ word_shift (dimindex α)) *
             2 ^ (dimindex α - data_to_word.recordtype.config.seldef.len_size c - word_shift (dimindex α)) +
-          if fl then 7 else 23 := by replayed
+          if fl then 7 else 23 := by
+  hol4 ⟨⟩ (Cases_on (c.arch_width)
+  \\ fs [misc.good_dimindex_def, asm.arch_width_bits_def, backend_common.word_shift_def, make_byte_header_def])
 
 /- HOL4: u ≤ d ⇒ 2 ** d = 2 ** u * 2 ** (d − u) -/
 theorem byte_header_pow_split (u : Nat) (d : Nat) : u ≤ d → 2 ^ d = 2 ^ u * 2 ^ (d - u) := by replayed
@@ -4493,7 +5488,24 @@ theorem memory_rel_RefPtr_T_IMP {α : Type} [Nonempty α] (c : config) (be : Pro
         v = Word w ∧
           fcp_index w 0 ∧
             word_bit 3 x = ¬word_bit 2 x ∧
-              get_real_addr c st w = some a ∧ get_real_simple_addr c st w = some a ∧ m a = Word x ∧ IN a dm := by replayed
+              get_real_addr c st w = some a ∧ get_real_simple_addr c st w = some a ∧ m a = Word x ∧ IN a dm := by
+  hol4 ⟨⟩ (rw_ []
+  \\ drule memory_rel_RefPtr_IMP_lemma
+  \\ rw_ []
+  \\ gvs []
+  \\ Cases_on res
+  \\ gvs []
+  >- (drule_all memory_rel_ValueArray_IMP
+   \\ rw_ []
+   \\ gvs [])
+  >- (drule_all memory_rel_ByteArray_IMP
+   \\ rw_ []
+   \\ gvs [])
+  >- (drule_all memory_rel_Thunk_IMP
+   \\ rw_ []
+   \\ gvs [])
+  \\ drule_all memory_rel_MutBlock_IMP_F
+  \\ fs [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((RefPtr bl p,v)::vars) ∧ good_dimindex (:α) ∧
   (∀t a. lookup p refs ≠ SOME (Thunk t a)) ∧ (∀tg fin l cv rs. lookup p refs ≠ SOME (MutBlock tg fin l cv rs)) ⇒
@@ -4670,7 +5682,8 @@ theorem memory_rel_Number_bignum_IMP {α β : Type} [Nonempty α] [Nonempty β] 
                         ¬word_and x (n2w (8 : Nat)) = n2w (0 : Nat) ∧
                           IN (word_add a bytes_in_word) dm ∧
                             m (word_add a bytes_in_word) = Word (n2w (Num (ABS i))) ∧
-                              (word_and x (n2w (16 : Nat)) = n2w (0 : Nat)) = (int_of_num (0 : Nat) ≤ i) := by replayed
+                              (word_and x (n2w (16 : Nat)) = n2w (0 : Nat)) = (int_of_num (0 : Nat) ≤ i) := by
+  hol4 ⟨⟩ (metis_tac [memory_rel_Number_bignum_IMP_ALT])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((Word64 w64,v)::vars) ∧ good_dimindex (:α) ⇒
   ∃ptr x w.
@@ -4734,7 +5747,17 @@ theorem memory_rel_Number_LESS {α : Type} [Nonempty α] (c : config) (be : Prop
 theorem memory_rel_Number_LESS_EQ {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (i1 : Int) (w1 : word_loc α) (i2 : Int) (w2 : word_loc α) (vars : List (v × word_loc α)) :
     memory_rel c be ts refs sp st m dm ((v.Number i1, w1) :: (v.Number i2, w2) :: vars) ∧
         small_int (dimindex α) i1 ∧ small_int (dimindex α) i2 ∧ good_dimindex α →
-      ∃ v1 v2, w1 = Word v1 ∧ w2 = Word v2 ∧ word_le v1 v2 = (i1 ≤ i2) := by replayed
+      ∃ v1 v2, w1 = Word v1 ∧ w2 = Word v2 ∧ word_le v1 v2 = (i1 ≤ i2) := by
+  hol4 ⟨⟩ (rw_ []
+  \\ drule memory_rel_Number_LESS
+  \\ fs []
+  \\ rw_ []
+  \\ fs []
+  \\ drule memory_rel_Number_EQ
+  \\ fs []
+  \\ rw_ []
+  \\ fs []
+  \\ fs [WORD_LESS_OR_EQ, integer.INT_LE_LT])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((Number i1,Word w)::vars) ∧ good_dimindex (:α) ∧ small_int (dimindex (:α)) i1 ⇒
   (word_msb w ⇔ i1 < 0) -/
@@ -4779,11 +5802,25 @@ theorem memory_rel_Boolv_F {α : Type} [Nonempty α] (c : config) (be : Prop) (t
   memory_rel c be ts refs sp st m dm ((Boolv b,v)::vars) -/
 theorem memory_rel_Boolv {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (vars : List (v × word_loc α)) (b : Prop) (v : word_loc α) :
     memory_rel c be ts refs sp st m dm vars ∧ good_dimindex α ∧ (b → v = Word (n2w 2)) ∧ (¬b → v = Word (n2w 0)) →
-      memory_rel c be ts refs sp st m dm ((Boolv b, v) :: vars) := by replayed
+      memory_rel c be ts refs sp st m dm ((Boolv b, v) :: vars) := by
+  hol4 ⟨⟩ (rw_ []
+  \\ Cases_on b
+  \\ gvs []
+  >- (irule memory_rel_Boolv_T
+   \\ gvs [])
+  >- (irule memory_rel_Boolv_F
+   \\ gvs []))
 
 /- HOL4: word_ml_inv (heap,be,a,sp,sp1,gens) limit ts c refs stack ⇒ sp ≤ limit -/
 theorem word_ml_inv_SP_LIMIT {α : Type} [Nonempty α] (heap : List (heap_element (word_loc α) (tag × List (word_loc α)))) (be : Prop) (a : Nat) (sp : Nat) (sp1 : Nat) (gens : gen_state) (limit : Nat) (ts : Nat) (c : config) (refs : spt (ref v)) (stack : List (v × word_loc α)) :
-    word_ml_inv (heap, be, a, sp, sp1, gens) limit ts c refs stack → sp ≤ limit := by replayed
+    word_ml_inv (heap, be, a, sp, sp1, gens) limit ts c refs stack → sp ≤ limit := by
+  hol4 ⟨⟩ (rw_ []
+  \\ Cases_on (sp = 0)
+  \\ fs [word_ml_inv_def, abs_ml_inv_def, heap_ok_def, unused_space_inv_def]
+  \\ imp_res_tac heap_lookup_SPLIT
+  \\ rw_ []
+  \\ fs [heap_length_APPEND, heap_length_def, el_length_def]
+  \\ decide_tac)
 
 /- HOL4: small_int (dimindex (:α)) i ∧ good_dimindex (:α) ⇒ w2i (i2w (2 * i)) = 2 * i -/
 theorem small_int_w2i_i2w {α : Type} [Nonempty α] (i : Int) :
@@ -4818,6 +5855,7 @@ theorem exists_num (i : Int) : (¬i < int_of_num 0) = ∃ n, i = int_of_num n :=
 /- HOL4: good_dimindex (:α) ⇒ small_int (dimindex (:α)) (&w2n w) -/
 theorem small_int_w2n {α : Type} [Nonempty α] (w : word (Fin 8)) :
     good_dimindex α → small_int (dimindex α) (int_of_num (w2n w)) := by replayed
+attribute [hol_ss] small_int_w2n
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((Number (&w2n i),Word wi)::(Number (&w2n j),Word wj)::vars) ∧ good_dimindex (:α) ⇒
   memory_rel c be ts refs sp st m dm ((Number (&w2n (i && j)),Word (wi && wj))::vars) -/
@@ -4854,11 +5892,20 @@ theorem memory_rel_Number_IMP_Word_2 {α : Type} [Nonempty α] (c : config) (be 
 
 /- HOL4: memory_rel c be ts refs sp st m dm vars ⇒ memory_rel c be ts refs 0 st m dm vars -/
 theorem memory_rel_zero_space {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (vars : List (v × word_loc α)) :
-    memory_rel c be ts refs sp st m dm vars → memory_rel c be ts refs 0 st m dm vars := by replayed
+    memory_rel c be ts refs sp st m dm vars → memory_rel c be ts refs 0 st m dm vars := by
+  hol4 ⟨⟩ (fs [memory_rel_def, heap_in_memory_store_def]
+  \\ rw_ []
+  \\ fs []
+  \\ rpt (asm_exists_tac
+   \\ fs [])
+  \\ metis_tac [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm vars ∧ sp' ≤ sp ⇒ memory_rel c be ts refs sp' st m dm vars -/
 theorem memory_rel_less_space {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (vars : List (v × word_loc α)) (sp' : Nat) :
-    memory_rel c be ts refs sp st m dm vars ∧ sp' ≤ sp → memory_rel c be ts refs sp' st m dm vars := by replayed
+    memory_rel c be ts refs sp st m dm vars ∧ sp' ≤ sp → memory_rel c be ts refs sp' st m dm vars := by
+  hol4 ⟨⟩ (rw_ [memory_rel_def]
+  \\ asm_exists_tac
+  \\ simp_ [])
 
 /- HOL4: i < dimindex (:α) ⇒ (all_ones e b ' i ⇔ b ≤ i ∧ i < e) -/
 theorem all_ones_bit {α : Type} [Nonempty α] (i : Nat) (e : Nat) (b : Nat) :
@@ -4870,7 +5917,10 @@ theorem maxout_bits_bit {α : Type} [Nonempty α] (n : Nat) (l : Nat) (b : Nat) 
 
 /- HOL4: i < dimindex (:α) ∧ maxout_bits tag k n ' i ⇒ i < n + k -/
 theorem maxout_bits_IMP {α : Type} [Nonempty α] (i : Nat) (tag : Nat) (k : Nat) (n : Nat) :
-    i < dimindex α ∧ fcp_index (maxout_bits tag k n : word α) i → i < n + k := by replayed
+    i < dimindex α ∧ fcp_index (maxout_bits tag k n : word α) i → i < n + k := by
+  hol4 ⟨⟩ (rw_ []
+  \\ imp_res_tac maxout_bits_bit
+  \\ fs [])
 
 /- HOL4: make_cons_ptr conf f tag len = Word (f ≪ (shift_length conf − shift (dimindex (:α))) ‖ 1w ‖ ptr_bits conf tag len) -/
 theorem make_cons_ptr_thm {α : Type} [Nonempty α] (conf : config) (f : word α) (tag : Nat) (len : Nat) :
@@ -5047,11 +6097,22 @@ theorem not_all_distinct_map_snd {β α : Type} [Nonempty β] [Nonempty α] (xs 
       ∃ xs1 xs2 xs3 x y1 y2, xs = APPEND (APPEND (APPEND (APPEND xs1 [(y1, x)]) xs2) [(y2, x)]) xs3 := by replayed
 
 /- HOL4: x ∈ all_vs refs (x::xs) -/
-theorem IN_all_vs_HD (x : v) (refs : spt (ref v)) (xs : List v) : IN x (all_vs refs (x :: xs)) := by replayed
+theorem IN_all_vs_HD (x : v) (refs : spt (ref v)) (xs : List v) : IN x (all_vs refs (x :: xs)) := by
+  hol4 ⟨⟩ (Cases_on x
+  \\ gvs [all_vs_def, v_all_vs_def])
 
 /- HOL4: x ∈ all_vs refs xs ⇒ x ∈ all_vs refs (y::xs) -/
 theorem IN_all_vs_TL (x : v) (refs : spt (ref v)) (xs : List v) (y : v) :
-    IN x (all_vs refs xs) → IN x (all_vs refs (y :: xs)) := by replayed
+    IN x (all_vs refs xs) → IN x (all_vs refs (y :: xs)) := by
+  hol4 ⟨⟩ (gvs [all_vs_def, v_all_vs_def]
+  \\ rw_ []
+  \\ gvs []
+  >- metis_tac []
+  >- metis_tac []
+  >- metis_tac []
+  \\ rpt disj2_tac
+  \\ Cases_on y
+  \\ gvs [all_vs_def, v_all_vs_def])
 
 /- HOL4: w2 ⋙ n = 0w ⇒ (w1 ‖ w2) ⋙ n = w1 ⋙ n -/
 theorem get_lowerbits_shift_length {α : Type} [Nonempty α] (w2 : word α) (n : Nat) (w1 : word α) :
@@ -5148,7 +6209,8 @@ theorem memory_rel_limit {α β γ : Type} [Nonempty α] [Nonempty β] [Nonempty
 theorem memory_rel_ptr_eq {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (v1 : v) (x1 : word_loc α) (v2 : v) (vars : List (v × word_loc α)) (result : Int) :
     memory_rel c be ts refs sp st m dm ((v1, x1) :: (v2, x1) :: vars) ∧
         do_cmp refs v1 v2 = Cmp_val result ∧ good_dimindex α →
-      result = int_of_num 0 := by replayed
+      result = int_of_num 0 := by
+  hol4 ⟨⟩ (metis_tac [memory_rel_pointer_eq])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((Block ts1 t1 v1,Word w1)::(Block ts2 t2 v2,Word w2)::vars) ∧ good_dimindex (:α) ∧ w1 ≠ w2 ∧ ¬word_bit 0 w1 ⇒
   LENGTH v1 ≠ LENGTH v2 ∨ t1 ≠ t2 -/
@@ -5195,7 +6257,10 @@ theorem memory_rel_simple_eq {α : Type} [Nonempty α] (c : config) (be : Prop) 
 
 /- HOL4: ∀ck l x. fix_clock ck l x = SOME (w,l1,ck1) ⇒ ck1 ≤ ck ∧ l1 ≤ l -/
 theorem fix_clock_IMP {α : Type} [Nonempty α] (w : α) (l1 : Nat) (ck1 : Nat) (ck : Nat) (l : Nat) (x : Option (α × Nat × Nat)) :
-    fix_clock ck l x = some (w, l1, ck1) → ck1 ≤ ck ∧ l1 ≤ l := by replayed
+    fix_clock ck l x = some (w, l1, ck1) → ck1 ≤ ck ∧ l1 ≤ l := by
+  hol4 ⟨ck l x⟩ (recInduct fix_clock_ind
+  \\ fs [fix_clock_def]
+  \\ rw_ [])
 
 /- HOL4: ∀k a1 a2 r1 r2 dm m be d vals1 vals2.
     (∀i. i < LENGTH vals1 ⇒ mem_load_byte_aux m dm be (a1 + n2w i) = SOME vals1❲i❳) ∧
@@ -5234,7 +6299,11 @@ theorem compare_same (x : char) (xs : List char) (ys : List char) :
 
 /- HOL4: str_cmp b cmp (implode (STRING x xs)) (implode (STRING x ys)) ⇔ str_cmp b cmp (implode xs) (implode ys) -/
 theorem str_cmp_cons (b : Prop) (cmp : opb) (x : char) (xs : List char) (ys : List char) :
-    str_cmp b cmp (implode (x :: xs)) (implode (x :: ys)) = str_cmp b cmp (implode xs) (implode ys) := by replayed
+    str_cmp b cmp (implode (x :: xs)) (implode (x :: ys)) = str_cmp b cmp (implode xs) (implode ys) := by
+  hol4 ⟨⟩ (Cases_on b
+  \\ Cases_on cmp
+  \\ gvs [semanticPrimitives.str_cmp_def, mlstring.fast_lt_def, mlstring.fast_gt_def, mlstring.fast_le_def, mlstring.fast_ge_def, mlstring.mlstring_lt_def, mlstring.mlstring_gt_def, mlstring.mlstring_le_def, mlstring.mlstring_ge_def]
+  \\ simp_ [compare_same, GREATER_DEF, GREATER_EQ])
 
 /- HOL4: ∀vals1 vals2.
     LENGTH vals1 = LENGTH vals2 ∧ good_dimindex (:α) ⇒
@@ -5250,7 +6319,8 @@ theorem find_diff_str_cmp_thm1 {α : Type} [Nonempty α] (l : Nat) (cmp : opb) (
               semanticPrimitives.num_cmp cmp (w2n r1) (w2n r2) := by replayed
 
 /- HOL4: MIN (SUC m) (SUC n) = SUC (MIN m n) -/
-theorem MIN_SUC_SUC (m : Nat) (n : Nat) : MIN (Nat.succ m) (Nat.succ n) = Nat.succ (MIN m n) := by replayed
+theorem MIN_SUC_SUC (m : Nat) (n : Nat) : MIN (Nat.succ m) (Nat.succ n) = Nat.succ (MIN m n) := by
+  hol4 ⟨⟩ (rw_ [MIN_DEF])
 
 /- HOL4: ∀k vals1 vals2 l1 l2.
     Abbrev (l1 = LENGTH vals1 + 2 ** shift (dimindex (:α))) ∧ Abbrev (l2 = LENGTH vals2 + 2 ** shift (dimindex (:α))) ∧
@@ -5299,7 +6369,9 @@ theorem memory_rel_str_cmp {α β γ : Type} [Nonempty α] [Nonempty β] [Nonemp
 
 /- HOL4: memory_rel c be ts refs sp st m dm vars ⇒ (c.be ⇔ be) -/
 theorem memory_rel_be {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (vars : List (v × word_loc α)) :
-    memory_rel c be ts refs sp st m dm vars → data_to_word.recordtype.config.seldef.be c = be := by replayed
+    memory_rel c be ts refs sp st m dm vars → data_to_word.recordtype.config.seldef.be c = be := by
+  hol4 ⟨⟩ (strip_tac
+  \\ gvs [memory_rel_def, word_ml_inv_def, abs_ml_inv_def, bc_stack_ref_inv_def, be_ok_def])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((Number i1,Word w1)::(Number i2,Word w2)::vars) ∧ good_dimindex (:α) ⇒
   word_num_cmp c st dm m w1 w2 = SOME (word_cmp_res i1 i2) -/
@@ -5309,7 +6381,9 @@ theorem memory_rel_Number_word_num_cmp {α : Type} [Nonempty α] (c : config) (b
 
 /- HOL4: word_cmp_res (compare_int i j) 0 = word_cmp_res i j -/
 theorem word_cmp_res_compare_int {α : Type} [Nonempty α] (i : Int) (j : Int) :
-    (word_cmp_res (compare_int i j) (int_of_num 0) : word α) = word_cmp_res i j := by replayed
+    (word_cmp_res (compare_int i j) (int_of_num 0) : word α) = word_cmp_res i j := by
+  hol4 ⟨⟩ (rw_ [word_cmp_res_def, semanticPrimitives.compare_int_def]
+  \\ decide_tac)
 
 /- HOL4: (∀c st dm m l ck w1 w2 x0 l1 ck1. word_eq c st dm m l ck w1 w2 = SOME (x0,l1,ck1) ⇒ l1 ≤ l ∧ ck1 ≤ ck) ∧
   ∀c st dm m l ck w a1 a2 x0 l1 ck1. word_eq_list c st dm m l ck w a1 a2 = SOME (x0,l1,ck1) ⇒ l1 ≤ l ∧ ck1 ≤ ck -/
@@ -5321,7 +6395,15 @@ theorem word_eq_LESS_EQ {α : Type} [Nonempty α] :
 
 /- HOL4: fix_clock ck l (word_eq c st dm m l ck w1 w2) = word_eq c st dm m l ck w1 w2 -/
 theorem fix_clock_word_eq {α : Type} [Nonempty α] (ck : Nat) (l : Nat) (c : config) (st : fmap store_name (word_loc α)) (dm : word α → Prop) (m : word α → word_loc α) (w1 : word α) (w2 : word α) :
-    fix_clock ck l (word_eq c st dm m l ck w1 w2) = word_eq c st dm m l ck w1 w2 := by replayed
+    fix_clock ck l (word_eq c st dm m l ck w1 w2) = word_eq c st dm m l ck w1 w2 := by
+  hol4 ⟨⟩ (Cases_on (word_eq c st dm m l ck w1 w2)
+  \\ fs [fix_clock_def]
+  \\ PairCases_on x
+  \\ fs []
+  \\ fs [fix_clock_def]
+  \\ rw_ []
+  \\ imp_res_tac word_eq_LESS_EQ
+  \\ fs [])
 
 /- HOL4: (∀w2 w1 st m l dm ck c.
      word_eq c st dm m l ck w1 w2 =
@@ -5612,6 +6694,7 @@ theorem word_eq_ind {α : Type} [Nonempty α] (P0 : config → fmap store_name (
 /- HOL4: good_dimindex (:α) ⇒ (12w && x1 = 0w ⇔ ¬word_bit 2 x1 ∧ ¬word_bit 3 x1) -/
 theorem bit_pattern_1100 {α : Type} [Nonempty α] (x1 : word α) :
     good_dimindex α → (word_and (n2w 12) x1 = n2w 0) = (¬word_bit 2 x1 ∧ ¬word_bit 3 x1) := by replayed
+attribute [hol_ss] bit_pattern_1100
 
 /- HOL4: (∀c st dm m l ck a1 a2 res l' ck1 n.
      word_eq c st dm m l ck a1 a2 = SOME (res,l',ck1) ⇒ word_eq c st dm m l (ck + n) a1 a2 = SOME (res,l',ck1 + n)) ∧
@@ -5734,7 +6817,8 @@ theorem MIN_ADD (a : Nat) (b : Nat) (c : Nat) : MIN a b + c = MIN (a + c) (b + c
   split <;> split <;> omega
 
 /- HOL4: MIN a b − c = MIN (a − c) (b − c) -/
-theorem MIN_SUB (a : Nat) (b : Nat) (c : Nat) : MIN a b - c = MIN (a - c) (b - c) := by replayed
+theorem MIN_SUB (a : Nat) (b : Nat) (c : Nat) : MIN a b - c = MIN (a - c) (b - c) := by
+  hol4 ⟨⟩ (rw_ [MIN_DEF])
 
 /- HOL4: MAX a b + c = MAX (a + c) (b + c) -/
 theorem MAX_ADD (a : Nat) (b : Nat) (c : Nat) : MAX a b + c = MAX (a + c) (b + c) := by
@@ -5742,7 +6826,8 @@ theorem MAX_ADD (a : Nat) (b : Nat) (c : Nat) : MAX a b + c = MAX (a + c) (b + c
   split <;> split <;> omega
 
 /- HOL4: MAX a b − c = MAX (a − c) (b − c) -/
-theorem MAX_SUB (a : Nat) (b : Nat) (c : Nat) : MAX a b - c = MAX (a - c) (b - c) := by replayed
+theorem MAX_SUB (a : Nat) (b : Nat) (c : Nat) : MAX a b - c = MAX (a - c) (b - c) := by
+  hol4 ⟨⟩ (rw_ [MAX_DEF])
 
 /- HOL4: (∀refs v1 v2 b. do_cmp refs v1 v2 = Cmp_val b ⇔ ∃n. vb_cmp_size refs v1 v2 = SOME (n,b)) ∧
   ∀refs v1 v2 b. do_cmp_list refs v1 v2 = Cmp_val b ⇔ ∃n. vb_cmp_size_list refs v1 v2 = SOME (n,b) -/
@@ -5754,18 +6839,24 @@ theorem do_cmp_IFF_vb_cmp_size {α : Type} [Nonempty α] :
 
 /- HOL4: do_cmp refs v1 v2 = Cmp_val b ⇒ ∃n. vb_cmp_size refs v1 v2 = SOME (n,b) -/
 theorem do_cmp_IMP_vb_cmp_size {α : Type} [Nonempty α] (refs : spt (ref α)) (v1 : v) (v2 : v) (b : Int) :
-    do_cmp refs v1 v2 = Cmp_val b → ∃ n, vb_cmp_size refs v1 v2 = some (n, b) := by replayed
+    do_cmp refs v1 v2 = Cmp_val b → ∃ n, vb_cmp_size refs v1 v2 = some (n, b) := by
+  hol4 ⟨⟩ (simp_ [do_cmp_IFF_vb_cmp_size])
 
 /- HOL4: vb_cmp_size refs v1 v2 = SOME (n,b) ⇒ do_cmp refs v1 v2 = Cmp_val b -/
 theorem vb_cmp_size_IMP_do_cmp {α : Type} [Nonempty α] (refs : spt (ref α)) (v1 : v) (v2 : v) (n : Nat) (b : Int) :
-    vb_cmp_size refs v1 v2 = some (n, b) → do_cmp refs v1 v2 = Cmp_val b := by replayed
+    vb_cmp_size refs v1 v2 = some (n, b) → do_cmp refs v1 v2 = Cmp_val b := by
+  hol4 ⟨⟩ (metis_tac [do_cmp_IFF_vb_cmp_size])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((v1,x1)::(v2,x1)::vars) ∧ vb_cmp_size refs v1 v2 = SOME (n,b) ∧ good_dimindex (:α) ⇒
   b = 0 -/
 theorem memory_rel_ptr_vb_eq {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (v1 : v) (x1 : word_loc α) (v2 : v) (vars : List (v × word_loc α)) (n : Nat) (b : Int) :
     memory_rel c be ts refs sp st m dm ((v1, x1) :: (v2, x1) :: vars) ∧
         vb_cmp_size refs v1 v2 = some (n, b) ∧ good_dimindex α →
-      b = int_of_num 0 := by replayed
+      b = int_of_num 0 := by
+  hol4 ⟨⟩ (rw_ []
+  \\ (drule vb_cmp_size_IMP_do_cmp \\ disch_then assume_tac)
+  \\ drule_all memory_rel_ptr_eq
+  \\ gvs [])
 
 /- HOL4: good_dimindex (:α) ∧ tag < dimword (:α) DIV 4 ⇒ w2i (n2w (2 * tag)) = 2 * &tag ∧ w2n (n2w (2 * tag) ⋙ 1) = tag -/
 theorem small_tag_decode {α : Type} [Nonempty α] (tag : Nat) :
@@ -5813,7 +6904,9 @@ theorem memory_rel_do_cmp_Word {α : Type} [Nonempty α] (c : config) (be : Prop
 
 /- HOL4: good_dimindex (:α) ⇒ (word_cmp_res i j = 1w ⇔ i = j) -/
 theorem word_cmp_res_eq_one {α : Type} [Nonempty α] (i : Int) (j : Int) :
-    good_dimindex α → ((word_cmp_res i j : word α) = n2w 1) = (i = j) := by replayed
+    good_dimindex α → ((word_cmp_res i j : word α) = n2w 1) = (i = j) := by
+  hol4 ⟨⟩ (rw_ [word_cmp_res_def]
+  \\ gvs [misc.good_dimindex_def, dimword_def])
 
 /- HOL4: dimindex (:α) = 32 ⇒
   ∀left right.
@@ -5873,7 +6966,18 @@ theorem word_eq_thm {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat
         do_cmp refs v1 v2 = Cmp_val b ∧ good_dimindex α →
       ∃ res l1 ck1,
         word_eq c st dm m (MustTerminate_limit α - 1) (MIN (vs_depth v1) (vs_depth v2)) w1 w2 = some (res, l1, ck1) ∧
-          res = word_cmp_res b (int_of_num 0) := by replayed
+          res = word_cmp_res b (int_of_num 0) := by
+  hol4 ⟨⟩ (rw_ []
+  \\ drule do_cmp_IMP_vb_cmp_size
+  \\ strip_tac
+  \\ imp_res_tac memory_rel_limit
+  \\ drule word_eq_thm0
+  \\ fs []
+  \\ disch_then (qspecl_then [MustTerminate_limit (α) - 1] mp_tac)
+  \\ impl_tac
+  >- gvs [dimword_def, misc.good_dimindex_def]
+  \\ strip_tac
+  \\ rw_ [])
 
 /- HOL4: (∀v. vs_depth v ≤ v_depth v) ∧ ∀vs. vs_depth_list vs ≤ (if NULL vs then 0 else 1) + MAX_LIST (MAP v_depth vs) -/
 theorem vs_depth_le_v_depth :
@@ -5890,7 +6994,27 @@ theorem memory_rel_v_depth_limit {α : Type} [Nonempty α] (c : config) (be : Pr
 theorem word_ptr_eq_thm {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (v1 : v) (w1 : word α) (v2 : v) (w2 : word α) (vars : List (v × word_loc α)) (b : Int) :
     memory_rel c be ts refs sp st m dm ((v1, Word w1) :: (v2, Word w2) :: vars) ∧
         do_cmp refs v1 v2 = Cmp_val b ∧ good_dimindex α →
-      word_ptr_eq c m dm st w1 w2 = (b = int_of_num 0) := by replayed
+      word_ptr_eq c m dm st w1 w2 = (b = int_of_num 0) := by
+  hol4 ⟨⟩ (rw_ []
+  \\ drule_all word_eq_thm
+  \\ disch_then (choose res (choose l1 (choose ck1 assume_tac)))
+  \\ hol_have (v_depth v1 ≤ dimword (α)) by_ (drule_all memory_rel_v_depth_limit
+   \\ simp_ [])
+  \\ hol_have (vs_depth v1 ≤ dimword (α)) by_ (irule LESS_EQ_TRANS
+   \\ qexists_tac (v_depth v1)
+   \\ simp_ [vs_depth_le_v_depth])
+  \\ hol_have (MIN (vs_depth v1) (vs_depth v2) ≤ MustTerminate_limit (α)) by_ (rw_ [MIN_DEF, MustTerminate_limit_def]
+   \\ decide_tac)
+  \\ drule word_eq_add_clock
+  \\ disch_then (qspecl_then [MustTerminate_limit (α) - MIN (vs_depth v1) (vs_depth v2)] assume_tac)
+  \\ hol_have (word_eq c st dm m (MustTerminate_limit (α) - 1) (MustTerminate_limit (α)) w1 w2 = some (res,l1,ck1 + (MustTerminate_limit (α) - MIN (vs_depth v1) (vs_depth v2)))) by_ (hol_have (MIN (vs_depth v1) (vs_depth v2) + (MustTerminate_limit (α) - MIN (vs_depth v1) (vs_depth v2)) = MustTerminate_limit (α)) by_ simp_ []
+   \\ fs [])
+  \\ hol_have (w1 = w2 → b = 0) by_ (strip_tac
+   \\ gvs []
+   \\ drule_all memory_rel_ptr_eq
+   \\ simp_ [])
+  \\ simp_ [word_ptr_eq_def, word_cmp_res_eq_one]
+  \\ metis_tac [])
 
 /- HOL4: ∀xs ys a ff. (word_list a (MAP Word xs) * ff) (fun2set (m,dm)) ∧ LENGTH xs = LENGTH ys ⇒ word_mem_eq a ys dm m = SOME (xs = ys) -/
 theorem word_mem_eq_thm {β α : Type} [Nonempty β] [Nonempty α] (m : word β → word_loc α) (dm : word β → Prop) (xs : List (word α)) (ys : List (word α)) (a : word β) (ff : (word β × word_loc α → Prop) → Prop) :
@@ -5955,7 +7079,12 @@ theorem make_byte_header_word_eq {α : Type} [Nonempty α] (m : Nat) (c : config
                       data_to_word.recordtype.config.seldef.len_size c ∧
                   arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c) = dimindex α ∧
                     data_to_word.recordtype.config.seldef.len_size c + (9 : Nat) < dimindex α →
-      ((n2w (make_byte_header c True m) : word α) = n2w (make_byte_header c True n)) = (m = n) := by replayed
+      ((n2w (make_byte_header c True m) : word α) = n2w (make_byte_header c True n)) = (m = n) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ irule byte_header_word_eq
+  \\ fs [misc.good_dimindex_def, backend_common.word_shift_def, byte_len_def]
+  \\ fs [ADD_DIV_EQ, DIV_LT_X, EXP_ADD]
+  \\ decide_tac)
 
 /- HOL4: dimindex (:α) = dimindex (:β) ⇒ i2w (w2i w) = w2w w -/
 theorem i2w_w2i_same_width {β α : Type} [Nonempty β] [Nonempty α] (w : word β) :
@@ -5974,7 +7103,16 @@ theorem w2w_bytes_to_word_same_width {β α : Type} [Nonempty β] [Nonempty α] 
 theorem write_bytes_zeros {α : Type} [Nonempty α] (c : config) (bs : List (word (Fin 8))) (n : Nat) :
     arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c) = dimindex α →
       (MAP i2w (data_to_word.write_bytes c bs (REPLICATE n (int_of_num 0))) : List (word α)) =
-        write_bytes bs (REPLICATE n (n2w 0)) (data_to_word.recordtype.config.seldef.be c) := by replayed
+        write_bytes bs (REPLICATE n (n2w 0)) (data_to_word.recordtype.config.seldef.be c) := by
+  hol4 ⟨⟩ (revert_var bs
+  \\ Induct_on n
+  \\ simp_ [data_to_word.write_bytes_def, write_bytes_def, REPLICATE]
+  \\ rw_ []
+  \\ Cases_on (c.arch_width)
+  \\ gvs [asm.arch_width_bits_def, asm.arch_bytes_def]
+  \\ simp_ [data_to_word.write_bytes_def, write_bytes_def, REPLICATE, i2w_w2i_same_width, w2w_bytes_to_word_same_width, w2w_0, integer_word.i2w_0]
+  \\ qpat_x_assum (_ = dimindex (α)) (gsym assume_tac)
+  \\ fs [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((RefPtr bl i,v)::vars) ∧ lookup i refs = SOME (ByteArray T other) ∧
   good_dimindex (:α) ⇒
@@ -5996,7 +7134,8 @@ theorem memory_rel_String_const_test {α : Type} [Nonempty α] (c : config) (be 
               v = Word w ∧ get_real_addr c st w = some a ∧ word_mem_eq a (MAP (i2w ∘ Prod.snd) res) dm m = some (s = t) := by replayed
 
 /- HOL4: 1w && w = 0w ⇔ ¬word_bit 0 w -/
-theorem word_1_and_eq_0 {α : Type} [Nonempty α] (w : word α) : (word_and (n2w 1) w = n2w 0) = ¬word_bit 0 w := by replayed
+theorem word_1_and_eq_0 {α : Type} [Nonempty α] (w : word α) : (word_and (n2w 1) w = n2w 0) = ¬word_bit 0 w := by
+  hol4 ⟨⟩ (fs [word_bit_test])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((Number i1,Word w1)::(Number i2,Word w2)::vars) ∧ good_dimindex (:α) ⇒
   (let
@@ -6161,7 +7300,10 @@ theorem copy_array_NONE_IMP {α : Type} [Nonempty α] (xs : List (word α)) (ys 
 
 /- HOL4: good_dimindex (:α) ⇒ word_copy_bwd be 0w a1 a2 m dm = SOME m -/
 theorem word_copy_bwd_0 {α : Type} [Nonempty α] (be : Prop) (a1 : word α) (a2 : word α) (m : word α → word_loc α) (dm : word α → Prop) :
-    good_dimindex α → word_copy_bwd be (n2w 0) a1 a2 m dm = some m := by replayed
+    good_dimindex α → word_copy_bwd be (n2w 0) a1 a2 m dm = some m := by
+  hol4 ⟨⟩ (rw_ [misc.good_dimindex_def]
+  \\ once_rewrite_tac [word_copy_bwd_def]
+  \\ fs [dimword_def, WORD_LO])
 
 /- HOL4: ∀n xp yp xs ys ys1 m.
     memory_rel c be ts refs sp st m dm ((RefPtr bl1 p1,v1)::(RefPtr bl2 p2,v2)::vars) ∧
@@ -6209,7 +7351,8 @@ theorem word_copy_array_alias_thm {α : Type} [Nonempty α] (c : config) (be : P
                 ((v.RefPtr bl p2, v2) :: vars) := by replayed
 
 /- HOL4: word_of_byte 0w = 0w -/
-theorem word_of_byte_0 {α : Type} [Nonempty α] : (word_of_byte (n2w 0) : word α) = n2w 0 := by replayed
+theorem word_of_byte_0 {α : Type} [Nonempty α] : (word_of_byte (n2w 0) : word α) = n2w 0 := by
+  hol4 ⟨⟩ (rw_ [word_of_byte_def])
 
 /- HOL4: ∀nb a. last_bytes nb 0w a 0w be = 0w -/
 theorem last_bytes_0 {α : Type} [Nonempty α] (be : Prop) (nb : Nat) (a : word α) :
@@ -6217,7 +7360,12 @@ theorem last_bytes_0 {α : Type} [Nonempty α] (be : Prop) (nb : Nat) (a : word 
 
 /- HOL4: ∀n a. (REPLICATE n x)❲a ↦ x❳ = REPLICATE n x -/
 theorem LUPDATE_REPLICATE {α : Type} [Nonempty α] (x : α) (n : Nat) (a : Nat) :
-    LUPDATE x a (REPLICATE n x) = REPLICATE n x := by replayed
+    LUPDATE x a (REPLICATE n x) = REPLICATE n x := by
+  hol4 ⟨n a⟩ (Induct
+  \\ rewrite_tac [REPLICATE, LUPDATE_def]
+  \\ Cases
+  \\ simp_ [REPLICATE, LUPDATE_def])
+attribute [hol_ss] LUPDATE_REPLICATE
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((RefPtr bl p1,v1)::vars) ∧ new ∉ domain refs ∧
   lookup p1 refs = SOME (ByteArray fl_xs xs) ∧ copy_array (xs,&xp) (&n) NONE = SOME ys ∧
@@ -6264,7 +7412,14 @@ theorem memory_rel_copy_array_NONE {α β : Type} [Nonempty α] [Nonempty β] (c
 
 /- HOL4: ∀ls a m x. isWord (m x) ⇒ isWord (write_bytearray a ls m dm be x) -/
 theorem write_bytearray_isWord {α : Type} [Nonempty α] (dm : word α → Prop) (be : Prop) (ls : List (word (Fin 8))) (a : word α) (m : word α → word_loc α) (x : word α) :
-    isWord (m x) → isWord (write_bytearray a ls m dm be x) := by replayed
+    isWord (m x) → isWord (write_bytearray a ls m dm be x) := by
+  hol4 ⟨ls a m x⟩ (Induct
+  \\ rw_ [wordSem.write_bytearray_def]
+  \\ rw_ [wordSem.mem_store_byte_aux_def]
+  \\ every_case_tac
+  \\ fs []
+  \\ simp_ [APPLY_UPDATE_THM]
+  \\ rw_ [isWord_def])
 
 /- HOL4: ∀xs ys a m dm be.
     (∀i. i < LENGTH xs + LENGTH ys ⇒ ∃b. mem_load_byte_aux m dm be (a + n2w i) = SOME b) ⇒
@@ -6315,7 +7470,9 @@ theorem get_lowerbits_ptrbits {α : Type} [Nonempty α] (c : config) (x : Nat) (
 
 /- HOL4: ∀xs ptr. xs ≠ [] ⇒ LENGTH (append_writes c ptr hdr xs l) = 3 * LENGTH xs -/
 theorem append_writes_LENGTH {α : Type} [Nonempty α] (c : config) (hdr : word α) (l : word_loc α) (xs : List (word_loc α)) (ptr : word α) :
-    ¬xs = [] → LENGTH (append_writes c ptr hdr xs l) = 3 * LENGTH xs := by replayed
+    ¬xs = [] → LENGTH (append_writes c ptr hdr xs l) = 3 * LENGTH xs := by
+  hol4 ⟨xs ptr⟩ (Induct
+  \\ rw_ [append_writes_def])
 
 /- HOL4: ptr_bits c tag len ‖ 1w = ptr_bits c tag len + 1w -/
 theorem ptr_bits_or_1_add_1 {α : Type} [Nonempty α] (c : config) (tag : Nat) (len : Nat) :
@@ -6369,11 +7526,17 @@ theorem bind_each_FDOM (n : Nat) (tf : fmap Nat Nat) (ts : Nat) (k : Nat) (i : N
 
 /- HOL4: ∀k tf ts n i x. (∀t. t ∈ FDOM tf ⇒ t < ts) ∧ x < ts ∧ x ∈ FDOM (bind_each tf ts n i k) ⇒ x ∈ FDOM tf -/
 theorem bind_each_eq_tf_FDOM (k : Nat) (tf : fmap Nat Nat) (ts : Nat) (n : Nat) (i : Nat) (x : Nat) :
-    (∀ (t : Nat), IN t (FDOM tf) → t < ts) ∧ x < ts ∧ IN x (FDOM (bind_each tf ts n i k)) → IN x (FDOM tf) := by replayed
+    (∀ (t : Nat), IN t (FDOM tf) → t < ts) ∧ x < ts ∧ IN x (FDOM (bind_each tf ts n i k)) → IN x (FDOM tf) := by
+  hol4 ⟨k tf ts n i x⟩ (rw_ [bind_each_FDOM]
+  \\ fs [])
 
 /- HOL4: ∀n tf ts k i x. (bind_each tf ts k i n)⟨x⟩ < k ⇒ (bind_each tf ts k i n)⟨x⟩ = tf⟨x⟩ -/
 theorem bind_each_eq_lt_FAPPLY (n : Nat) (tf : fmap Nat Nat) (ts : Nat) (k : Nat) (i : Nat) (x : Nat) :
-    FAPPLY (bind_each tf ts k i n) x < k → FAPPLY (bind_each tf ts k i n) x = FAPPLY tf x := by replayed
+    FAPPLY (bind_each tf ts k i n) x < k → FAPPLY (bind_each tf ts k i n) x = FAPPLY tf x := by
+  hol4 ⟨n tf ts k i x⟩ (Induct
+  \\ rw_ [bind_each_def]
+  \\ Cases_on (x = ts)
+  \\ fs [bind_each_def, FAPPLY_FUPDATE_THM])
 
 /- HOL4: ∀n tf ts k i x. x ∈ FDOM (bind_each tf ts k i n) ∧ (bind_each tf ts k i n)⟨x⟩ < k ⇒ x ∈ FDOM tf -/
 theorem bind_each_eq_lt_FDOM (n : Nat) (tf : fmap Nat Nat) (ts : Nat) (k : Nat) (i : Nat) (x : Nat) :
@@ -6389,7 +7552,15 @@ theorem bind_each_eq_gt_FDOM (n : Nat) (tf : fmap Nat Nat) (ts : Nat) (k : Nat) 
 
 /- HOL4: ∀n tf ts k i x. x ∈ FDOM (bind_each tf ts k i n) ∧ i * n + k ≤ (bind_each tf ts k i n)⟨x⟩ ∧ i ≠ 0 ⇒ x ∈ FDOM tf -/
 theorem bind_each_eq_ge_FDOM (n : Nat) (tf : fmap Nat Nat) (ts : Nat) (k : Nat) (i : Nat) (x : Nat) :
-    IN x (FDOM (bind_each tf ts k i n)) ∧ i * n + k ≤ FAPPLY (bind_each tf ts k i n) x ∧ ¬i = 0 → IN x (FDOM tf) := by replayed
+    IN x (FDOM (bind_each tf ts k i n)) ∧ i * n + k ≤ FAPPLY (bind_each tf ts k i n) x ∧ ¬i = 0 → IN x (FDOM tf) := by
+  hol4 ⟨n tf ts k i x⟩ (Induct
+  \\ rw_ [bind_each_def, FAPPLY_FUPDATE_THM]
+  \\ first_x_assum match_mp_tac
+  >- fs [MULT_SUC]
+  \\ asm_exists_tac
+  \\ rw_ []
+  \\ (qsuff_tac (i + (k + i * n) = k + i * Nat.succ n) >- rw_ [])
+  \\ rw_ [MULT_SUC])
 
 /- HOL4: ∀k tf ts n i x. (∀t. t ∈ FDOM tf ⇒ t < ts) ∧ ts + k < x ⇒ x ∉ FDOM (bind_each tf ts n i k) -/
 theorem bind_each_fdom_limit (k : Nat) (tf : fmap Nat Nat) (ts : Nat) (n : Nat) (i : Nat) (x : Nat) :
@@ -6420,7 +7591,16 @@ theorem isSomeDataElement_heap_lookup_eq {α β : Type} [Nonempty α] [Nonempty 
     isSomeDataElement
         (heap_lookup n (list_to_BlockReps conf p k2 ls) : Option (heap_element (word_loc α) (tag × List β))) →
       isSomeDataElement
-        (heap_lookup n (list_to_BlockReps conf p k1 ls) : Option (heap_element (word_loc α) (tag × List β))) := by replayed
+        (heap_lookup n (list_to_BlockReps conf p k1 ls) : Option (heap_element (word_loc α) (tag × List β))) := by
+  hol4 ⟨ls n p k1 k2 conf⟩ (Induct
+  \\ rw_ [list_to_BlockReps_def]
+  \\ every_case_tac
+  \\ fs [heap_lookup_def]
+  \\ every_case_tac
+  \\ fs [heap_lookup_def, isSomeDataElement_def, BlockRep_def, el_length_def]
+  \\ first_x_assum match_mp_tac
+  \\ asm_exists_tac
+  \\ rw_ [])
 
 /- HOL4: ∀l tf ts x p k conf.
     l ≠ [] ∧ x ∈ {x | ts ≤ x ∧ x < ts + LENGTH l} ∧ (∀t. t ∈ FDOM tf ⇒ t < ts) ⇒
@@ -6444,7 +7624,18 @@ theorem bind_each_eq_INJ (n : Nat) (x : Nat) (y : Nat) (tf : fmap Nat Nat) (ts :
 
 /- HOL4: ∀xs ts refs t. {x | ts ≤ x ∧ x < ts + LENGTH xs} ⊆ all_ts refs [list_to_v ts t xs] -/
 theorem all_ts_list_to_v_SUBSET (xs : List v) (ts : Nat) (refs : spt (ref v)) (t : v) :
-    SUBSET (GSPEC fun x => (x, ts ≤ x ∧ x < ts + LENGTH xs)) (all_ts refs [list_to_v ts t xs]) := by replayed
+    SUBSET (GSPEC fun x => (x, ts ≤ x ∧ x < ts + LENGTH xs)) (all_ts refs [list_to_v ts t xs]) := by
+  hol4 ⟨xs ts refs t⟩ (Induct
+  \\ rw_ [list_to_v_def, all_ts_cons]
+  \\ fs [SUBSET_DEF]
+  \\ Cases_on h
+  \\ rw_ [all_ts_cons_no_block]
+  \\ Cases_on (x = ts)
+  \\ rw_ []
+  \\ rw_ [all_ts_cons]
+  \\ Cases_on (x = n0)
+  \\ rw_ []
+  \\ rw_ [all_ts_append])
 
 /- HOL4: ∀refs t xs stack ts. all_ts refs (t::(xs ++ stack)) ⊆ all_ts refs (list_to_v ts t xs::stack) -/
 theorem all_ts_SUBSET_list_to_v (refs : spt (ref v)) (t : v) (xs : List v) (stack : List v) (ts : Nat) :
@@ -6469,7 +7660,15 @@ theorem v_all_vs_list_to_v1 (xs : List v) (stack : List v) (ts : Nat) (t : v) (t
   Block t' a1 xs1 ∉ all_vs refs (t::(xs ++ stack)) -/
 theorem blocks_unique_GT_ts (ts : Nat) (refs : spt (ref v)) (t : v) (xs : List v) (stack : List v) (t' : Nat) (xs1 : List v) (a1 : Nat) :
     blocks_unique ts (all_vs refs (t :: APPEND xs stack)) ∧ t' ≥ ts ∧ ¬xs1 = [] →
-      ¬IN (v.Block t' a1 xs1) (all_vs refs (t :: APPEND xs stack)) := by replayed
+      ¬IN (v.Block t' a1 xs1) (all_vs refs (t :: APPEND xs stack)) := by
+  hol4 ⟨⟩ (rw_ []
+  \\ gvs [blocks_unique_def]
+  \\ (CCONTR_TAC \\ pop_assum assume_tac)
+  \\ gvs []
+  \\ first_x_assum drule
+  \\ gvs []
+  \\ simp_ []
+  \\ metis_tac [])
 
 /- HOL4: ∀xs t t' a2 xs2 h stack refs.
     Block t' a2 xs2 ∉ all_vs refs (t::h::(xs ++ stack)) ⇒
@@ -6563,7 +7762,9 @@ theorem walk_LENGTH {α β : Type} [Nonempty α] [Nonempty β] (c : config) (ref
 
 /- HOL4: heap_length [BlockRep tag [x; y]] = 3 -/
 theorem BlockRep_heap_length {α β : Type} [Nonempty α] [Nonempty β] (tag : Nat) (x : heap_address α) (y : heap_address α) :
-    heap_length ([BlockRep tag [x, y]] : List (heap_element α (data_to_word_memoryProof.tag × List β))) = 3 := by replayed
+    heap_length ([BlockRep tag [x, y]] : List (heap_element α (data_to_word_memoryProof.tag × List β))) = 3 := by
+  hol4 ⟨⟩ (EVAL_TAC)
+attribute [hol_ss] BlockRep_heap_length
 
 /- HOL4: ALL_DISTINCT xs ⇒ LENGTH (FILTER ($¬ ∘ P) xs) + LENGTH (FILTER P xs) = LENGTH xs -/
 theorem ALL_DISTINCT_FILTER_LENGTH {α : Type} [Nonempty α] (xs : List α) (P : α → Prop) :
@@ -6653,7 +7854,10 @@ theorem decode_length_size_bound {α : Type} [Nonempty α] (c : config) (header 
 /- HOL4: memory_rel c be ts refs sp st m dm ((v,w)::vars) ⇒ ∀header. 1024 * w2n (decode_length c header) < dimword (:α) -/
 theorem memory_rel_header_length_bound {α : Type} [Nonempty α] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (v : dataSem.v) (w : word_loc α) (vars : List (dataSem.v × word_loc α)) :
     memory_rel c be ts refs sp st m dm ((v, w) :: vars) →
-      ∀ (header : word α), 1024 * w2n (decode_length c header) < dimword α := by replayed
+      ∀ (header : word α), 1024 * w2n (decode_length c header) < dimword α := by
+  hol4 ⟨⟩ (rpt strip_tac
+  \\ irule decode_length_size_bound
+  \\ fs [memory_rel_def, heap_in_memory_store_def])
 
 /- HOL4: good_dimindex (:α) ∧ memory_rel c be ts refs sp st m dm ((witness,value)::vars) ∧
   smallnum_witness_length refs witness = SOME len ⇒
@@ -6670,21 +7874,36 @@ theorem memory_rel_index_in_bounds_small_int {α : Type} [Nonempty α] (c : conf
     good_dimindex α ∧
         memory_rel c be ts refs sp st m dm ((witness, value) :: vars) ∧
           smallnum_witness_length refs witness = some len ∧ index_in_bounds (some len) i →
-      small_int (dimindex α) i := by replayed
+      small_int (dimindex α) i := by
+  hol4 ⟨⟩ (strip_tac
+  \\ drule_all memory_rel_smallnum_witness_length
+  \\ strip_tac
+  \\ qpat_x_assum (4 * len < dimword (α)) (simped [GSYM integer.INT_LT] mp_tac)
+  \\ fs [misc.good_dimindex_def, semanticPrimitives.index_in_bounds_def, small_int_def, dimword_def]
+  \\ decide_tac)
 
 /- HOL4: do_part map0 h refs (SOME ts) = (x,s1,ts1) ⇒ ∃ts'. ts1 = SOME ts' -/
 theorem do_part_SOME_IMP_SOME {α : Type} [Nonempty α] (map0 : Nat → v) (h : const_part) (refs : spt (ref α)) (ts : Nat) (x : v) (s1 : spt (ref α)) (ts1 : Option Nat) :
-    do_part map0 h refs (some ts) = (x, s1, ts1) → ∃ ts', ts1 = some ts' := by replayed
+    do_part map0 h refs (some ts) = (x, s1, ts1) → ∃ ts', ts1 = some ts' := by
+  hol4 ⟨⟩ (Cases_on h
+  \\ rw_ [do_part_def])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((b,w)::MAP (λk. (map0 k,map0' k)) ks ++ vars) ⇒
   memory_rel c be ts refs sp st m dm (MAP (λk. (map0⦇i ↦ b⦈ k,map0'⦇i ↦ w⦈ k)) ks ++ vars) -/
 theorem memory_rel_IMP_MAP_UPDATE {α β : Type} [Nonempty α] [Nonempty β] (c : config) (be : Prop) (ts : Nat) (refs : spt (ref v)) (sp : Nat) (st : fmap store_name (word_loc α)) (m : word α → word_loc α) (dm : word α → Prop) (b : v) (w : word_loc α) (map0 : β → v) (map0' : β → word_loc α) (ks : List β) (vars : List (v × word_loc α)) (i : β) :
     memory_rel c be ts refs sp st m dm (APPEND ((b, w) :: MAP (fun k => (map0 k, map0' k)) ks) vars) →
-      memory_rel c be ts refs sp st m dm (APPEND (MAP (fun k => (UPDATE i b map0 k, UPDATE i w map0' k)) ks) vars) := by replayed
+      memory_rel c be ts refs sp st m dm (APPEND (MAP (fun k => (UPDATE i b map0 k, UPDATE i w map0' k)) ks) vars) := by
+  hol4 ⟨⟩ (match_mp_tac memory_rel_rearrange
+  \\ fs [MEM_MAP]
+  \\ rw_ [APPLY_UPDATE_THM]
+  \\ fs []
+  \\ metis_tac [])
 
 /- HOL4: ∀xs. ZIP (MAP f xs,MAP g xs) = MAP (λk. (f k,g k)) xs -/
 theorem ZIP_MAP_MAP {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α] (f : α → β) (g : α → γ) (xs : List α) :
-    ZIP (MAP f xs, MAP g xs) = MAP (fun k => (f k, g k)) xs := by replayed
+    ZIP (MAP f xs, MAP g xs) = MAP (fun k => (f k, g k)) xs := by
+  hol4 ⟨xs⟩ (Induct
+  \\ fs [])
 
 /- HOL4: ∀n m. good_dimindex (:α) ∧ n ≤ m ⇒ SUC (LENGTH (n2mw n)) ≤ num_size m -/
 theorem LENGTH_n2mw_LE_num_size {α : Type} [Nonempty α] (n : Nat) (m : Nat) :
@@ -6722,7 +7941,12 @@ theorem memory_rel_do_build {α β : Type} [Nonempty α] [Nonempty β] (ts1 : Na
 
 /- HOL4: (∀i. k ≤ i ∧ i < dimindex (:α) ⇒ ¬w ' i) ⇒ w && n ≪ k = 0w -/
 theorem word_and_lsr_0 {α : Type} [Nonempty α] (k : Nat) (w : word α) (n : word α) :
-    (∀ (i : Nat), k ≤ i ∧ i < dimindex α → ¬fcp_index w i) → word_and w (word_lsl n k) = n2w 0 := by replayed
+    (∀ (i : Nat), k ≤ i ∧ i < dimindex α → ¬fcp_index w i) → word_and w (word_lsl n k) = n2w 0 := by
+  hol4 ⟨⟩ (fs [fcp.CART_EQ, word_and_def, fcp.FCP_BETA, word_lsl_def]
+  \\ rw_ []
+  \\ res_tac
+  \\ Cases_on (i < k)
+  \\ fs [word_0])
 
 /- HOL4: byte_aligned w ∧ good_dimindex (:α) ⇒ ∃v. w = v ≪ shift (dimindex (:α)) -/
 theorem byte_aligned_IMP_shift {α : Type} [Nonempty α] (w : word α) :
@@ -6747,7 +7971,8 @@ theorem make_ptr_add {α β γ : Type} [Nonempty α] [Nonempty β] [Nonempty γ]
 theorem i2w_not {α : Type} [Nonempty α] (i : Int) : (i2w (-i - int_of_num 1) : word α) = word_1comp (i2w i) := by replayed
 
 /- HOL4: i2w (int_not i) = ¬i2w i -/
-theorem i2w_int_not {α : Type} [Nonempty α] (i : Int) : (i2w (int_not i) : word α) = word_1comp (i2w i) := by replayed
+theorem i2w_int_not {α : Type} [Nonempty α] (i : Int) : (i2w (int_not i) : word α) = word_1comp (i2w i) := by
+  hol4 ⟨⟩ (simp_ [int_not_def, i2w_not])
 
 /- HOL4: b < dimindex (:α) ⇒ (i2w i ' b ⇔ int_bit b i) -/
 theorem i2w_bits {α : Type} [Nonempty α] (b : Nat) (i : Int) :
@@ -6755,11 +7980,21 @@ theorem i2w_bits {α : Type} [Nonempty α] (b : Nat) (i : Int) :
 
 /- HOL4: i2w (int_or i j) = i2w i ‖ i2w j -/
 theorem i2w_int_or {α : Type} [Nonempty α] (i : Int) (j : Int) :
-    (i2w (int_or i j) : word α) = word_or (i2w i) (i2w j) := by replayed
+    (i2w (int_or i j) : word α) = word_or (i2w i) (i2w j) := by
+  hol4 ⟨⟩ (rw_ [fcp.CART_EQ, word_or_def, fcp.FCP_BETA]
+  \\ fs [i2w_bits, int_bit_or])
 
 /- HOL4: i2w (all_ones m n) = all_ones m n -/
 theorem compiler_all_ones_i2w {α : Type} [Nonempty α] (m : Nat) (n : Nat) :
-    (i2w (data_to_word.all_ones m n) : word α) = all_ones m n := by replayed
+    (i2w (data_to_word.all_ones m n) : word α) = all_ones m n := by
+  hol4 ⟨⟩ (Cases_on (m ≤ n)
+  >- simp_ [data_to_word.all_ones_def, all_ones_def, integer_word.i2w_pos]
+  \\ simp_ [data_to_word.all_ones_def, integer_word.i2w_pos]
+  \\ hol_have (m = (m - n) + n) by_ decide_tac
+  \\ qabbrev_tac l = (m - n)
+  \\ gvs []
+  \\ hol_have (2 ^ l * 2 ^ n - 2 ^ n = (2 ^ l - 1) * 2 ^ n) by_ simp_ [RIGHT_SUB_DISTRIB]
+  \\ simp_ [all_ones_n2w, EXP_ADD, GSYM word_mul_n2w, WORD_MUL_LSL])
 
 /- HOL4: i2w (maxout_bits n r k) = maxout_bits n r k -/
 theorem compiler_maxout_bits_i2w {α : Type} [Nonempty α] (n : Nat) (r : Nat) (k : Nat) :
@@ -6767,7 +8002,8 @@ theorem compiler_maxout_bits_i2w {α : Type} [Nonempty α] (n : Nat) (r : Nat) (
 
 /- HOL4: i2w (ptr_bits c tag len) = ptr_bits c tag len -/
 theorem compiler_ptr_bits_i2w {α : Type} [Nonempty α] (c : config) (tag : Nat) (len : Nat) :
-    (i2w (data_to_word.ptr_bits c tag len) : word α) = ptr_bits c tag len := by replayed
+    (i2w (data_to_word.ptr_bits c tag len) : word α) = ptr_bits c tag len := by
+  hol4 ⟨⟩ (simp_ [data_to_word.ptr_bits_def, ptr_bits_def, i2w_int_or, compiler_maxout_bits_i2w])
 
 /- HOL4: arch_width_bits c.arch_width = dimindex (:α) ⇒ Word (i2w (make_ptr c off tag len)) = make_ptr c (i2w off) tag len -/
 theorem compiler_make_ptr_i2w {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α] (c : config) (off : Int) (tag : β) (len : γ) :
@@ -6890,7 +8126,9 @@ theorem LESS_EQ_num_size {α : Type} [Nonempty α] :
 
 /- HOL4: ∀ws bs. LENGTH (write_bytes c bs ws) = LENGTH ws -/
 theorem compiler_write_bytes_length (c : config) (ws : List Int) (bs : List (word (Fin 8))) :
-    LENGTH (data_to_word.write_bytes c bs ws) = LENGTH ws := by replayed
+    LENGTH (data_to_word.write_bytes c bs ws) = LENGTH ws := by
+  hol4 ⟨ws bs⟩ (Induct
+  \\ simp_ [data_to_word.write_bytes_def])
 
 /- HOL4: part_to_words c m h a = SOME (w,ws) ⇒ LENGTH ws ≤ part_space_req h -/
 theorem part_to_words_LENGTH (c : config) (m : spt (Prop × Int)) (h : const_part) (a : Int) (w : Prop × Int) (ws : List (Prop × Int)) :
@@ -6905,7 +8143,8 @@ theorem const_parts_to_words_LENGTH (c : config) (parts : List const_part) (w : 
 theorem const_parts_to_words_good_loc {α β : Type} [Nonempty α] [Nonempty β] (c : config) (parts : List const_part) (y0 : Prop) (y1 : Int) (y2 : List (Prop × Int)) (s : Nat → Prop) :
     const_parts_to_words c parts = some ((y0, y1), y2) →
       good_loc s (Word (i2w y1) : word_loc α) ∧
-        EVERY ((good_loc s : word_loc β → Prop) ∘ (Word : word β → word_loc β) ∘ (i2w : Int → word β) ∘ Prod.snd) y2 := by replayed
+        EVERY ((good_loc s : word_loc β → Prop) ∘ (Word : word β → word_loc β) ∘ (i2w : Int → word β) ∘ Prod.snd) y2 := by
+  hol4 ⟨⟩ (simp_ [good_loc_def, EVERY_MEM, o_DEF])
 
 /- HOL4: do_build_const parts refs (SOME ts) = (v,refs1,SOME ts1) ∧ const_parts_to_words c parts = SOME (w,ws) ∧
   memory_rel c be ts refs sp st m dm vars ∧ SUM (MAP part_space_req parts) ≤ sp ∧
@@ -6938,15 +8177,41 @@ theorem word_xor_set_byte {α : Type} [Nonempty α] (a : word α) (h1 : word (Fi
 theorem xor_bytes_bytes_to_word {α : Type} [Nonempty α] (be : Prop) (k : Nat) (vals1 : List (word (Fin 8))) (vals2 : List (word (Fin 8))) (res_vals : List (word (Fin 8))) (a : word α) :
     xor_bytes vals1 vals2 = some res_vals →
       word_xor (bytes_to_word k a vals1 (n2w 0) be) (bytes_to_word k a vals2 (n2w 0) be) =
-        bytes_to_word k a res_vals (n2w 0) be := by replayed
+        bytes_to_word k a res_vals (n2w 0) be := by
+  hol4 ⟨k vals1 vals2 res_vals a⟩ (Induct
+  \\ gvs []
+  \\ once_rewrite_tac [bytes_to_word_def]
+  \\ simp_ []
+  \\ Cases
+  \\ Cases_on vals2
+  \\ simp_ [semanticPrimitives.xor_bytes_def]
+  \\ simp_ [AllCaseEqs, PULL_EXISTS]
+  \\ rpt strip_tac
+  \\ last_x_assum drule
+  \\ disch_then (gsym rewrite_with)
+  \\ gvs [word_xor_set_byte])
 
 /- HOL4: ∀xs ys zs. xor_bytes xs ys = SOME zs ⇒ LENGTH xs ≤ LENGTH zs ∧ LENGTH zs = LENGTH ys -/
 theorem xor_bytes_length (xs : List (word (Fin 8))) (ys : List (word (Fin 8))) (zs : List (word (Fin 8))) :
-    xor_bytes xs ys = some zs → LENGTH xs ≤ LENGTH zs ∧ LENGTH zs = LENGTH ys := by replayed
+    xor_bytes xs ys = some zs → LENGTH xs ≤ LENGTH zs ∧ LENGTH zs = LENGTH ys := by
+  hol4 ⟨xs ys zs⟩ (Induct
+  \\ Cases_on ys
+  \\ gvs [semanticPrimitives.xor_bytes_def, AllCaseEqs]
+  \\ rw_ []
+  \\ gvs [])
 
 /- HOL4: ∀n xs ys zs. xor_bytes xs ys = SOME zs ⇒ xor_bytes (DROP n xs) (DROP n ys) = SOME (DROP n zs) -/
 theorem xor_bytes_drop (n : Nat) (xs : List (word (Fin 8))) (ys : List (word (Fin 8))) (zs : List (word (Fin 8))) :
-    xor_bytes xs ys = some zs → xor_bytes (DROP n xs) (DROP n ys) = some (DROP n zs) := by replayed
+    xor_bytes xs ys = some zs → xor_bytes (DROP n xs) (DROP n ys) = some (DROP n zs) := by
+  hol4 ⟨n xs ys zs⟩ (Induct_on xs
+  \\ Cases_on ys
+  \\ gvs [semanticPrimitives.xor_bytes_def]
+  \\ Cases_on n
+  \\ gvs []
+  \\ gvs []
+  \\ gvs [semanticPrimitives.xor_bytes_def, AllCaseEqs]
+  \\ rw_ []
+  \\ gvs [])
 
 /- HOL4: ∀zs1 zs2 vals1 vals2 res_vals.
     xor_bytes vals1 vals2 = SOME res_vals ∧ good_dimindex (:α) ∧ EVERY (λw. w = 0w) zs1 ∧ EVERY (λw. w = 0w) zs2 ∧
@@ -7049,7 +8314,8 @@ theorem xor_bytes_word_list_alias {α : Type} [Nonempty α] (vals1 : List (word 
 
 /- HOL4: el_length (Bytes be fl vals zeros) = LENGTH zeros + 1 -/
 theorem el_length_Bytes {α : Type} [Nonempty α] (be : Prop) (fl : Prop) (vals : List (word (Fin 8))) (zeros : List (word α)) :
-    el_length (Bytes be fl vals zeros) = LENGTH zeros + 1 := by replayed
+    el_length (Bytes be fl vals zeros) = LENGTH zeros + 1 := by
+  hol4 ⟨⟩ (gvs [el_length_def, Bytes_def])
 
 /- HOL4: blocks_unique ts (all_vs refs (RefPtr bl1 p1::RefPtr bl2 p2::MAP FST vars)) ⇒
   blocks_unique ts (all_vs (insert p2 (ByteArray fl2 res_vals) refs) (RefPtr bl1 p1::RefPtr bl2 p2::MAP FST vars)) -/
@@ -7057,7 +8323,17 @@ theorem blocks_unique_insert_ByteArray2 {α : Type} [Nonempty α] (ts : Nat) (re
     blocks_unique ts (all_vs refs (v.RefPtr bl1 p1 :: v.RefPtr bl2 p2 :: MAP Prod.fst vars)) →
       blocks_unique ts
         (all_vs (sptree.insert p2 (bvlSem.ByteArray fl2 res_vals) refs)
-          (v.RefPtr bl1 p1 :: v.RefPtr bl2 p2 :: MAP Prod.fst vars)) := by replayed
+          (v.RefPtr bl1 p1 :: v.RefPtr bl2 p2 :: MAP Prod.fst vars)) := by
+  hol4 ⟨⟩ (simp_ [blocks_unique_def]
+  \\ strip_tac
+  \\ rpt gen_tac
+  \\ strip_tac
+  \\ first_x_assum irule
+  \\ gvs []
+  \\ gvs [all_vs_def]
+  \\ rw_ []
+  \\ gvs [v_all_vs_def, v_all_vs_append, lookup_insert, AllCaseEqs]
+  \\ metis_tac [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((RefPtr bl1 p1,v1)::(RefPtr bl2 p2,v2)::vars) ∧
   lookup p1 refs = SOME (ByteArray fl1 vals1) ∧ lookup p2 refs = SOME (ByteArray fl2 vals2) ∧
@@ -7103,7 +8379,9 @@ theorem word_copy_fwd_word {α : Type} [Nonempty α] (a : word α) (b : word α)
 
 /- HOL4: OPTION_BIND (OPTION_BIND value step) next = OPTION_BIND value (λx. OPTION_BIND (step x) next) -/
 theorem copy_OPTION_BIND_assoc {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α] (value : Option γ) (step : γ → Option β) (next : β → Option α) :
-    OPTION_BIND (OPTION_BIND value step) next = OPTION_BIND value fun x => OPTION_BIND (step x) next := by replayed
+    OPTION_BIND (OPTION_BIND value step) next = OPTION_BIND value fun x => OPTION_BIND (step x) next := by
+  hol4 ⟨⟩ (Cases_on value
+  \\ simp_ [])
 
 /- HOL4: ∀n rest a b m dm be.
     good_dimindex (:α) ∧ n MOD 4 = 0 ∧ n + rest < dimword (:α) ⇒
@@ -7199,11 +8477,13 @@ theorem word_copy_fwd_shift_three_words {α : Type} [Nonempty α] (k : Nat) (d :
 
 /- HOL4: byte_copy_memory_rel k blocks b m m -/
 theorem byte_copy_memory_rel_refl {α β : Type} [Nonempty α] [Nonempty β] (k : Nat) (blocks : Nat) (b : word α) (m : word α → β) :
-    byte_copy_memory_rel k blocks b m m := by replayed
+    byte_copy_memory_rel k blocks b m m := by
+  hol4 ⟨⟩ (simp_ [byte_copy_memory_rel_def])
 
 /- HOL4: byte_copy_memory_rel k 0 b actual model ⇔ actual = model -/
 theorem byte_copy_memory_rel_zero {α β : Type} [Nonempty α] [Nonempty β] (k : Nat) (b : word α) (actual : word α → β) (model : word α → β) :
-    byte_copy_memory_rel k 0 b actual model = (actual = model) := by replayed
+    byte_copy_memory_rel k 0 b actual model = (actual = model) := by
+  hol4 ⟨⟩ (simp_ [byte_copy_memory_rel_def, FUN_EQ_THM])
 
 /- HOL4: byte_copy_memory_rel k (SUC blocks) b actual model ⇒
   byte_copy_memory_rel k blocks (b + n2w (3 * k)) actual⦇b + n2w (2 * k) ↦ v2; b + n2w k ↦ v1; b ↦ v0⦈
@@ -7219,12 +8499,21 @@ theorem byte_copy_memory_rel_step {α β : Type} [Nonempty α] [Nonempty β] (k 
     mem_load_byte_aux updated dm be a = mem_load_byte_aux m dm be a -/
 theorem mem_load_byte_aux_store_other {α : Type} [Nonempty α] (a : word α) (b : word α) (m : word α → word_loc α) (dm : word α → Prop) (be : Prop) (value : word (Fin 8)) (updated : word α → word_loc α) :
     good_dimindex α ∧ ¬a = b ∧ mem_store_byte_aux m dm be b value = some updated →
-      mem_load_byte_aux updated dm be a = mem_load_byte_aux m dm be a := by replayed
+      mem_load_byte_aux updated dm be a = mem_load_byte_aux m dm be a := by
+  hol4 ⟨a b m dm be value updated⟩ (rpt gen_tac
+  \\ strip_tac
+  \\ namedCases_on (m (byte_align b)) ["old_word", "label1 label2"]
+  \\ gvs [wordSem.mem_store_byte_aux_def, AllCaseEqs]
+  \\ Cases_on (byte_align a = byte_align b)
+  \\ gvs [wordSem.mem_load_byte_aux_def, APPLY_UPDATE_THM, misc.get_byte_set_byte_diff])
 
 /- HOL4: good_dimindex (:α) ∧ mem_store_byte_aux m dm be a value = SOME updated ⇒
   mem_load_byte_aux updated dm be a = SOME value -/
 theorem mem_load_byte_aux_store_same {α : Type} [Nonempty α] (m : word α → word_loc α) (dm : word α → Prop) (be : Prop) (a : word α) (value : word (Fin 8)) (updated : word α → word_loc α) :
-    good_dimindex α ∧ mem_store_byte_aux m dm be a value = some updated → mem_load_byte_aux updated dm be a = some value := by replayed
+    good_dimindex α ∧ mem_store_byte_aux m dm be a value = some updated → mem_load_byte_aux updated dm be a = some value := by
+  hol4 ⟨⟩ (strip_tac
+  \\ namedCases_on (m (byte_align a)) ["old_word", "label1 label2"]
+  \\ gvs [wordSem.mem_store_byte_aux_def, wordSem.mem_load_byte_aux_def, APPLY_UPDATE_THM, AllCaseEqs, misc.good_dimindex_get_byte_set_byte])
 
 /- HOL4: memory_rel c be ts refs sp st m dm ((RefPtr flag p,Word w)::vars) ∧ lookup p refs = SOME (ByteArray array_flag xs) ∧
   good_dimindex (:α) ∧ get_real_addr c st w = SOME a ⇒
@@ -7233,7 +8522,10 @@ theorem memory_rel_ByteArray_loads {α : Type} [Nonempty α] (c : config) (be : 
     memory_rel c be ts refs sp st m dm ((v.RefPtr flag p, Word w) :: vars) ∧
         lookup p refs = some (bvlSem.ByteArray array_flag xs) ∧ good_dimindex α ∧ get_real_addr c st w = some a →
       ∀ (i : Nat),
-        i < LENGTH xs → mem_load_byte_aux m dm be (word_add (word_add a bytes_in_word) (n2w i)) = some (EL i xs) := by replayed
+        i < LENGTH xs → mem_load_byte_aux m dm be (word_add (word_add a bytes_in_word) (n2w i)) = some (EL i xs) := by
+  hol4 ⟨⟩ (strip_tac
+  \\ (drule_all memory_rel_ByteArray_IMP \\ disch_then assume_tac)
+  \\ gvs [])
 
 /- HOL4: memory_rel c be ts refs sp st m dm vars ∧ n < dimword (:α) DIV 8 ∧ good_dimindex (:α) ∧ MEM (Number (&n),value) vars ⇒
   value = Word (n2w (2 * n)) -/

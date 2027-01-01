@@ -291,11 +291,8 @@ private structure femptyOracle where
 def fempty_po := (Classical.choice (inferInstance : Nonempty femptyOracle)).fn
 /- HOL4: ∀po. fempty_5_refs po = [] -/
 def fempty_5_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure fempty_5Oracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: fempty_5_po (a constant without a saved equation) -/
-def fempty_5_po := (Classical.choice (inferInstance : Nonempty fempty_5Oracle)).fn
+/- HOL4: fempty_5_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def fempty_5_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: ∀po. fempty_4_refs po = [] -/
 def fempty_4_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
 private structure fempty_4Oracle where

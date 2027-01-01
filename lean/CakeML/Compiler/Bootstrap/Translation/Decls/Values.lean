@@ -1,0 +1,11 @@
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values1
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values2
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values3
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values4
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values5
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values6
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values7
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values8
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values9
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values10
+import CakeML.Compiler.Bootstrap.Translation.Decls.Values11

@@ -39,11 +39,8 @@ def Char_lt := char_lt
 def some_chars_vector_v := VECTOR_v (OPTION_v CHAR_v) some_chars_vector
 /- HOL4: ∀po. some_chars_vector_refs po = [] -/
 def some_chars_vector_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure some_chars_vectorOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: some_chars_vector_po -/
-def some_chars_vector_po := (Classical.choice (inferInstance : Nonempty some_chars_vectorOracle)).fn
+/- HOL4: some_chars_vector_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def some_chars_vector_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: char_ord_v =
   Closure (merge_env empty_env (merge_env RatProg_env_23 init_env)) «v1» (App (FromTo CharT IntT) [Var (Short «v1»)]) -/
 def char_ord_v : v :=

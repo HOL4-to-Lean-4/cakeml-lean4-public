@@ -69,11 +69,16 @@ abbrev word_ror {α : Type} (w : word α) (n : Nat) : word α := BitVec.rotateRi
 /- HOL4: words$word_rol (#<<): w #<< x = w #>> (dimindex(:'a) - x MOD dimindex(:'a)) -/
 def word_rol {α : Type} (w : word α) (n : Nat) : word α := word_ror w (dimindex α - n % dimindex α)
 
-/-- Unspecified value of `w ' i` for `i >= dimindex(:'a)` (HOL4 fcp_index outside the index range). -/
-opaque fcp_index_unspec {α : Type} : word α → Nat → Prop
-/- HOL4: fcp$fcp_index (written w ' i): bit i of w; unspecified for i >= dimindex(:'a) -/
+local instance dimindex_fin_nonempty (α : Type) : Nonempty (Fin (dimindex α)) :=
+  ⟨⟨0, by unfold dimindex; split <;> omega⟩⟩
+/- HOL4: fcp$finite_index: finite_index = @f:num->'a. !x:'a. ?!n. n < dimindex(:'a) /\ f n = x.
+   A bit of a HOL4 word is named by an element of the index type, and `finite_index i` is such an element also for
+   i >= dimindex(:'a), but HOL4 can't prove which. Here the element is a position below `dimindex α`; only positions outside use it. -/
+opaque finite_index {α : Type} : Nat → Fin (dimindex α)
+/- HOL4: fcp$fcp_index (written w ' i): fcp_index x i = dest_cart x (finite_index i): bit i of w.
+   For i >= dimindex(:'a) it is some bit of w, the same position for every w. -/
 def fcp_index {α : Type} (w : word α) (i : Nat) : Prop :=
-  if i < dimindex α then w.getLsbD i = true else fcp_index_unspec w i
+  if i < dimindex α then w.getLsbD i = true else w.getLsbD (finite_index (α := α) i).val = true
 /- HOL4: words$word_msb: word_msb w = w ' (dimindex(:'a) - 1) -/
 def word_msb {α : Type} (w : word α) : Prop := fcp_index w (dimindex α - 1)
 /- HOL4: words$word_lsb: word_lsb w = w ' 0 -/
@@ -118,11 +123,16 @@ def word_bits {α : Type} (h l : Nat) (w : word α) : word α := n2w (BITS h l (
 def word_slice {α : Type} (h l : Nat) (w : word α) : word α := n2w (SLICE h l (w2n w))
 /- HOL4: words$word_extract (written (h >< l) w): word_extract h l w = w2w (word_bits h l w) -/
 def word_extract {α β : Type} (h l : Nat) (w : word α) : word β := w2w (word_bits h l w)
-/- HOL4: words$word_concat (written v @@ w): word_concat (v:'a word) (w:'b word) = w2w (word_join v w);
-   word_join v w = (w2w v << dimindex(:'b)) || w2w w at type ('a + 'b) word; equivalently the number
-   w2n v * 2 ** dimindex(:'b) + w2n w -/
-def word_concat {α β γ : Type} (v : word α) (w : word β) : word γ :=
-  n2w (w2n v * 2 ^ dimindex β + w2n w)
+/- HOL4: words$word_join: word_join (v:'a word) (w:'b word) =
+     let cv = (w2w v):('a + 'b) word and cw = (w2w w):('a + 'b) word in (cv << dimindex (:'b)) || cw -/
+def word_join {α β : Type} (v : word α) (w : word β) : word (Sum α β) :=
+  let cv : word (Sum α β) := w2w v
+  let cw : word (Sum α β) := w2w w
+  (cv <<< dimindex β) ||| cw
+/- HOL4: words$word_concat (written v @@ w): word_concat (v:'a word) (w:'b word) = w2w (word_join v w).
+   For finite index types it is the number w2n v * 2 ** dimindex(:'b) + w2n w (`Aux.word_concat_eq` in Aux/PartA/Concat.lean).
+   For an infinite index type the join has width 1, as in HOL4, and bits are lost. -/
+def word_concat {α β γ : Type} (v : word α) (w : word β) : word γ := w2w (word_join v w)
 
 /- HOL4: bitstring$v2w: v2w (l : bitstring) = FCP i. testbit i l (most significant bit first) -/
 def v2w {α : Type} (l : List Prop) : word α :=

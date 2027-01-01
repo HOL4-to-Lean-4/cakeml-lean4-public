@@ -13,10 +13,6 @@ open asm (asm_config)
 open riscv_target (riscv_config)
 open semanticPrimitives (v)
 
-/- HOL4: ASM_ASM_CONFIG_TYPE riscv_config riscv_config_v -/
-/-- HOL4 introduces this constant by its property alone (`new_specification`). -/
-def riscv_config_v : v := (HOL.Aux.specPick fun x => ASM_ASM_CONFIG_TYPE riscv_config x).val
-
 end riscvProg
 
 namespace riscvProg
@@ -71,9 +67,5 @@ theorem if_eq1w (c : word (Fin 64)) (m : Nat) :
   · rw [h0]; decide
   · rw [h1]; decide
 
-/- HOL4: ASM_ASM_CONFIG_TYPE riscv_config riscv_config_v -/
-theorem riscv_config_v_thm : ASM_ASM_CONFIG_TYPE riscv_config riscv_config_v := by
-  exact (HOL.Aux.specPick (fun x => ASM_ASM_CONFIG_TYPE riscv_config x)).property
-    Aux.M16PartY.configExists
 
 end riscvProg

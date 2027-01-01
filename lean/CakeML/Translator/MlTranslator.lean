@@ -4,6 +4,7 @@ import CakeML.Basis.Pure.Mlint
 import CakeML.Prelude.Translator
 import CakeML.Prelude.WordShifts
 import CakeML.Prelude.LogicalOverloads
+import CakeML.Aux.PartA.Concat
 
 noncomputable section
 open Classical
@@ -759,7 +760,7 @@ theorem floatRound (f : F64) : fp64_to_float (float_to_fp64 f) = f := by
   have d11 := Aux.dimindex_fin 11 (by decide)
   have d12 := Aux.dimindex_fin 12 (by decide)
   have d52 := Aux.dimindex_fin 52 (by decide)
-  simp only [fp64_to_float,float_to_fp64,word_concat,word_extract,word_bits,w2w,n2w,w2n,
+  simp only [fp64_to_float,float_to_fp64,_root_.Aux.word_concat_fin,word_extract,word_bits,w2w,n2w,w2n,
     float.mk.injEq,← BitVec.toNat_inj,BitVec.toNat_ofNat,BITS]
   simp only [d1,d11,d12,d52,Aux.dimindex_64] at *
   omega
@@ -771,7 +772,7 @@ theorem bitsRound (w : word64) : float_to_fp64 (fp64_to_float w) = w := by
   have d12 := Aux.dimindex_fin 12 (by decide)
   have d52 := Aux.dimindex_fin 52 (by decide)
   apply BitVec.eq_of_toNat_eq
-  simp only [fp64_to_float,float_to_fp64,word_concat,word_extract,word_bits,w2w,n2w,w2n,
+  simp only [fp64_to_float,float_to_fp64,_root_.Aux.word_concat_fin,word_extract,word_bits,w2w,n2w,w2n,
     BitVec.toNat_ofNat,BITS]
   simp only [d1,d11,d12,d52,Aux.dimindex_64] at *
   omega

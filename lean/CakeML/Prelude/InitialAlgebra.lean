@@ -43,7 +43,7 @@ def bnfIALG (stp : γ → set (Aux.AlgProduct α β)) (mp : (Aux.AlgProduct α �
     (sta : β → set α) := bnfMINSET stp (bnfICONS mp sta)
 
 /- HOL4: bnfInitial$bnfNCONS mp_np s rep abs af = abs (s (mp_np rep af)) -/
-def bnfNCONS (mp : (α → β) → γ → δ) (s : δ → β) (rep : α → β) (abs : β → α) (af : γ) :=
+def bnfNCONS {ε ζ : Type} (mp : (α → β) → γ → δ) (s : δ → ε) (rep : α → β) (abs : ε → ζ) (af : γ) :=
   abs (s (mp rep af))
 
 end HOL

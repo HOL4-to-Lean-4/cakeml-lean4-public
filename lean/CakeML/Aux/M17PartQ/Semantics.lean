@@ -1,3 +1,4 @@
+import CakeML.Aux.PartA.PrefixLub
 import CakeML.Aux.M17PartQ.EvalClock
 noncomputable section
 namespace Aux.M17PartQ
@@ -26,7 +27,7 @@ theorem trace_lub (xs : List α) (f : Nat → List α)
     · exact .inl (lazy_prefix (mono i j h))
     · exact .inr (lazy_prefix (mono j i h))
   have lub : lprefix_lub traces (build_lprefix_lub traces) :=
-    Classical.epsilon_spec (lubExists traces chain)
+    _root_.Aux.PrefixLub.build_lprefix_lub_thm chain
   have upper := lub.1 (llist.fromList (f 0)) ⟨0,rfl,trivial⟩
   exact (belowIff _ _).mpr fun n x h =>
     (belowIff _ _).mp upper n x ((belowList _ _).mpr start n x h)

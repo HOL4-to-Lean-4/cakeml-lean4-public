@@ -107,11 +107,8 @@ def BATCHEDQUEUE_QUEUE_TYPE (a : α → v → Prop) : queue α → v → Prop
 def empty_v : v := BATCHEDQUEUE_QUEUE_v (α := v) id empty
 /- HOL4: ∀po. empty_refs po = [] -/
 def empty_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure emptyOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: empty_po (a constant without a saved equation) -/
-def empty_po := (Classical.choice (inferInstance : Nonempty emptyOracle)).fn
+/- HOL4: empty_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def empty_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: BatchedQueue_env = write_cons «Queue» (2,TypeStamp «Queue» 6 0) ListProg_env_81 -/
 def BatchedQueue_env : sem_env v :=
   write_cons (mlit "Queue") (2, TypeStamp (mlit "Queue") 6 0) ListProg_env_81

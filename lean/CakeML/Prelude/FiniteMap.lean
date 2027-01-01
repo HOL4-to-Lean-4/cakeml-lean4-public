@@ -18,7 +18,7 @@ structure fmap (α β : Type) where
 instance {α β : Type} : Nonempty (fmap α β) := ⟨⟨fun _ => none, ⟨[], by intro x h; simp at h⟩⟩⟩
 
 /-- Unspecified value of `f ' x` for `x ∉ FDOM f` (HOL4: `OUTL (INR one)`, the same for every map and key). -/
-opaque FAPPLY_unspec {β : Type} [Nonempty β] : β
+def FAPPLY_unspec {β : Type} [Nonempty β] : β := OUTL (Sum.inr ())
 
 /- HOL4: finite_map$FEMPTY: FEMPTY = fmap_ABS (\a. INR one) -/
 def FEMPTY {α β : Type} : fmap α β := ⟨fun _ => none, ⟨[], by intro x h; simp at h⟩⟩

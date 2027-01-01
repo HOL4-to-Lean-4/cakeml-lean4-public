@@ -771,7 +771,7 @@ theorem word_to_word_compile_semantics {α B F : Type}
     (.Call none (some start) [0] none) {s with clock := k} (sptree.fromAList wprog)
     (asm.isa_bits acomf) True 0 0 acomf s.compile ⟨hb, hrel, p1, p2, hni, hna, hdom, hgc⟩
   obtain ⟨perm2, stk, W, _⟩ := permute_swap_lemma3 (.Call none (some start) [0] none)
-    {s with clock := k} perm' [] ⟨hne, hna, p2, hni, p1, by
+    {s with clock := k} perm' () ⟨hne, hna, p2, hni, p1, by
       intro sf hsf
       have hsf' : sf ∈ s.stack := hsf
       rw [hstk] at hsf'

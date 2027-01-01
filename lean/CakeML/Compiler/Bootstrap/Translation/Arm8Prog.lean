@@ -29,10 +29,6 @@ def ct_curr : Prop → word (Fin 64) → Nat
     · right; simp [hb]
     · left; simp [hb, word_and, n2w]
 
-/- HOL4: ASM_ASM_CONFIG_TYPE arm8_config arm8_config_v -/
-/-- HOL4 introduces this constant by its property alone (`new_specification`). -/
-def arm8_config_v : v := (HOL.Aux.specPick fun x => ASM_ASM_CONFIG_TYPE arm8_config x).val
-
 end arm8Prog
 
 namespace arm8Prog
@@ -160,25 +156,5 @@ theorem Num_rw {α : Type} (len : Int) (f : Nat → Option α) :
     (if len < int_of_num 1 then none else f (Num len)) = if len < int_of_num 1 then none else f (Num (ABS len)) := by
   rw [Num_shift_abs len]
 
-/- HOL4: ASM_ASM_CONFIG_TYPE arm8_config arm8_config_v -/
-theorem arm8_config_v_thm : ASM_ASM_CONFIG_TYPE arm8_config arm8_config_v := by
-  obtain ⟨c,hc⟩ := _root_.Aux.M16PartW.makeCtx _root_.Aux.M16PartW.labels
-  obtain ⟨enc,henc⟩ := _root_.Aux.M16PartW.encoderRealized hc
-  obtain ⟨imm,himm⟩ := _root_.Aux.M16PartW.validRealized hc
-  apply (HOL.Aux.specPick _).property
-  unfold arm8_config ASM_ASM_CONFIG_TYPE
-  let pair := ml_translator.PAIR_v ml_translator.INT_v ml_translator.INT_v
-  exact ⟨_, semanticPrimitives.Conv
-      (some (semanticPrimitives.TypeStamp (mlstring.mlit "Armv8") 68 1)) [],
-    enc, ml_translator.BOOL_v False, ml_translator.NUM_v 2,
-    std_prelude.OPTION_v ml_translator.NUM_v (some 30),
-    ml_translator.LIST_v ml_translator.NUM_v [18, 26, 31],
-    ml_translator.NUM_v 32, ml_translator.NUM_v 32, ml_translator.BOOL_v False, imm,
-    pair (-4351,4350), pair (-4351,4350), pair (-256,4095),
-    pair (-134217728,134217727), pair (-1048572,1048579), pair (-2147483648,2147483647),
-    rfl, rfl, henc, rfl, rfl, ⟨_,rfl,rfl⟩,
-    ⟨_,_,rfl,rfl,_,_,rfl,rfl,_,_,rfl,rfl,rfl⟩, rfl, rfl, rfl, himm,
-    ⟨_,_,rfl,rfl,rfl⟩, ⟨_,_,rfl,rfl,rfl⟩, ⟨_,_,rfl,rfl,rfl⟩,
-    ⟨_,_,rfl,rfl,rfl⟩, ⟨_,_,rfl,rfl,rfl⟩, ⟨_,_,rfl,rfl,rfl⟩⟩
 
 end arm8Prog

@@ -30,10 +30,27 @@ import CakeML.Semantics.SemanticPrimitives
 import CakeML.Compiler.Backend.StackLang
 import CakeML.Replay.ReplayedByKernel
 import CakeML.Replay.DataToWordAssignMemProofs32
+import CakeML.Hol4.Easy
+import CakeML.Hol4.Ints
+import CakeML.Hol4.Nums
+import CakeML.Hol4.Trees
+import CakeML.Hol4.Words
+import CakeML.Hol4.Sets
 
 noncomputable section
 open Classical
 set_option linter.unusedVariables false
+
+open scoped Hol4
+set_option maxHeartbeats 4000000
+hol4_ancestors «data_to_word_assign_commonProof» «wordConvs» «word_simpProof» «word_gcFunctions» «gc_shared» «word_bignumProof» «wordLang» «word_bignum» «backendProps» «alignment» «semanticsProps» «set_sep» «While» «wordProps» «dataProps» «int_bitwise» «data_to_word» «dataSem» «data_to_word_gcProof» «data_to_word_memoryProof» «backend_common» «wordSem» «reg_alloc» «alist» «word_simp» «mllist» «integer_word» «words» «finite_map» «mc_multiword» «tailrec» «ast» «stackLang» «misc» «semanticPrimitives» «typeSound» «lprefix_lub» «semantics» «evaluateProps» «evaluate» «asm» «dataLang» «multiword» «word_to_word» «word_depth» «bvlSem» «data_space» «data_live» «data_simp» «gen_gc_partial» «copying_gc» «gen_gc» «labSem» «gc_combined» «mlstring» «sptree» «fpSem» «ffi» «machine_ieee» «ml_monadBase» «state_transformer» «mergesort» «sorting» «indexedLists» «toto» «namespace» «integer» «string» «bit» «comparison» «relation» «pair» «option» «llist» «rich_list» «pred_set» «list» «container» «combin» «byte» «bag» «bitstring» «arithmetic» «blast» «address» «path» «res_quan» «typeSoundInvariants» «typeSysProps» «weakening» «semanticPrimitivesProps» «namespaceProps» «typeSystem» «primSemEnv» «primTypes» «cmlPtreeConversion» «lexer_fun» «closLang» «qualified» «word_inst» «word_copy» «word_unreach» «word_cse» «word_remove» «word_alloc» «clos_to_bvl» «closSem» «bvl» «labLang» «targetSem» «tokenUtils» «gram» «ASCIInumbers» «tokens» «location» «balanced_map» «linear_scan» «bvl_jump» «clos_mti» «clos_call» «clos_known» «clos_number» «clos_annotate» «flatLang» «asmProps» «lab_to_target» «grammar» «db_vars» «clos_op» «clos_fvs» «clos_letop» «clos_ticks» «asmSem» «lab_filter»
+hol4_simps «db_vars».«mk_Union_Empty» «db_vars».«has_var_def» «db_vars».«has_var_mk_Union» «db_vars».«has_var_list_mk_Union» «db_vars».«has_var_vars_flatten» «lab_to_target».«compile_shmem_def» «lab_to_target».«sec_ok_light_def» «lab_to_target».«zero_labs_acc_of_def» «asmProps».«upd_pc_simps» «asmProps».«binop_upd_consts» «asmProps».«arith_upd_consts» «asmProps».«fp_upd_consts» «asmProps».«asm_consts» «flatLang».«encode_ctor_tag_small» «clos_annotate».«HD_shift» «clos_known».«merge_def» «clos_mti».«compile_nil» «gram».«isLongModidT_def» «tokenUtils».«isInt_def» «tokenUtils».«isString_def» «tokenUtils».«isAlphaT_def» «tokenUtils».«isSymbolT_def» «tokenUtils».«isAlphaSym_def» «tokenUtils».«isTyvarT_def» «tokenUtils».«isWhitespaceT_def» «tokenUtils».«isCharT_def» «tokenUtils».«isWordT_def» «tokenUtils».«isLongidT_def» «tokenUtils».«destLongidT_def» «tokenUtils».«destLongidT_EQ_SOME» «tokenUtils».«destTyvarPT_def» «tokenUtils».«destLf_def» «tokenUtils».«destTOK_def» «tokenUtils».«destAlphaT_def» «tokenUtils».«destAlphaT_EQ_SOME» «tokenUtils».«destSymbolT_def» «tokenUtils».«destSymbolT_EQ_SOME» «tokenUtils».«destIntT_def» «tokenUtils».«destCharT_def» «tokenUtils».«destStringT_def» «tokenUtils».«destWordT_def» «tokenUtils».«destFFIT_def» «tokenUtils».«destREPLIDT_def» «labLang».«Section_num_def» «labLang».«Section_lines_def» «labLang».«Section_metadata_def» «closSem».«opw_lookup_def» «closSem».«exp_alt_size_def» «closSem».«exp3_alt_size» «closSem».«evaluate_app_NIL» «clos_to_bvl».«partial_app_tag_neq_closure_tag» «clos_to_bvl».«clos_tag_shift_nil_tag» «clos_to_bvl».«clos_tag_shift_cons_tag» «clos_to_bvl».«compile_op_def» «clos_to_bvl».«mk_const_def» «clos_to_bvl».«mk_label_def» «clos_to_bvl».«mk_el_def» «word_alloc».«apply_nummap_key_def» «word_alloc».«apply_colour_exp_def» «word_alloc».«apply_colour_imm_def» «word_alloc».«apply_colour_inst_def» «word_alloc».«apply_colour_def» «lexer_fun».«read_while_EMPTY» «cmlPtreeConversion».«destFFIop_def» «cmlPtreeConversion».«ptree_ModPath_LongidT» «typeSystem».«t_of_def» «typeSystem».«supported_test_def» «typeSystem».«supported_arith_def» «typeSystem».«supported_conversion_def» «namespaceProps».«mk_id_11» «namespaceProps».«id_to_mods_mk_id» «namespaceProps».«id_to_namemods_mk_id» «namespaceProps».«nsLookup_nsEmpty» «namespaceProps».«nsLookupMod_nsEmpty» «namespaceProps».«nsOpen_nil» «namespaceProps».«nsOpen_cons» «namespaceProps».«nsAppend_nsEmpty» «namespaceProps».«alist_to_ns_nil» «namespaceProps».«nsSub_nsEmpty» «namespaceProps».«nsAll_nsEmpty» «namespaceProps».«nsAll2_nsEmpty» «namespaceProps».«nsDom_nsEmpty» «namespaceProps».«nsDomMod_nsEmpty» «namespaceProps».«nsMap_nsEmpty» «namespaceProps».«nsBind_nsEmpty» «namespaceProps».«alist_to_ns_cons» «namespaceProps».«nsAppend_nsBind» «namespaceProps».«nsAppend_alist_to_ns» «namespaceProps».«nsAppend_assoc» «namespaceProps».«nsLookup_nsBind» «namespaceProps».«nsAppend_nsSing» «namespaceProps».«nsLookup_nsSing» «namespaceProps».«nsAll_nsSing» «namespaceProps».«nsAll2_nsSing» «namespaceProps».«nsMap_nsSing» «namespaceProps».«nsLookupMod_nsSing» «namespaceProps».«nsBind_11» «namespaceProps».«nsDom_nsBind» «namespaceProps».«nsDom_nsSing» «namespaceProps».«nsDomMod_nsBind» «namespaceProps».«nsDomMod_nsSing» «namespaceProps».«nsLookupMod_alist_to_ns» «namespaceProps».«alist_to_ns_11» «namespaceProps».«nsDom_alist_to_ns» «namespaceProps».«nsLookup_nsLift_append» «namespaceProps».«nsDom_nsAppend_alist» «namespaceProps».«eALL_T» «namespaceProps».«nsAll_nsLift» «namespaceProps».«nsAll2_nsLift» «namespaceProps».«nsMap_alist_to_ns» «namespaceProps».«nsMap_I» «namespaceProps».«nsDomMod_alist_to_ns» «semanticPrimitivesProps».«with_same_v» «semanticPrimitivesProps».«unchanged_env» «semanticPrimitivesProps».«Boolv_11» «semanticPrimitivesProps».«extend_dec_env_assoc» «semanticPrimitivesProps».«shift_lookup_def» «semanticPrimitivesProps».«do_shift_def» «semanticPrimitivesProps».«do_word_op_def» «semanticPrimitivesProps».«do_word_to_int_def» «semanticPrimitivesProps».«do_word_from_int_def» «semanticPrimitivesProps».«lit_same_type_refl» «semanticPrimitivesProps».«map_error_result_def» «semanticPrimitivesProps».«map_error_result_Rtype_error» «semanticPrimitivesProps».«map_error_result_I» «semanticPrimitivesProps».«map_result_def» «semanticPrimitivesProps».«map_result_Rval» «semanticPrimitivesProps».«map_result_Rerr» «semanticPrimitivesProps».«exc_rel_def» «semanticPrimitivesProps».«exc_rel_raise1» «semanticPrimitivesProps».«exc_rel_raise2» «semanticPrimitivesProps».«exc_rel_type_error1» «semanticPrimitivesProps».«exc_rel_type_error2» «semanticPrimitivesProps».«exc_rel_refl» «semanticPrimitivesProps».«result_rel_def» «semanticPrimitivesProps».«result_rel_Rval» «semanticPrimitivesProps».«result_rel_Rerr1» «semanticPrimitivesProps».«result_rel_Rerr2» «semanticPrimitivesProps».«result_rel_refl» «semanticPrimitivesProps».«every_error_result_def» «semanticPrimitivesProps».«every_result_def» «semanticPrimitivesProps».«map_sv_def» «semanticPrimitivesProps».«dest_Refv_def» «semanticPrimitivesProps».«is_Refv_def» «semanticPrimitivesProps».«sv_every_def» «semanticPrimitivesProps».«sv_rel_def» «semanticPrimitivesProps».«sv_rel_refl» «semanticPrimitivesProps».«store_v_vs_def» «semanticPrimitivesProps».«map_match_def» «semanticPrimitivesProps».«ctors_of_tdef_def» «semanticPrimitivesProps».«ctors_of_dec_def» «semanticPrimitivesProps».«FV_def» «semanticPrimitivesProps».«FV_dec_def» «semanticPrimitivesProps».«nat_to_v_11» «weakening».«weak_ns_mods_refl» «typeSysProps».«unchanged_tenv» «typeSysProps».«union_decls_assoc» «typeSysProps».«union_decls_mods» «typeSysProps».«union_decls_empty» «typeSysProps».«extend_dec_tenv_assoc» «typeSysProps».«tenv_val_ok_nsEmpty» «typeSysProps».«tenv_ctor_ok_nsEmpty» «typeSysProps».«tenv_abbrev_ok_nsEmpty» «typeSysProps».«tenv_ok_empty» «typeSysProps».«tenv_ctor_ok_merge» «typeSysProps».«bind_tvar_rewrites» «typeSysProps».«bind_tvar0» «typeSysProps».«num_tvs_bind_var_list» «typeSysProps».«num_tvs_db_merge» «typeSysProps».«num_tvs_deBruijn_subst_tenvE» «typeSysProps».«type_ds_empty» «typeSysProps».«type_ds_sing» «typeSysProps».«type_prog_empty» «typeSysProps».«type_prog_sing» «typeSysProps».«tenv_names_def» «mlstring».«strlen_def» «mlstring».«strsub_def» «mlstring».«concat_nil» «mlstring».«explode_aux_def» «mlstring».«explode_thm» «mlstring».«explode_implode» «mlstring».«implode_explode» «mlstring».«explode_11» «mlstring».«LENGTH_explode» «mlstring».«strlen_implode» «mlstring».«substring_full» «mlstring».«strcat_assoc» «mlstring».«strcat_nil» «mlstring».«mlstring_common_prefix» «mlstring».«mlstring_common_char_prefix» «mlstring».«mlstring_common_suffix» «mlstring».«explode_strcat» «mlstring».«strlen_strcat» «mlstring».«explode_toString» «mlstring».«strlen_toString» «mlstring».«substring_0» «mlstring».«ALL_DISTINCT_MAP_implode» «mlstring».«ALL_DISTINCT_MAP_explode» «mlstring».«concat_sing» «mlstring».«char_to_word8_def» «mlstring».«word8_to_char_def» «labSem».«is_Label_def» «labSem».«reg_imm_def» «labSem».«arith_upd_def» «labSem».«fp_upd_def» «labSem».«mem_op_def» «labSem».«asm_inst_def» «gen_gc_partial».«has_old_ptr_simp» «gen_gc_partial».«heap_length_to_gen_heap_list» «gen_gc_partial».«el_length_not_zero» «gen_gc_partial».«heap_restrict_NIL» «gen_gc_partial».«to_gen_heap_NIL» «gen_gc_partial».«to_gen_heap_list_NIL» «gen_gc_partial».«f_old_ptrs_finite» «gen_gc_partial».«f_old_ptrs_finite_open» «gen_gc_partial».«isSomeDataElement_to_gen_heap_list» «gen_gc_partial».«heap_length_to_gen_heap_element» «gen_gc_partial».«isSomeDataElement_heap_lookup_heap_expand» «gen_gc_partial».«el_length_to_gen_heap_element» «bvlSem».«do_cmp_def» «bvlSem».«bvl_do_app_Ref» «bvlSem».«bvl_do_app_Cons» «asm».«is_load_def» «evaluate».«list_result_def» «evaluateProps».«no_ptr_eq_def» «evaluateProps».«dest_IO_event_def» «evaluateProps».«io_events_mono_refl» «evaluateProps».«list_result_eq_Rval» «evaluateProps».«list_result_eq_Rerr» «evaluateProps».«result_rel_list_result» «evaluateProps».«evaluate_nil» «evaluateProps».«evaluate_decs_nil» «evaluateProps».«do_eval_NONE» «typeSound».«v_unchanged» «semanticPrimitives».«one_con_check_def» «semanticPrimitives».«dest_Litv_def» «semanticPrimitives».«the_Litv_IntLit_def» «semanticPrimitives».«the_Litv_Word8_def» «semanticPrimitives».«the_Litv_Word64_def» «semanticPrimitives».«the_Litv_Float64_def» «semanticPrimitives».«the_Litv_Char_def» «semanticPrimitives».«the_Boolv_def» «semanticPrimitives».«num_cmp_def» «semanticPrimitives».«int_cmp_def» «semanticPrimitives».«str_cmp_def» «misc».«append_thm» «misc».«SmartAppend_def» «misc».«append_SmartAppend» «misc».«MAP_FST_I_PAIR_MAP» «misc».«MAX_LIST_APPEND» «misc».«MAX_LIST_SNOC» «misc».«max3_def» «misc».«domain_nat_set_from_list» «misc».«find_index_ALL_DISTINCT_EL» «misc».«EVERY2_RC_same» «misc».«I_PERMUTES» «misc».«FUN_FMAP_FAPPLY_FEMPTY_FAPPLY» «misc».«LESS_1» «misc».«num_from_hex_string_num_to_hex_string» «misc».«MAPi_ID» «misc».«OPT_MMAP_SOME» «misc».«CHR_w2n_n2w_ORD_simp» «misc».«n2w_ORD_CHR_w2n_simp» «misc».«FIELDS_NEQ_NIL» «misc».«splitlines_nil» «misc».«splitlines_eq_nil» «misc».«plus_0_I» «misc».«OPTION_MAP_I» «misc».«is_subseq_refl» «misc».«is_subseq_nil» «misc».«EVEN_make_even» «misc».«v2w_32_F» «misc».«v2w_32_T» «misc».«fmap_update_def» «ast».«every_exp_def» «mllist».«sort_MEM» «mllist».«sort_LENGTH» «mllist».«sort_set» «word_simp».«all_names_def» «wordSem».«is_word_def» «wordSem».«get_word_def» «wordSem».«bad_fun_return_def» «wordSem».«cont_loop_def» «wordSem».«exit_loop_def» «data_to_word_memoryProof».«ref_ptr_annot_def» «data_to_word_memoryProof».«ThunkBlock_11» «data_to_word_memoryProof».«find_ref_def» «data_to_word_memoryProof».«data_up_to_APPEND» «data_to_word_memoryProof».«isDataElement_lemmas» «data_to_word_memoryProof».«LENGTH_write_bytes» «data_to_word_memoryProof».«small_num_small_int» «data_to_word_memoryProof».«small_int_w2n» «data_to_word_memoryProof».«v_same_type_def» «data_to_word_memoryProof».«v_depth_def» «data_to_word_memoryProof».«elements_list_def» «data_to_word_memoryProof».«bit_pattern_1100» «data_to_word_memoryProof».«LUPDATE_REPLICATE» «data_to_word_memoryProof».«BlockRep_heap_length» «data_to_word_memoryProof».«word_cond_add_def» «data_to_word_gcProof».«compiler_adjust_set» «data_to_word_gcProof».«ABS_w2n» «data_to_word_gcProof».«get_var_set_var» «data_to_word_gcProof».«set_var_set_var» «data_to_word_gcProof».«toAList_LN» «data_to_word_gcProof».«adjust_set_LN» «data_to_word_gcProof».«adjust_var_eq_numeral» «data_to_word_gcProof».«adjust_var_NEQ_0» «data_to_word_gcProof».«adjust_var_NEQ» «data_to_word_gcProof».«three_not_0» «data_to_word_gcProof».«shift_length_NOT_ZERO» «data_to_word_gcProof».«code_oracle_rel_NextFree» «data_to_word_gcProof».«adjust_var_NOT_0» «data_to_word_gcProof».«inc_clock_0» «data_to_word_gcProof».«inc_clock_inc_clock» «data_to_word_gcProof».«mk_loc_jmup_exc_inc_clock» «data_to_word_gcProof».«loc_ok_def» «data_to_word_gcProof».«get_vars_termdep» «data_to_word_gcProof».«join_env_locals_insert_odd» «data_to_word_gcProof».«join_env_locals_insert_dest_odd» «data_to_word_gcProof».«MustTerminate_limit_NOT_0» «data_to_word_gcProof».«memory_rel_Temp» «data_to_word_gcProof».«adjust_var_not_15» «dataSem».«do_cmp_def» «dataSem».«lim_safe_part_def» «dataSem».«lim_safe_def» «dataSem».«do_lim_safe» «dataSem».«install_sfs_def» «dataSem».«set_vars_clock» «data_to_word».«lookup_word_op_def» «dataProps».«OPTION_MAP2_ADD_SOME_0» «dataProps».«OPTION_MAP2_MAX_CANCEL» «dataProps».«OPTION_MAP2_NONE» «dataProps».«the_NONE» «dataProps».«initial_state_simp» «dataProps».«initial_state_with_simp» «dataProps».«lim_safe_eq» «dataProps».«do_stack_const» «dataProps».«Boolv_11» «dataProps».«s_peak_heap» «dataProps».«FUNPOW_dec_clock_code» «dataProps».«set_var_const» «dataProps».«set_vars_const» «dataProps».«set_vars_with_const» «dataProps».«call_env_const» «dataProps».«push_env_const» «dataProps».«with_same_clock» «dataProps».«dec_clock_const» «dataProps».«add_space_const» «dataProps».«get_code_labels_def» «wordProps».«state_const» «wordProps».«PAIR_MAP_EQ_PAIR» «wordProps».«OPTION_CASE_OPTION_MAP» «wordProps».«get_var_with_const» «wordProps».«get_vars_with_const» «wordProps».«set_var_const» «wordProps».«set_var_with_const» «wordProps».«unset_var_const» «wordProps».«unset_var_with_const» «wordProps».«set_vars_const» «wordProps».«set_vars_with_const» «wordProps».«get_store_with_const» «wordProps».«set_store_const» «wordProps».«set_store_with_const» «wordProps».«push_env_const» «wordProps».«push_env_with_const» «wordProps».«pop_env_with_const» «wordProps».«call_env_const» «wordProps».«call_env_with_const» «wordProps».«flush_state_const» «wordProps».«flush_state_with_const» «wordProps».«has_space_with_const» «wordProps».«gc_with_const» «wordProps».«alloc_with_const» «wordProps».«get_fp_var_with_const» «wordProps».«set_fp_var_const» «wordProps».«set_fp_var_with_const» «wordProps».«mem_load_with_const» «wordProps».«mem_store_with_const» «wordProps».«word_exp_with_const» «wordProps».«assign_with_const» «wordProps».«inst_with_const» «wordProps».«jump_exc_with_const» «wordProps».«get_var_imm_with_const» «wordProps».«dec_clock_const» «wordProps».«sh_mem_set_var_with_const» «wordProps».«sh_mem_load_with_const» «wordProps».«sh_mem_load_byte_with_const» «wordProps».«sh_mem_load16_with_const» «wordProps».«sh_mem_load32_with_const» «wordProps».«sh_mem_store_with_const» «wordProps».«sh_mem_store_byte_with_const» «wordProps».«sh_mem_store16_with_const» «wordProps».«sh_mem_store32_with_const» «wordProps».«share_inst_with_const» «wordProps».«cut_state_with_const» «wordProps».«get_var_set_store» «wordProps».«get_var_set_fp_var» «wordProps».«with_locals_same_clock» «wordProps».«epoch_append_not_nil» «wordProps».«epoch_append_SING» «wordProps».«epoch_append_LENGTH» «wordProps».«shift_seq_0» «wordProps».«with_same_compile_oracle» «wordProps».«drop_trace_NIL_epoch» «wordProps».«drop_trace_new_epoch» «wordProps».«ptr_eq_trace_not_nil» «wordProps».«ptr_eq_trace_LENGTH_NOT_0» «wordProps».«trace_agrees_NIL» «wordProps».«ptr_eq_trace_prefix_refl» «wordProps».«ptr_eq_trace_prefix_NIL» «wordProps».«ptr_eq_trace_prefix_NIL_epoch» «wordProps».«ptr_eq_epochs_LENGTH» «wordProps».«inc_clock_0» «wordProps».«inc_clock_inc_clock» «wordProps».«word_cmp_Word_Word» «backendProps».«SND_pure_co» «backendProps».«FST_pure_co» «backendProps».«option_le_def» «backendProps».«option_le_refl» «backendProps».«option_le_SOME_0» «wordLang».«cutsets_max_def» «word_bignumProof».«array_write_cancel» «word_bignumProof».«reg_write_cancel» «word_bignumProof».«clock_write_simp» «word_bignumProof».«dec_clock_write_simp» «word_bignumProof».«reg_write_simp» «word_bignumProof».«array_write_simp» «word_bignumProof».«delete_vars_simp» «word_bignumProof».«FLOOKUP_DOMSUB» «gc_shared».«heap_length_NIL» «gc_shared».«heap_split_0» «word_gcFunctions».«shift_length_has_fp_ops» «word_gcFunctions».«word_gc_fun_assum_has_fp_ops» «word_gcFunctions».«word_gc_move_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_has_fp_ops» «word_gcFunctions».«word_gc_move_list_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_list_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_list_has_fp_ops» «word_gcFunctions».«word_gc_move_roots_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_roots_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_roots_has_fp_ops» «word_gcFunctions».«word_gc_move_loop_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_data_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_data_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_refs_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_move_ref_list_has_fp_ops» «word_gcFunctions».«word_gen_gc_move_loop_has_fp_ops» «word_gcFunctions».«word_full_gc_has_fp_ops» «word_gcFunctions».«word_gen_gc_partial_full_has_fp_ops» «word_gcFunctions».«word_gen_gc_has_fp_ops» «word_gcFunctions».«glob_real_has_fp_ops» «word_gcFunctions».«word_gc_fun_has_fp_ops» «word_simpProof».«evaluate_drop_consts» «wordConvs».«labels_rel_refl» «wordConvs».«get_code_labels_def» «wordConvs».«good_handlers_def» «data_to_word_assign_commonProof».«IMP_LESS_MustTerminate_limit» «data_to_word_assign_commonProof».«TWO_LESS_MustTerminate_limit» «data_to_word_assign_commonProof».«opt_map_plus_zero_id» «data_to_word_assign_commonProof».«state_rel_ignore_safe_for_space» «data_to_word_assign_commonProof».«state_rel_peak_heap_length» «data_to_word_assign_commonProof».«OPTION_MAP2_NONE»
+hol4_add_simps «sptree».«domain_def» «sptree».«map_def» «sptree».«size_def» «dropWhile_def» «mapPartial_def» «OPTION_GUARD_def» «OPTION_CHOICE_def» «OPT_MMAP_def» «MAP2_DEF» «SUM_ALL_def» «NULL_DEF» «EVERY_DEF» «EXISTS_DEF»
+set_option hol4.v2 true
+set_option hol4.v3 true
+set_option hol4.v4 true
+set_option Elab.async false  -- the commands keep notes about the proof they are in
+attribute [-simp] List.mem_map List.map_inj_left List.map_map
 
 namespace data_to_word_assign_memProof
 open HOL
@@ -135,11 +152,11 @@ theorem WordCopySub_thm {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempty
 
 /- HOL4: k < 6 ⇒ copy_loop_ticks k = k + 1 -/
 theorem copy_loop_ticks_small (k : Nat) : k < 6 → copy_loop_ticks k = k + 1 := by
-  replayed
+  hol4 ⟨⟩ (simp_ [Once copy_loop_ticks_def])
 
 /- HOL4: 6 ≤ k ⇒ copy_loop_ticks k = 1 + copy_loop_ticks (k − 6) -/
 theorem copy_loop_ticks_large (k : Nat) : 6 ≤ k → copy_loop_ticks k = 1 + copy_loop_ticks (k - 6) := by
-  replayed
+  hol4 ⟨⟩ (simp_ [Once copy_loop_ticks_def])
 
 /- HOL4: ∀count c copy_source copy_target s memory domain final_memory return_value ret_section ret_label.
     memcopy6 count copy_source copy_target memory domain = SOME final_memory ∧
@@ -191,7 +208,10 @@ theorem WordCopyLoop_thm {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempt
 theorem copy_byte_length {α : Type} [Nonempty α] (aw : arch_width) (k : Nat) :
     arch_width_bits aw = dimindex α →
       (word_lsl (n2w ((2 : Nat) * k)) (arch_shift aw - (1 : Nat)) : word α) = word_mul (n2w k) bytes_in_word := by
-  replayed
+  hol4 ⟨⟩ (Cases_on aw
+  \\ rw_ [asm.arch_width_bits_def, asm.arch_shift_def]
+  \\ pop_assum (gsym assume_tac)
+  \\ simp_ [bytes_in_word_def, word_mul_n2w, word_lsl_n2w])
 
 /- HOL4: ∀count c copy_source copy_target s memory domain final_memory ticks return_value ret_section ret_label.
     word_copy_plan count copy_source copy_target memory domain = (ticks,SOME final_memory) ∧
@@ -272,7 +292,15 @@ theorem copy_loop_ticks_bound (copy_count : Nat) : copy_loop_ticks copy_count �
     FST (word_copy_plan copy_count copy_source copy_target copy_memory copy_domain) ≤ copy_count + 2 -/
 theorem word_copy_plan_ticks_bound {α β : Type} [Nonempty α] [Nonempty β] (copy_count : Nat) (copy_source : word α) (copy_target : word α) (copy_memory : word α → β) (copy_domain : word α → Prop) :
     Prod.fst (word_copy_plan copy_count copy_source copy_target copy_memory copy_domain) ≤ copy_count + 2 := by
-  replayed
+  hol4 ⟨copy_count copy_source copy_target copy_memory copy_domain⟩ ((qx_gen_tac copy_count \\ qx_gen_tac copy_source \\ qx_gen_tac copy_target \\ qx_gen_tac copy_memory \\ qx_gen_tac copy_domain)
+  \\ rw_ [word_copy_plan_def]
+  \\ with_thm copy_loop_ticks_bound (qspecl_then [copy_count] mp_tac)
+  \\ decide_tac)
+hol4_add_simps «data_to_word».«arch_size»
+hol4_del_simps «NORMEQ_CONV»
+hol4_del_simps «lift_disj_eq» «lift_imp_disj»
+hol4_del_simps «DIV_NUMERAL_THM»
+hol4_del_simps «fromAList_def» «domain_union» «domain_inter» «domain_difference» «domain_map» «sptree».«map_def» «sptree».«lookup_rwts» «sptree».«insert_notEmpty» «sptree».«isEmpty_union»
 
 /- HOL4: ∀code_first code_rest t.
     evaluate (Seq code_first code_rest,t) = (λ(res,s1). if res = NONE then evaluate (code_rest,s1) else (res,s1)) (evaluate (code_first,t)) -/
@@ -280,7 +308,8 @@ theorem evaluate_Seq_step {ffi γ α : Type} [Nonempty ffi] [Nonempty γ] [Nonem
     evaluate (wordLang.Seq code_first code_rest, t) =
       let (res, s1) := evaluate (code_first, t);
       if res = none then evaluate (code_rest, s1) else (res, s1) := by
-  replayed
+  hol4 ⟨code_first code_rest t⟩ (rpt gen_tac
+  \\ simp_ [Once wordSem.evaluate_def])
 
 /- HOL4: good_dimindex (:α) ⇒ (w2w x = w2w y ⇔ x = y) -/
 theorem w2w_byte_eq {α : Type} [Nonempty α] (x : word (Fin 8)) (y : word (Fin 8)) :
@@ -321,7 +350,7 @@ theorem word_has_zero_get_byte {α : Type} [Nonempty α] (w : word α) (be : Pro
 /- HOL4: ∀a w v be. get_byte a (w ⊕ v) be = get_byte a w be ⊕ get_byte a v be -/
 theorem get_byte_xor {α : Type} [Nonempty α] (a : word α) (w : word α) (v : word α) (be : Prop) :
     get_byte a (word_xor w v) be = word_xor (get_byte a w be) (get_byte a v be) := by
-  replayed
+  hol4 ⟨a w v be⟩ (simp_ [get_byte_def, GSYM LSR_BITWISE, GSYM WORD_w2w_OVER_BITWISE])
 
 /- HOL4: ∀w b be. good_dimindex (:α) ⇒ (w = word_of_byte (w2w b) ⇔ ∀i. i < dimindex (:α) DIV 8 ⇒ get_byte (n2w i) w be = b) -/
 theorem word_eq_broadcast {α : Type} [Nonempty α] (w : word α) (b : word (Fin 8)) (be : Prop) :
@@ -340,7 +369,15 @@ theorem ScanByte_word_test {α : Type} [Nonempty α] (w : word α) (needle : wor
       (if neq then ¬v = n2w 0
         else ¬word_and (word_sub v (word_of_byte (n2w 1))) (word_and (word_1comp v) (word_of_byte (n2w 128))) = n2w 0) =
         ∃ i, i < dimindex α / 8 ∧ (get_byte (n2w i) w be = needle) = ¬neq := by
-  replayed
+  hol4 ⟨w needle neq be⟩ (rpt gen_tac
+  \\ strip_tac
+  \\ Cases_on neq
+  >- (simp_ [address.WORD_EQ_XOR_ZERO]
+   \\ with_thm word_eq_broadcast (qspecl_then [w, needle, be] mp_tac)
+   \\ simp_ [])
+  \\ with_thm word_has_zero_get_byte (qspecl_then [w ^^^ word_of_byte (w2w needle), be] mp_tac)
+  \\ simp_ [get_byte_xor, get_byte_word_of_byte, address.WORD_EQ_XOR_ZERO]
+  \\ simp_ [EQ_SYM_EQ])
 
 /- HOL4: ∀pointer i. good_dimindex (:α) ∧ byte_aligned pointer ∧ i < dimindex (:α) DIV 8 ⇒ byte_align (pointer + n2w i) = pointer -/
 theorem ScanByte_aligned_offset {α : Type} [Nonempty α] (pointer : word α) (i : Nat) :
@@ -356,7 +393,20 @@ theorem ScanByte_load_word {α : Type} [Nonempty α] (m : word α → word_loc �
           dimindex α / 8 ≤ LENGTH bs ∧
             ∀ (i : Nat), i < LENGTH bs → mem_load_byte_aux m dm be (word_add pointer (n2w i)) = some (EL i bs)) →
       ∃ w, m pointer = Word w ∧ IN pointer dm ∧ ∀ (i : Nat), i < dimindex α / 8 → get_byte (n2w i) w be = EL i bs := by
-  replayed
+  hol4 ⟨m dm be pointer bs⟩ (rpt gen_tac
+  \\ strip_tac
+  \\ hol_have (0 < LENGTH bs) by_ gvs [good_dimindex_def]
+  \\ hol_have (mem_load_byte_aux m dm be pointer = some (EL 0 bs)) by_ (qpat_x_assum (∀ i, i < LENGTH bs → _) (qspecl_then [0] mp_tac)
+   \\ simp_ [])
+  \\ hol_have (byte_align pointer = pointer) by_ gvs [GSYM byte_align_aligned]
+  \\ namedCases_on (m pointer) ["raw", "ret1 ret2"]
+  \\ gvs [wordSem.mem_load_byte_aux_def]
+  \\ qx_gen_tac i
+  \\ strip_tac
+  \\ hol_have (get_byte (pointer + n2w i) raw be = get_byte (n2w i) raw be) by_ (irule get_byte_eq
+   \\ simp_ [ScanByte_aligned_offset])
+  \\ qpat_x_assum (∀ i, i < LENGTH bs → _) (qspecl_then [i] mp_tac)
+  \\ simp_ [ScanByte_aligned_offset])
 
 /- HOL4: ∀c. arch_width_bits c.arch_width = dimindex (:α) ⇒
       arch_bytes c.arch_width = dimindex (:α) DIV 8 ∧ i2w (if arch_bytes c.arch_width = 4 then 16843009 else 72340172838076673) = word_of_byte 1w ∧
@@ -536,12 +586,18 @@ theorem ScanByte_broadcast {α : Type} [Nonempty α] (c : config) (w : word α) 
       let q := word_or p (word_lsl p 16);
       (if arch_bytes (data_to_word.recordtype.config.seldef.arch_width c) = 4 then q else word_or q (word_lsl q 32)) =
         word_of_byte w := by
-  replayed
+  hol4 ⟨c w⟩ (rpt gen_tac
+  \\ Cases_on (c.arch_width)
+  \\ simp_ [asm.arch_width_bits_def, asm.arch_bytes_def]
+  \\ disch_then (gsym assume_tac)
+  \\ simp_ [word_of_byte_def, WORD_OR_COMM])
 
 /- HOL4: ∀c neq. (if neq then ScanNeq_code c else ScanEq_code c) = ScanByte_code c neq -/
 theorem ScanByte_code_cases (c : config) (neq : Prop) :
     (if neq then ScanNeq_code c else ScanEq_code c) = ScanByte_code c neq := by
-  replayed
+  hol4 ⟨c neq⟩ (rpt gen_tac
+  \\ Cases_on neq
+  \\ simp_ [ScanNeq_code_def, ScanEq_code_def])
 
 /- HOL4: ∀neq head needle pointer remaining index t ret1 ret2.
     good_dimindex (:α) ∧ mem_load_byte_aux t.memory t.mdomain t.be pointer = SOME head ∧ get_var 0 t = SOME (Loc ret1 ret2) ∧
@@ -719,7 +775,7 @@ theorem evaluate_ByteCopyShiftWords {α γ ffi : Type} [Nonempty α] [Nonempty �
 /- HOL4: byte_copy_flush be 0 carry b m = m -/
 theorem byte_copy_flush_zero {α β : Type} [Nonempty α] [Nonempty β] (be : Prop) (carry : word β) (b : word α) (m : word α → word_loc β) :
     byte_copy_flush be 0 carry b m = m := by
-  replayed
+  hol4 ⟨⟩ (simp_ [byte_copy_flush_def])
 
 /- HOL4: ∀c d s b carry old.
     good_dimindex (:α) ∧ d < dimindex (:α) DIV 8 ∧ get_var 6 s = SOME (Word b) ∧ get_var 10 s = SOME (Word carry) ∧
@@ -761,6 +817,7 @@ theorem evaluate_ByteCopyFlush {α γ ffi : Type} [Nonempty α] [Nonempty γ] [N
             wordSem.set_var 6 (Word (word_add b (n2w d)))
               (wordSem.set_var 1 (Word out) { s with memory := UPDATE b (Word out) (wordSem.state.memory s) })) := by
   replayed
+hol4_add_simps «integer_word».«i2w_pos» «integer_word».«i2w_w2i» «i2w_neg» «i2w_sub1» «data_to_word_memoryProof».«compiler_all_ones_i2w» «data_to_word».«get_lowerbits_def» «data_to_word».«make_ptr_def» «data_to_word».«make_cons_ptr_def»
 
 /- HOL4: get_var v t = SOME (Word i_w) ∧ good_dimindex (:α) ∧ arch_width_bits c.arch_width = dimindex (:α) ∧
   get_real_offset i_w = SOME y ⇒
@@ -771,7 +828,15 @@ theorem get_real_offset_lemma {α β γ : Type} [Nonempty α] [Nonempty β] [Non
           arch_width_bits (data_to_word.recordtype.config.seldef.arch_width c) = dimindex α ∧
             get_real_offset i_w = some y →
       word_exp t (real_offset c v) = some (Word y) := by
-  replayed
+  hol4 ⟨⟩ (fs [get_real_offset_def, backend_common.word_shift_def, data_to_word.arch_size]
+  \\ every_case_tac
+  \\ fs []
+  \\ fs [wordSem.get_var_def, real_offset_def, backend_common.word_shift_def, data_to_word.arch_size]
+  \\ (fs [wordSem.evaluate_def, wordSem.word_exp_def, wordSem.set_var_def, set_var_def, wordSem.get_store_def, wordSem.get_var_def, wordSem.the_words_def, wordSem.mem_load_def, wordSem.word_op_def, wordSem.word_sh_def])
+  \\ fs []
+  \\ fs [good_dimindex_def, dimword_def, bytes_in_word_def]
+  \\ rw_ []
+  \\ fs [wordSem.get_var_def, real_offset_def, backend_common.word_shift_def, data_to_word.arch_size])
 
 /- HOL4: get_var v t = SOME (Word w) ∧ good_dimindex (:α) ∧ arch_width_bits c.arch_width = dimindex (:α) ⇒
   word_exp t (real_byte_offset c v) = SOME (Word (w ⋙ 1)) -/
@@ -788,7 +853,10 @@ theorem reorder_lemma {α β γ δ ε : Type} [Nonempty α] [Nonempty β] [Nonem
         (wordSem.state.mdomain t) (x1 :: x2 :: x3 :: xs) →
       memory_rel c be ts (dataSem.state.refs x) (dataSem.state.space x) (wordSem.state.store t) (wordSem.state.memory t)
         (wordSem.state.mdomain t) (x3 :: x1 :: x2 :: xs) := by
-  replayed
+  hol4 ⟨⟩ (match_mp_tac memory_rel_rearrange
+  \\ fs []
+  \\ rw_ []
+  \\ fs [])
 
 /- HOL4: env_to_list y2 permute = (l',permute') ∧ cut_envs (adjust_sets keep_names) locals = SOME (y1,y2) ∧
   lookup 0 (union y2 y1) = SOME (Loc l1 l2) ⇒
@@ -797,16 +865,24 @@ theorem lookup_loc_lemma {α : Type} [Nonempty α] (y2 : spt (word_loc α)) (per
     env_to_list y2 permute = (l', permute') ∧
         cut_envs (adjust_sets keep_names) locals = some (y1, y2) ∧ lookup 0 (union y2 y1) = some (Loc l1 l2) →
       ALOOKUP l' 0 = none ∧ lookup 0 y1 = some (Loc l1 l2) := by
-  replayed
+  hol4 ⟨⟩ (strip_tac
+  \\ imp_res_tac wordProps.env_to_list_lookup_equiv
+  \\ gvs []
+  \\ reverse conj_asm1_tac
+  >- gvs [lookup_union]
+  \\ gvs [adjust_sets_def, wordSem.cut_envs_def]
+  \\ gvs [AllCaseEqs, wordSem.cut_names_def]
+  \\ gvs [lookup_inter_alt, data_to_word_gcProof.NOT_0_domain])
 
 /- HOL4: a * p + (b * p + k) = (a + b) * p + k -/
 theorem header_sum_reassoc (a : Nat) (p : Nat) (b : Nat) (k : Nat) : a * p + (b * p + k) = (a + b) * p + k := by
-  replayed
+  hol4 ⟨⟩ (rewrite_tac [RIGHT_ADD_DISTRIB, ADD_ASSOC])
+hol4_add_simps «arch_bytes_word»
 
 /- HOL4: set_vars [n] [w] t = set_var n w t -/
 theorem set_vars_sing {α β γ : Type} [Nonempty α] [Nonempty β] [Nonempty γ] (n : Nat) (w : word_loc α) (t : wordSem.state α β γ) :
     set_vars [n] [w] t = wordSem.set_var n w t := by
-  replayed
+  hol4 ⟨⟩ (EVAL_TAC)
 
 /- HOL4: n2w (2 * i) ≪ k = n2w i ≪ (k + 1) -/
 theorem TWO_MUL_LSL {α : Type} [Nonempty α] (i : Nat) (k : Nat) :
@@ -958,7 +1034,8 @@ theorem state_rel_FLOOKUP_heap {α β γ : Type} [Nonempty α] [Nonempty β] [No
         FLOOKUP (wordSem.state.store t) NextFree = some (Word nf) ∧
           FLOOKUP (wordSem.state.store t) CurrHeap = some (Word cu) ∧
             FLOOKUP (wordSem.state.store t) HeapLength = some (Word hl) := by
-  replayed
+  hol4 ⟨⟩ (rw_ [state_rel_thm, data_to_word_memoryProof.memory_rel_def, data_to_word_memoryProof.heap_in_memory_store_def]
+  \\ metis_tac [])
 
 /- HOL4: c.call_empty_ffi ∧ state_rel c l1 l2 s t NONE locs ∧ cut_env (adjust_sets ns) t.locals = SOME env ⇒
   evaluate (SilentFFI c 3 (adjust_sets ns),t) =
@@ -969,6 +1046,7 @@ theorem evaluate_SilentFFI_3 {α β γ : Type} [Nonempty α] [Nonempty β] [None
       evaluate (SilentFFI c 3 (adjust_sets ns), t) =
         (none, { t with locals := env, fp_regs := FEMPTY, memory := wordSem.state.memory t, ffi := wordSem.state.ffi t }) := by
   replayed
+hol4_add_simps «i2w_int_or» «i2w_mod_pow2» «compiler_ptr_bits_i2w»
 
 /- HOL4: (∃t k. op = MemOp (MutCons t k)) ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -1068,7 +1146,8 @@ theorem get_var_to_word_exp {α β γ : Type} [Nonempty α] [Nonempty β] [Nonem
         word_exp s (Op asm.Add [Var r, Const (int_of_num 1)]) = some (Word (word_add w (n2w 1))) ∧
           word_exp s (Op asm.Add [Var r, Const (int_of_num 2)]) = some (Word (word_add w (n2w 2))) ∧
             word_exp s (Op asm.Add [Var r, Const (int_of_num 3)]) = some (Word (word_add w (n2w 3))) := by
-  replayed
+  hol4 ⟨⟩ (EVAL_TAC
+  \\ rw_ [])
 
 /- HOL4: word_exp s (Op Add [Var n; Const c]) = (case get_var n s of NONE => NONE | SOME (Word w) => SOME (Word (w + i2w c)) | SOME (Loc v6 v7) => NONE) ∧
   word_exp s (Op Sub [Var n; Const c]) = case get_var n s of NONE => NONE | SOME (Word w) => SOME (Word (w − i2w c)) | SOME (Loc v6 v7) => NONE -/
@@ -1092,7 +1171,10 @@ theorem word_exp_set {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α]
 /- HOL4: good_dimindex (:α) ⇒ w2w (w2w w) = w -/
 theorem good_dimindex_w2w_byte {α : Type} [Nonempty α] (w : word (Fin 8)) :
     good_dimindex α → w2w (w2w w : word α) = w := by
-  replayed
+  hol4 ⟨⟩ (rw_ [good_dimindex_def]
+  \\ simp_ [w2w_w2w]
+  \\ match_mp_tac WORD_ALL_BITS
+  \\ fs [])
 
 /- HOL4: (set_var r v s).memory = s.memory ∧ (set_var r v s).mdomain = s.mdomain ∧ ((set_var r v s).be ⇔ s.be) ∧ (set_var r v s).code = s.code -/
 theorem set_var_consts {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α] (r : Nat) (v : word_loc α) (s : wordSem.state α β γ) :
@@ -1100,12 +1182,13 @@ theorem set_var_consts {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty �
       wordSem.state.mdomain (wordSem.set_var r v s) = wordSem.state.mdomain s ∧
         wordSem.state.be (wordSem.set_var r v s) = wordSem.state.be s ∧
           wordSem.state.code (wordSem.set_var r v s) = wordSem.state.code s := by
-  replayed
+  hol4 ⟨⟩ (fs [wordSem.set_var_def])
 
 /- HOL4: get_var r (s with memory := m) = get_var r s -/
 theorem get_var_consts {γ β α : Type} [Nonempty γ] [Nonempty β] [Nonempty α] (r : Nat) (m : word α → word_loc α) (s : wordSem.state α β γ) :
     get_var r { s with memory := m } = get_var r s := by
-  replayed
+  hol4 ⟨⟩ (EVAL_TAC
+  \\ rw_ [])
 
 /- HOL4: ∀be n a1 a2 m dm ret_val l1 l2 s m1.
     word_copy_fwd be n a1 a2 m dm = SOME m1 ∧ s.memory = m ∧ s.mdomain = dm ∧ (s.be ⇔ be) ∧ good_dimindex (:α) ∧
@@ -1281,7 +1364,14 @@ theorem byte_copy_range_inv_store {α : Type} [Nonempty α] (n : Nat) (a : word 
 /- HOL4: ∀n a b m dm i be. byte_copy_range_inv n a b m dm ∧ i < n ⇒ ∃value. mem_load_byte_aux m dm be (a + n2w i) = SOME value -/
 theorem byte_copy_range_inv_load {α : Type} [Nonempty α] (n : Nat) (a : word α) (b : word α) (m : word α → word_loc α) (dm : word α → Prop) (i : Nat) (be : Prop) :
     byte_copy_range_inv n a b m dm ∧ i < n → ∃ value, mem_load_byte_aux m dm be (word_add a (n2w i)) = some value := by
-  replayed
+  hol4 ⟨n a b m dm i be⟩ (rpt gen_tac
+  \\ strip_tac
+  \\ fs [byte_copy_range_inv_def]
+  \\ qpat_x_assum (∀ j, j < n → _) (qspecl_then [i] mp_tac)
+  \\ impl_tac
+  >- qpat_x_assum (i < n) irule
+  \\ disch_then assume_tac
+  \\ fs [isWord_exists, wordSem.mem_load_byte_aux_def])
 
 /- HOL4: ∀n a b m dm skip_bytes. byte_copy_range_inv n a b m dm ∧ skip_bytes ≤ n ⇒ byte_copy_range_inv (n − skip_bytes) (a + n2w skip_bytes) (b + n2w skip_bytes) m dm -/
 theorem byte_copy_range_inv_suffix {α : Type} [Nonempty α] (n : Nat) (a : word α) (b : word α) (m : word α → word_loc α) (dm : word α → Prop) (skip_bytes : Nat) :
@@ -1301,7 +1391,8 @@ theorem byte_copy_seq_unfold {α : Type} [Nonempty α] (be : Prop) (n : Nat) (a 
         OPTION_BIND (mem_load_byte_aux m dm be a) fun value =>
           OPTION_BIND (mem_store_byte_aux m dm be b value) fun updated =>
             byte_copy_seq be (n - 1) (word_add a (n2w 1)) (word_add b (n2w 1)) updated dm := by
-  replayed
+  hol4 ⟨⟩ (Cases_on n
+  \\ simp_ [byte_copy_seq_def])
 
 /- HOL4: ∀n be a b m dm. good_dimindex (:α) ∧ n < dimword (:α) ∧ byte_copy_range_inv n a b m dm ⇒ word_copy_fwd be (n2w n) a b m dm = byte_copy_seq be n a b m dm -/
 theorem word_copy_fwd_byte_copy_seq {α : Type} [Nonempty α] (n : Nat) (be : Prop) (a : word α) (b : word α) (m : word α → word_loc α) (dm : word α → Prop) :
@@ -1328,7 +1419,15 @@ theorem word_copy_fwd_step_byte {α : Type} [Nonempty α] (n : Nat) (a : word α
 theorem byte_align_add_words {α : Type} [Nonempty α] (k : Nat) (a : word α) :
     good_dimindex α ∧ k = dimindex α / 8 ∧ byte_aligned a →
       ∀ (i : Nat), byte_align (word_add a (n2w (i * k))) = word_add a (n2w (i * k)) := by
-  replayed
+  hol4 ⟨k a⟩ (rpt gen_tac
+  \\ strip_tac
+  \\ gen_tac
+  \\ hol_have (0 < k) by_ fs [good_dimindex_def]
+  \\ with_thm byte_align_add_offset (qspecl_then [a, i * k] mp_tac)
+  \\ impl_tac
+  >- simp_ []
+  \\ qpat_x_assum (k = dimindex (α) / 8) (gsym rewrite_with)
+  \\ simp_ [MULT_DIV])
 
 /- HOL4: ∀k n d a b m dm.
     good_dimindex (:α) ∧ k = dimindex (:α) DIV 8 ∧ 0 < n ∧ d < k ∧ byte_aligned a ∧ byte_aligned b ∧ byte_copy_range_inv n a (b + n2w d) m dm ⇒
@@ -1452,7 +1551,9 @@ theorem evaluate_ByteCopyAlign_start {α β γ : Type} [Nonempty α] [Nonempty �
 theorem byte_copy_memory_rel_update {β α : Type} [Nonempty β] [Nonempty α] (k : Nat) (blocks : Nat) (base : word α) (actual : word α → β) (model : word α → β) (p : word α) (value : β) :
     byte_copy_memory_rel k blocks base actual model →
       byte_copy_memory_rel k blocks base (UPDATE p value actual) (UPDATE p value model) := by
-  replayed
+  hol4 ⟨⟩ (rw_ [byte_copy_memory_rel_def, APPLY_UPDATE_THM]
+  \\ rpt CASE_TAC
+  \\ fs [])
 
 /- HOL4: ∀k a. good_dimindex (:α) ∧ k = dimindex (:α) DIV 8 ⇒ (a && n2w (k − 1) = 0w ⇔ byte_aligned a) -/
 theorem byte_copy_aligned_test {α : Type} [Nonempty α] (k : Nat) (a : word α) :
@@ -1661,7 +1762,18 @@ theorem CopyByteAlign_thm {α β γ : Type} [Nonempty α] [Nonempty β] [Nonempt
 theorem byte_copy_ranges_disjoint {α : Type} [Nonempty α] (n : Nat) (b : word α) (a : word α) :
     n < dimword α ∧ n ≤ w2n (word_sub b a) ∧ n ≤ w2n (word_sub a b) →
       ∀ (i j : Nat), i < n ∧ j < n → ¬word_add a (n2w i) = word_add b (n2w j) := by
-  replayed
+  hol4 ⟨n b a⟩ (rpt gen_tac
+  \\ rpt strip_tac
+  \\ hol_have (b - a = n2w i - n2w j ∧ a - b = n2w j - n2w i) by_ (qpat_x_assum (a + n2w i = b + n2w j) mp_tac
+   \\ rewrite_tac [WORD_EQ_SUB_LADD, GSYM WORD_ADD_SUB_SYM, WORD_EQ_SUB_RADD]
+   \\ simp_ [WORD_ADD_COMM])
+  \\ Cases_on (j ≤ i)
+  >- (hol_have (i - j < dimword (α)) by_ decide_tac
+   \\ hol_have (w2n (b - a) = i - j) by_ simp_ [GSYM n2w_sub, w2n_n2w, LESS_MOD]
+   \\ decide_tac)
+  \\ hol_have (i ≤ j ∧ j - i < dimword (α)) by_ decide_tac
+  \\ hol_have (w2n (a - b) = j - i) by_ simp_ [GSYM n2w_sub, w2n_n2w, LESS_MOD]
+  \\ decide_tac)
 
 /- HOL4: ∀k a.
     good_dimindex (:α) ∧ k = dimindex (:α) DIV 8 ⇒
@@ -1678,7 +1790,15 @@ theorem byte_copy_align_prefix {α : Type} [Nonempty α] (k : Nat) (a : word α)
 theorem byte_copy_align_initial {α : Type} [Nonempty α] (k : Nat) (n : Nat) (a : word α) (b : word α) (m : word α → word_loc α) (dm : word α → Prop) :
     good_dimindex α ∧ k = dimindex α / 8 ∧ byte_copy_range_inv n a b m dm →
       ∃ prefix_bytes, byte_copy_align_inv k n prefix_bytes a b m m dm := by
-  replayed
+  hol4 ⟨k n a b m dm⟩ (rpt gen_tac
+  \\ strip_tac
+  \\ with_thm byte_copy_align_prefix (qspecl_then [k, a] mp_tac)
+  \\ impl_tac
+  >- (conj_tac
+   \\ first_x_assum irule)
+  \\ disch_then (choose prefix_bytes assume_tac)
+  \\ qexists_tac (prefix_bytes)
+  \\ simp_ [byte_copy_align_inv_def, byte_copy_memory_rel_refl])
 
 /- HOL4: ∀n b a m dm be.
     n < dimword (:α) ∧ n ≤ w2n (b − a) ∧ n ≤ w2n (a − b) ∧
@@ -1693,7 +1813,25 @@ theorem byte_copy_range_inv_from_loads {α : Type} [Nonempty α] (n : Nat) (b : 
                 IS_SOME (mem_load_byte_aux m dm be (word_add a (n2w i))) ∧
                   IS_SOME (mem_load_byte_aux m dm be (word_add b (n2w i)))) →
       byte_copy_range_inv n a b m dm := by
-  replayed
+  hol4 ⟨n b a m dm be⟩ (rpt gen_tac
+  \\ strip_tac
+  \\ rewrite_tac [byte_copy_range_inv_def]
+  \\ conj_tac
+  >- (qx_gen_tac i
+   \\ strip_tac
+   \\ qpat_x_assum (∀ j, j < n → _) (qspecl_then [i] mp_tac)
+   \\ simp_ []
+   \\ namedCases_on (m (byte_align (a + n2w i))) ["source_word", "source_l1 source_l2"]
+   \\ namedCases_on (m (byte_align (b + n2w i))) ["target_word", "target_l1 target_l2"]
+   \\ gvs [wordSem.mem_load_byte_aux_def, wordSem.isWord_def, AllCaseEqs]
+   \\ Cases_on (byte_align (a + n2w i) ∈ₕ dm)
+   \\ Cases_on (byte_align (b + n2w i) ∈ₕ dm)
+   \\ simp_ [])
+  \\ with_thm byte_copy_ranges_disjoint (qspecl_then [n, b, a] mp_tac)
+  \\ impl_tac
+  >- (rpt conj_tac
+   \\ first_x_assum irule)
+  \\ simp_ [])
 
 /- HOL4: ∀offset ys value tail.
     offset < LENGTH ys ⇒
@@ -1704,7 +1842,9 @@ theorem byte_copy_update_suffix {α : Type} [Nonempty α] (offset : Nat) (ys : L
       APPEND (APPEND (TAKE (offset + 1) (LUPDATE value offset ys)) tail)
           (DROP (offset + 1 + LENGTH tail) (LUPDATE value offset ys)) =
         APPEND (APPEND (TAKE offset ys) (value :: tail)) (DROP (offset + Nat.succ (LENGTH tail)) ys) := by
-  replayed
+  hol4 ⟨offset ys value tail⟩ (Induct
+  \\ Cases_on ys
+  \\ fs [LUPDATE_def])
 
 /- HOL4: ∀be ts sp st dm flag p w vars array_flag target_base bytes refs offset ys m a.
     good_dimindex (:α) ∧ memory_rel c be ts refs sp st m dm ((RefPtr flag p,Word w)::vars) ∧ lookup p refs = SOME (ByteArray array_flag ys) ∧
@@ -1794,11 +1934,20 @@ theorem push_env_store {α β γ : Type} [Nonempty α] [Nonempty β] [Nonempty �
         wordSem.state.mdomain (push_env x y s) = wordSem.state.mdomain s ∧
           wordSem.state.code (push_env x y s) = wordSem.state.code s ∧
             wordSem.state.be (push_env x y s) = wordSem.state.be s := by
-  replayed
+  hol4 ⟨⟩ (Cases_on y
+  \\ fs [wordSem.push_env_def]
+  \\ TRY pairarg_tac
+  \\ fs []
+  \\ PairCases_on x'
+  \\ fs [wordSem.push_env_def]
+  \\ TRY pairarg_tac
+  \\ fs [])
 
 /- HOL4: ¬(i < 0) ⇔ ∃n. i = &n -/
 theorem not_less_zero_int_eq (i : Int) : (¬i < int_of_num 0) = ∃ n, i = int_of_num n := by
-  replayed
+  hol4 ⟨⟩ (Cases_on i
+  \\ fs [])
+hol4_add_simps «arch_width_eq32» «arch_bytes_scaled_word»
 
 /- HOL4: cut_env kept_names s_locals = SOME x ∧ cut_envs (adjust_sets kept_names) t_locals = SOME (y1,y2) ∧ n ∈ domain x ⇒
   adjust_var n ∈ domain y2 -/
@@ -1806,7 +1955,12 @@ theorem IN_adjust_var_lemma {α β : Type} [Nonempty α] [Nonempty β] (kept_nam
     dataSem.cut_env kept_names s_locals = some x ∧
         cut_envs (adjust_sets kept_names) t_locals = some (y1, y2) ∧ IN n (domain x) →
       IN (adjust_var n) (domain y2) := by
-  replayed
+  hol4 ⟨⟩ (rw_ []
+  \\ gvs [wordSem.cut_envs_def, AllCaseEqs, adjust_sets_def, wordSem.cut_names_def, lookup_inter_alt, dataSem.cut_env_def]
+  \\ gvs [domain_union, domain_inter, adjust_var_IN_adjust_set]
+  \\ gvs [SUBSET_DEF]
+  \\ first_x_assum irule
+  \\ simp_ [adjust_var_IN_adjust_set])
 
 /- HOL4: good_dimindex (:α) ∧ small_int (dimindex (:α)) (&n) ⇒ Smallnum (&n) ⋙ 1 = n2w n -/
 theorem Smallnum_lsr_1 {α : Type} [Nonempty α] (n : Nat) :
@@ -1868,7 +2022,10 @@ theorem do_app_aux_CopyWord_F {β α : Type} [Nonempty β] [Nonempty α] (vs : L
                   s2 =
                     { s with
                       refs := sptree.insert copy_target_location (ValueArray copy_result_values) (dataSem.state.refs s) } := by
-  replayed
+  hol4 ⟨⟩ (simp_ [do_app_aux_def, AllCaseEqs, word_copy_source_def, PULL_EXISTS]
+  \\ eq_tac
+  \\ rw_ []
+  \\ gvs [])
 
 /- HOL4: do_app_aux (MemOp (CopyWord T)) vs s = Rval (v,s2) ⇔
   ∃copy_source copy_source_values copy_source_offset copy_length copy_result_values.
@@ -1887,7 +2044,10 @@ theorem do_app_aux_CopyWord_T {β α : Type} [Nonempty β] [Nonempty α] (vs : L
                   (with_fresh_ts s 1 fun ts next => Rval (dataSem.v.Block ts 0 copy_result_values, next) :
                       semanticPrimitives.result (dataSem.v × dataSem.state α β) dataSem.v) =
                     Rval (v, s2)) := by
-  replayed
+  hol4 ⟨⟩ (simp_ [do_app_aux_def, AllCaseEqs, word_copy_source_def, PULL_EXISTS]
+  \\ eq_tac
+  \\ rw_ []
+  \\ gvs [])
 
 /- HOL4: op = MemOp (CopyWord F) ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -2036,14 +2196,19 @@ theorem byte_copy_alloc_edge_indices (payload_words : Nat) (j : Nat) :
           j = payload_words - 1 ∨
             2 ≤ payload_words ∧ j = payload_words - 2 ∨
               3 ≤ payload_words ∧ j = payload_words - 3 ∨ 4 ≤ payload_words ∧ j = payload_words - 4) := by
-  replayed
+  hol4 ⟨⟩ (strip_tac
+  \\ decide_tac)
 
 /- HOL4: j < payload_words ⇒ base + n2w ((payload_words − 1) * k) − n2w (j * k) = base + n2w ((payload_words − (j + 1)) * k) -/
 theorem byte_copy_alloc_init_address {α : Type} [Nonempty α] (j : Nat) (payload_words : Nat) (base : word α) (k : Nat) :
     j < payload_words →
       word_sub (word_add base (n2w ((payload_words - 1) * k))) (n2w (j * k)) =
         word_add base (n2w ((payload_words - (j + 1)) * k)) := by
-  replayed
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (j ≤ payload_words - 1) by_ decide_tac
+  \\ hol_have (j * k ≤ (payload_words - 1) * k) by_ simp_ [LE_MULT_RCANCEL]
+  \\ hol_have (payload_words - 1 - j = payload_words - (j + 1)) by_ decide_tac
+  \\ simp_ [WORD_ADD_SUB_ASSOC, GSYM n2w_sub, GSYM RIGHT_SUB_DISTRIB])
 
 /- HOL4: 0 < payload_words ⇒
   ∀p. byte_copy_alloc_init k payload_words base m p = if ∃j. j < payload_words ∧ (j = 0 ∨ payload_words ≤ j + 4) ∧ p = base + n2w (j * k) then Word 0w else m p -/
@@ -2086,7 +2251,34 @@ theorem byte_copy_range_inv_from_arrays {α : Type} [Nonempty α] (c : config) (
               ¬p1 = p2 ∧
                 get_real_addr c st w1 = some a ∧ get_real_addr c st w2 = some b ∧ offset + n ≤ LENGTH xs ∧ n ≤ LENGTH ys →
       byte_copy_range_inv n (word_add (word_add a bytes_in_word) (n2w offset)) (word_add b bytes_in_word) m dm := by
-  replayed
+  hol4 ⟨⟩ (strip_tac
+  \\ hol_have (∀ i, i < LENGTH xs → mem_load_byte_aux m dm be (a + bytes_in_word + n2w i) = some (EL i xs)) by_ (rpt strip_tac
+   \\ (drule_all memory_rel_ByteArray_loads \\ disch_then irule))
+  \\ hol_have (∀ i j, i < LENGTH xs ∧ j < LENGTH ys → a + bytes_in_word + n2w i ≠ b + bytes_in_word + n2w j) by_ ((qx_gen_tac i \\ qx_gen_tac j)
+   \\ strip_tac
+   \\ (drule_all memory_rel_byte_arrays_disjoint \\ disch_then irule))
+  \\ qpat_x_assum (memory_rel _ _ _ _ _ _ _ _ _) (then_into memory_rel_swap assume_tac)
+  \\ hol_have (∀ i, i < LENGTH ys → mem_load_byte_aux m dm be (b + bytes_in_word + n2w i) = some (EL i ys)) by_ (rpt strip_tac
+   \\ (drule_all memory_rel_ByteArray_loads \\ disch_then irule))
+  \\ rewrite_tac [byte_copy_range_inv_def, address.word_arith_lemma1]
+  \\ conj_tac
+  >- (qx_gen_tac i
+   \\ strip_tac
+   \\ qpat_x_assum (∀ i, i < LENGTH xs → _) (qspecl_then [offset + i] mp_tac)
+   \\ impl_tac
+   >- decide_tac
+   \\ strip_tac
+   \\ qpat_x_assum (∀ i, i < LENGTH ys → _) (qspecl_then [i] mp_tac)
+   \\ impl_tac
+   >- decide_tac
+   \\ strip_tac
+   \\ gvs [wordSem.mem_load_byte_aux_def, wordSem.isWord_def, AllCaseEqs])
+  \\ (qx_gen_tac i \\ qx_gen_tac j)
+  \\ strip_tac
+  \\ qpat_x_assum (∀ i j, i < LENGTH xs ∧ j < LENGTH ys → _) (qspecl_then [offset + i, j] mp_tac)
+  \\ impl_tac
+  >- decide_tac
+  \\ simp_ [])
 
 /- HOL4: get_var count_reg s = SOME (Word (n2w len)) ∧ get_var zero_reg s = SOME (Word 0w) ∧ word_exp s address_exp = SOME (Word p) ∧ len < dimword (:α) ∧
   limit < dimword (:α) ∧ (¬(len < limit) ⇒ p ∈ s.mdomain) ⇒
@@ -2217,7 +2409,10 @@ theorem state_rel_bound_stack_max {α ffi γ : Type} [Nonempty α] [Nonempty ffi
 theorem call_env_push_env_dec_clock_lift {ffi γ α : Type} [Nonempty ffi] [Nonempty γ] [Nonempty α] (args : List (word_loc α)) (b : Option Nat) (y1 : spt (word_loc α)) (y2 : spt (word_loc α)) (ck' : Nat) (tp : Nat) (t : wordSem.state α γ ffi) :
     call_env args b (push_env (y1, y2) none (dec_clock { t with clock := ck', termdep := tp })) =
       { call_env args b (push_env (y1, y2) none t) with clock := ck' - 1, termdep := tp } := by
-  replayed
+  hol4 ⟨⟩ (simp_ [wordSem.dec_clock_def, wordSem.call_env_def, wordSem.push_env_def]
+  \\ pairarg_tac
+  \\ fs []
+  \\ simp_ [wordSem.state_component_equality])
 
 /- HOL4: op = MemOp (CopyByte T) ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -2433,7 +2628,7 @@ theorem assign_XorByte {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempty 
 /- HOL4: cut_state_opt (SOME ns) s = SOME x ⇒ cut_locals ns s = x -/
 theorem cut_state_opt_IMP_cut_locals {α β : Type} [Nonempty α] [Nonempty β] (ns : spt Unit) (s : dataSem.state α β) (x : dataSem.state α β) :
     cut_state_opt (some ns) s = some x → cut_locals ns s = x := by
-  replayed
+  hol4 ⟨⟩ (gvs [dataSem.cut_state_opt_def, dataSem.cut_state_def, data_to_word_gcProof.cut_locals_def, AllCaseEqs])
 
 /- HOL4: op = MemOp ConfigGC ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -2517,7 +2712,10 @@ theorem do_app_RefByte_eq {ffi γ : Type} [Nonempty ffi] [Nonempty γ] (fl : Pro
                       (size_of_heap_args [dataSem.v.Number i, dataSem.v.Number (int_of_num (w2n w))] s +
                         space_consumed s (MemOp (RefByte fl))
                           [dataSem.v.Number i, dataSem.v.Number (int_of_num (w2n w))]) } := by
-  replayed
+  hol4 ⟨⟩ (simp_ [dataSem.do_app_def, dataSem.do_app_aux_def, dataSem.do_space_def, dataSem.do_stack_def, dataSem.lim_safe_def, dataLang.op_space_reset_def, dataSem.allowed_op_def, dataSem.consume_space_def, dataSem.check_lim_def, AllCaseEqs]
+  \\ strip_tac
+  \\ gvs []
+  \\ simp_ [dataSem.state_component_equality, CONJ_COMM])
 
 /- HOL4: (∃fl. op = MemOp (RefByte fl)) ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -2546,7 +2744,7 @@ theorem assign_RefByte {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempty 
 /- HOL4: lookup x (set_var x y z).locals = SOME y -/
 theorem lookup_set_var {α β γ : Type} [Nonempty α] [Nonempty β] [Nonempty γ] (x : Nat) (y : word_loc α) (z : wordSem.state α β γ) :
     lookup x (wordSem.state.locals (wordSem.set_var x y z)) = some y := by
-  replayed
+  hol4 ⟨⟩ (rw_ [wordSem.set_var_def, lookup_insert])
 
 /- HOL4: lookup 0 (call_env (x::ts) a1 a2).locals = SOME x ∧ lookup 2 (call_env (x::y::ts) a1 a2).locals = SOME y ∧
   lookup 4 (call_env (x::y::z::ts) a1 a2).locals = SOME z -/
@@ -2588,7 +2786,10 @@ theorem AllocVar_thm_binary {α ffi γ : Type} [Nonempty α] [Nonempty ffi] [Non
                   wordSem.state.code_buffer r = wordSem.state.code_buffer t ∧
                     wordSem.state.data_buffer r = wordSem.state.data_buffer t ∧
                       wordSem.state.compile_oracle r = wordSem.state.compile_oracle t ∧ q = none) := by
-  replayed
+  hol4 ⟨c l1 l2 s t locs a1 a2 x' xa i vv limit q r⟩ (rpt gen_tac
+  \\ strip_tac
+  \\ drule_all AllocVar_thm_nary
+  \\ simp_ [])
 
 /- HOL4: op = MemOp RefArray ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -2613,6 +2814,7 @@ theorem assign_RefArray {α γ ffi : Type} [Nonempty α] [Nonempty γ] [Nonempty
                     (¬data_to_word.recordtype.config.seldef.gc_kind c = None → ¬dataSem.state.safe_for_space s2)) ∧
               (¬q = some NotEnoughSpace → state_rel c l1 l2 (dataSem.set_var dest v s2) r none locs ∧ q = none) := by
   replayed
+hol4_add_simps «compiler_tag_mask_i2w»
 
 /- HOL4: op = MemOp LengthByte ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧
@@ -2803,7 +3005,9 @@ theorem bit_len_lemma {α : Type} [Nonempty α] (k : Nat) :
           (word_lsl (word_mul (word_2comp (n2w 1)) bytes_in_word) 3) :
         word α) =
       n2w ((8 : Nat) * k) := by
-  replayed
+  hol4 ⟨⟩ (rewrite_tac [WORD_MUL_LSL, GSYM WORD_LEFT_ADD_DISTRIB]
+  \\ rewrite_tac [GSYM word_add_n2w, n2w_w2n, GSYM WORD_NEG_MUL, GSYM WORD_ADD_ASSOC, WORD_ADD_RINV, WORD_ADD_0]
+  \\ simp_ [word_mul_n2w])
 
 /- HOL4: assign c secn l dest (MemOp BoundsCheckBit) args names =
   case args of
@@ -2881,6 +3085,7 @@ theorem assign_BoundsCheckBit_2 {α γ ffi : Type} [Nonempty α] [Nonempty γ] [
                     (¬data_to_word.recordtype.config.seldef.gc_kind c = None → ¬dataSem.state.safe_for_space s2)) ∧
               (¬q = some NotEnoughSpace → state_rel c l1 l2 (dataSem.set_var dest v s2) r none locs ∧ q = none) := by
   replayed
+hol4_add_simps «compiler_Smallnum_i2w»
 
 /- HOL4: do_app (MemOp Ref) vals x =
   case consume_space (LENGTH vals + 1) x of
@@ -2906,7 +3111,10 @@ theorem do_app_Ref {α β : Type} [Nonempty α] [Nonempty β] (vals : List v) (x
                   (dataSem.state.refs s1),
               safe_for_space :=
                 dataSem.state.safe_for_space (do_stack (MemOp Ref) vals (do_lim_safe s1 (MemOp Ref) vals)) }) := by
-  replayed_by_kernel
+  hol4 ⟨⟩ (fs [do_app_def, do_app_aux_def, do_space_def, data_space.op_space_req_def, dataLang.op_space_reset_def, do_stack_def, stack_consumed_def, allowed_op_def, consume_space_def]
+  \\ rw_ []
+  \\ Cases_on vals
+  \\ fs [])
 
 /- HOL4: op = MemOp Ref ⇒
   state_rel c l1 l2 s t NONE locs ∧ (op_requires_names op ⇎ names_opt = NONE) ∧ cut_state_opt names_opt s = SOME x ∧

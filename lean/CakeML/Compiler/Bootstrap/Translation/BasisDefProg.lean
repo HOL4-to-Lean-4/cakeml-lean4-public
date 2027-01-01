@@ -1,1 +1,1 @@
--- CakeML `compiler/bootstrap/translation/basis_defProgScript.sml`: the script holds no hand-written theorem or definition. The facts that HOL4's translator generates in it are not translated.
+-- CakeML `compiler/bootstrap/translation/basis_defProgScript.sml`: the script holds no hand-written theorem or definition. `Proofs/BasisDefProgThms.lean` has the theorem that HOL4's translator generates in it.

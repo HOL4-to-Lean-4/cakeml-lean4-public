@@ -1,3 +1,4 @@
+import CakeML.Aux.PartA.PrefixLub
 import CakeML.Prelude.PrefixLub
 import CakeML.Semantics.Proofs.SemanticsProps
 import CakeML.Aux.M12PartC.Tree
@@ -31,7 +32,7 @@ theorem lub_from {β : Type} (f : Nat → List β) (mono : ∀ i j, i ≤ j → 
     · exact Or.inr (lp _ _ (mono _ _ h))
   have hl : lprefix_lub (IMAGE (fun k => llist.fromList (f k)) UNIV)
       (build_lprefix_lub (IMAGE (fun k => llist.fromList (f k)) UNIV)) :=
-    Classical.epsilon_spec (_root_.Aux.M5PartC.lubExists _ hc)
+    _root_.Aux.PrefixLub.build_lprefix_lub_thm hc
   have h1 := hl.1 (llist.fromList (f k)) ⟨k, rfl, trivial⟩
   have h2 := lp _ _ ha
   rw [_root_.Aux.M5PartC.belowIff] at h1 h2 ⊢

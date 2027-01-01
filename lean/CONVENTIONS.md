@@ -121,7 +121,7 @@ written in Lean. `NAMES.tsv` is the machine-readable list of every name. The mod
   `FLOOKUP f x` (= `f.look x`), `FDOM f` (a set; `x ∈ FDOM f`), `FRANGE`, `f ⊑ g` = `SUBMAP f g`, `f ⊌ g` = `FUNION f g`,
   `f \\ k` = `fdomsub f k`, `DRESTRICT`, `FDIFF`, `f o_f g` = `o_f f g`, `FEVERY`, `fmap_rel`, `alist_to_fmap`, `ALOOKUP`.
 * `(a =+ b) f` = `HOL.UPDATE a b f`; `f o g` = `f ∘ g`; `I`, `K`, `S`, `C`/`flip`, `W` are `HOL.I` etc.
-* `@x. P x` = `HOL.SELECT P`; `ARB` = `HOL.ARB` (= `SELECT (fun _ => False)`, as in HOL4); `some x. P x` = `HOL.option_some P`;
+* `@x. P x` = `HOL.SELECT P`; `ARB` = `HOL.ARB` (`opaque`: HOL4 has no definition for it, so nothing can be proved about its value); `some x. P x` = `HOL.option_some P`;
   `LEAST n. P n` = `HOL.LEAST P`; `THE`, `IS_SOME`, `IS_NONE`, `OPTION_MAP`, `OPTION_BIND`, ... are in `HOL`.
 * `f ## g` = `HOL.PAIR_MAP f g`; `UNCURRY`, `CURRY`, `LEX`, `pair_size`.
 * `R^*` = `HOL.RTC R`, `R^+` = `HOL.TC R`.
@@ -240,13 +240,13 @@ the table. These are the ones of milestone 1; `ALLOW_OPAQUE.txt` has all of them
 | `LEAST_unspec` | `LEAST P` when no number satisfies `P` (Prelude/Core) |
 | `LOG_unspec` | `LOG a n` outside `1 < a ∧ 0 < n` (Prelude/Core) |
 | `int_div_unspec`, `int_mod_unspec`, `int_quot_unspec`, `int_rem_unspec` | `i / 0`, `i % 0`, `i quot 0`, `i rem 0` (Prelude/Int) |
-| `FAPPLY_unspec` | `f ' x` for `x ∉ FDOM f`; one value per type, the same for every map and key, as `FEMPTY ' x` in HOL4 (Prelude/FiniteMap) |
+| `FAPPLY_unspec` | `f ' x` for `x ∉ FDOM f`; it is `OUTL (INR ())`, as in HOL4 (a definition, Prelude/FiniteMap) |
 | `FUN_FMAP_unspec` | `FUN_FMAP f P` for infinite `P` (Prelude/FiniteMap) |
 | `MAP_KEYS_unspec` | values of `MAP_KEYS f fm` when `f` is not injective on `FDOM fm` (the domain is still `IMAGE f (FDOM fm)`) |
 | `CARD_unspec` | `CARD s` for infinite `s` (Prelude/PredSet) |
 | `CHR_unspec` | `CHR n` for `n ≥ 256` (Prelude/String) |
 | `llist_abs_unspec` | `llist_abs f` for `f` outside the representing set (Prelude/Llist) |
-| `fcp_index_unspec` | `w ' i` for `i ≥ dimindex(:α)` (Prelude/Words) |
+| `finite_index` | the position that `w ' i` reads for `i ≥ dimindex(:α)`: some position below the width, the same for every `w`, as in HOL4 (Prelude/Words) |
 
 Theory-level opaques (missing patterns of a HOL4 function; each takes the actual arguments, so no equation
 between two unspecified inputs can be proved): `semanticPrimitivesProps.dest_Refv_unspec` (`dest_Refv` on

@@ -105,11 +105,8 @@ def ref_init_dim : Nat := 0
 def ref_init_dim_v := NUM_v ref_init_dim
 /- HOL4: ∀po. ref_init_dim_refs po = [] -/
 def ref_init_dim_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure ref_init_dimOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: ref_init_dim_po -/
-def ref_init_dim_po := (Classical.choice (inferInstance : Nonempty ref_init_dimOracle)).fn
+/- HOL4: ref_init_dim_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def ref_init_dim_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: dim = Loc T 0 -/
 def dim := Loc True 0
 /- HOL4: rarray_init_adj_mat_loc = Loc T 1 -/

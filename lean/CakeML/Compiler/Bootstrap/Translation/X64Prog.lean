@@ -13,10 +13,6 @@ open asm (asm_config)
 open semanticPrimitives (v)
 open x64_target (x64_config)
 
-/- HOL4: ASM_ASM_CONFIG_TYPE x64_config x64_config_v -/
-/-- HOL4 introduces this constant by its property alone (`new_specification`). -/
-def x64_config_v : v := (HOL.Aux.specPick fun x => ASM_ASM_CONFIG_TYPE x64_config x).val
-
 end x64Prog
 
 namespace x64Prog
@@ -184,37 +180,5 @@ theorem case_append2 {α : Type} (a : List α) (b : α) (c : α) (e : List α) :
       APPEND a [b, c] := by
   cases a <;> rfl
 
-/- HOL4: ASM_ASM_CONFIG_TYPE x64_config x64_config_v -/
-theorem x64_config_v_thm : ASM_ASM_CONFIG_TYPE x64_config x64_config_v := by
-  open ml_translator ast «namespace» mlstring semanticPrimitives ag32Prog in
-    have valid : ∃ w, Arrow (std_prelude.SUM_TYPE ASM_BINOP_TYPE ASM_CMP_TYPE)
-        (Arrow INT BOOL) x64_config.valid_imm w := by
-      let n := mlit "i"
-      let arg := Var (Short n)
-      let le := fun x y => App (Test (Compare Leq) IntT) [x, y]
-      let body := Log Andalso (le (Lit (IntLit (-2147483648))) arg)
-        (le arg (Lit (IntLit 2147483647)))
-      refine ⟨Closure default n (Fun n body), _root_.Aux.M5PartA.funIff.mp ?_⟩
-      apply Eval_Fun
-      intro u b _
-      apply Eval_Fun
-      intro v i hi
-      have arg_eval (env : sem_env semanticPrimitives.v) : ml_translator.Eval (ml_prog.write n v env) arg (INT i) :=
-        Eval_Var_Short _ _ hi n _ (by rw [_root_.Aux.M5PartA.lookupWrite, if_pos rfl])
-      exact Eval_And _ _ _ True True _ _
-        ⟨fun _ => Eval_INT_LESS_EQ _ _ _ _ _ (Eval_Val_INT _ _) (arg_eval _),
-         fun _ => Eval_INT_LESS_EQ _ _ _ _ _ (arg_eval _) (Eval_Val_INT _ _)⟩ ⟨trivial, fun _ => trivial⟩
-    obtain ⟨w, hw⟩ := valid
-    obtain ⟨v, hv⟩ := _root_.Aux.M16PartV.encoder
-    refine (HOL.Aux.specPick (fun v => ASM_ASM_CONFIG_TYPE x64_config v)).property ?_
-    unfold x64_config ASM_ASM_CONFIG_TYPE
-    exact ⟨_, _, v, _, _, _, _, _, _, _, w, _, _, _, _, _, _, rfl, rfl, hv, rfl, rfl, rfl,
-      ⟨_, _, rfl, rfl, _, _, rfl, rfl, rfl⟩, rfl, rfl, rfl, hw,
-      ⟨_, _, rfl, rfl, rfl⟩,
-      ⟨_, _, rfl, rfl, rfl⟩,
-      ⟨_, _, rfl, rfl, rfl⟩,
-      ⟨_, _, rfl, rfl, rfl⟩,
-      ⟨_, _, rfl, rfl, rfl⟩,
-      ⟨_, _, rfl, rfl, rfl⟩⟩
 
 end x64Prog

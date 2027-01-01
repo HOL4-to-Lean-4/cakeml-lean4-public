@@ -22,7 +22,7 @@ def WFREC {α β : Type} [Nonempty β] (R : α → α → Prop) (M : (α → β)
     (x : α) := M (RESTRICT (the_fun (TC R) (fun f v => M (RESTRICT f R v) v) x) R x) x
 
 /- HOL4: While$TAILCALL f k x = case f x of INL cv => k cv | INR tv => tv -/
-def TAILCALL {α β : Type} (f : α → Sum α β) (k : α → β) (x : α) :=
+def TAILCALL {α β γ : Type} (f : α → Sum γ β) (k : γ → β) (x : α) : β :=
   (f x).elim k id
 
 namespace Aux

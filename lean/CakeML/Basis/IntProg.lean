@@ -151,11 +151,8 @@ def exp_for_dec_enc_po := (Classical.choice (inferInstance : Nonempty exp_for_de
 def maxsmall_dec_v := NUM_v mlint.maxSmall_DEC
 /- HOL4: ∀po. maxsmall_dec_refs po = [] -/
 def maxsmall_dec_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure maxsmall_decOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: maxsmall_dec_po -/
-def maxsmall_dec_po := (Classical.choice (inferInstance : Nonempty maxsmall_decOracle)).fn
+/- HOL4: maxsmall_dec_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def maxsmall_dec_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: int_plus_v =
   Closure (merge_env empty_env (merge_env mlbasicsProg_env_27 init_env)) «v1»
     (Fun «v2» (App (Arith Add IntT) [Var (Short «v1»); Var (Short «v2»)])) -/

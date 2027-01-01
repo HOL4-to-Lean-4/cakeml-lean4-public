@@ -89,11 +89,8 @@ def ref_init_the_num : Nat := 0
 def ref_init_the_num_v := NUM_v ref_init_the_num
 /- HOL4: ∀po. ref_init_the_num_refs po = [] -/
 def ref_init_the_num_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure ref_init_the_numOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: ref_init_the_num_po -/
-def ref_init_the_num_po := (Classical.choice (inferInstance : Nonempty ref_init_the_numOracle)).fn
+/- HOL4: ref_init_the_num_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def ref_init_the_num_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: get_the_num_array = (λstate. (M_success state.the_num_array,state)) -/
 def get_the_num_array : M state_refs (List Nat) γ := fun s => (M_success s.the_num_array,s)
 /- HOL4: ∀x. set_the_num_array x = (λstate. (M_success (),state with the_num_array := x)) -/

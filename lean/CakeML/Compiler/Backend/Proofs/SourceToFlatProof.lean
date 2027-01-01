@@ -1,3 +1,4 @@
+import CakeML.Aux.PartA.PrefixLub
 import CakeML.Aux.M9PartA.Globals
 import CakeML.Compiler.Backend.SourceToFlat
 import CakeML.Compiler.Backend.Semantics.FlatProps
@@ -10140,8 +10141,8 @@ theorem compile_prog_semantics {κ φ : Type} [Nonempty κ]
       change lprefix_lub (IMAGE (fun k => llist.fromList (src k).1.io_events) UNIV)
         (build_lprefix_lub (IMAGE (fun k => llist.fromList (tgt k).1.ffi.io_events) UNIV))
       rw [eq]
-      exact Classical.epsilon_spec (Aux.M5PartC.lubExists _
-        (evalSemProps.evaluate_prog_io_events_chain s1 env1 prog))
+      exact _root_.Aux.PrefixLub.build_lprefix_lub_thm
+        (evalSemProps.evaluate_prog_io_events_chain s1 env1 prog)
 
 /- HOL4: flat_ticksProof$install_conf_rel ec1 ec /\
    flat_patternProof$install_conf_rel cfg ec ec2 /\

@@ -755,7 +755,7 @@ theorem SEP_IMP_IO_frame_single :
   exact fun _ h => h
 
 /- HOL4: SEP_F = &F -/
-theorem SEP_F_to_cond : @SEP_F α = set_sep.cond False := by
+theorem SEP_F_to_cond : @SEP_F (set α) = set_sep.cond False := by
   funext h
   simp [SEP_F, set_sep.cond]
 

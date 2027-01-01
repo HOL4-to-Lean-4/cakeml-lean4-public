@@ -12,8 +12,8 @@ namespace HOL
 
 /-! ## bool -/
 
-/- HOL4: bool$ARB: ARB = @x. F -/
-noncomputable def ARB {α : Type} [Nonempty α] : α := Classical.epsilon (fun _ : α => False)
+/- HOL4: bool$ARB is a constant without a definition. `opaque` says the same: nothing can be proved about its value. -/
+opaque ARB {α : Type} [Nonempty α] : α
 
 /- HOL4: bool$@ (Hilbert choice), written `@x. P x` -/
 noncomputable def SELECT {α : Type} [Nonempty α] (P : α → Prop) : α := Classical.epsilon P

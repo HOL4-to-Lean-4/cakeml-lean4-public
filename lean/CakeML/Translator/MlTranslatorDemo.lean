@@ -192,31 +192,40 @@ def OPTION_TYPE {α : Type} (f : α → v → Prop) : Option α → v → Prop
   | some x, u => ∃ y, u = Conv (some (TypeStamp (mlit "Some") 2 1)) [y] ∧ f x y
 
 abbrev PO := Nat → Nat → Prop
-/- HOL4: nsLookup_Mod1 ml_translator_demo_env.c = ALOOKUP [] ∧ nsLookup_Mod1 ml_translator_demo_env.v = ALOOKUP [] ∧
-  nsLookup_Short ml_translator_demo_env.c =
-  option_choice_f (ALOOKUP [(«Some»,1,TypeStamp «Some» 2 1)])
-    (option_choice_f (ALOOKUP [(«None»,0,TypeStamp «None» 2 0)]) (ALOOKUP [])) ∧
-  nsLookup_Short ml_translator_demo_env.v = ALOOKUP [] -/
-def ml_translator_demo_env :=
+/-- The environment as the script builds it. HOL4 deletes its defining equation, so `ml_translator_demo_env` below is a chosen value with the saved lookup facts only. -/
+def Aux.demo_env :=
   write_cons (mlit "Some") (1,TypeStamp (mlit "Some") 2 1)
     (write_cons (mlit "None") (0,TypeStamp (mlit "None") 2 0) empty_env)
 
 /- HOL4: ((a --> BOOL) --> LIST_TYPE a --> LIST_TYPE a --> LIST_TYPE a --> PAIR_TYPE (LIST_TYPE a) (LIST_TYPE a)) PART part_v -/
-def part_v := Recclosure (merge_env ml_translator_demo_env init_env)
+def part_v := Recclosure (merge_env Aux.demo_env init_env)
   [((mlit "part"),(mlit "v3"), Fun (mlit "v6") (Fun (mlit "v4") (Fun (mlit "v5") (Mat (Var (Short (mlit "v6"))) [(Pcon (some (Short (mlit "[]"))) [],Con none [Var (Short (mlit "v4")), Var (Short (mlit "v5"))]), (Pcon (some (Short (mlit "::"))) [Pvar (mlit "v2"), Pvar (mlit "v1")], If
     (App Opapp [Var (Short (mlit "v3")), Var (Short (mlit "v2"))])
     (App Opapp [App Opapp [App Opapp [App Opapp [Var (Short (mlit "part")), Var (Short (mlit "v3"))], Var (Short (mlit "v1"))], Con (some (Short (mlit "::"))) [Var (Short (mlit "v2")), Var (Short (mlit "v4"))]], Var (Short (mlit "v5"))])
     (App Opapp [App Opapp [App Opapp [App Opapp [Var (Short (mlit "part")), Var (Short (mlit "v3"))], Var (Short (mlit "v1"))], Var (Short (mlit "v4"))], Con (some (Short (mlit "::"))) [Var (Short (mlit "v2")), Var (Short (mlit "v5"))]]))]))))] (mlit "part")
 
+def Aux.demo_env_0 := write (mlit "part") part_v Aux.demo_env
+/-- Same lookup functions. This is all that HOL4 saves about the two environments below. -/
+def Aux.sameLookup (a b : sem_env v) : Prop :=
+  nsLookup_Mod1 a.c = nsLookup_Mod1 b.c ∧ nsLookup_Mod1 a.v = nsLookup_Mod1 b.v ∧
+  nsLookup_Short a.c = nsLookup_Short b.c ∧ nsLookup_Short a.v = nsLookup_Short b.v
+/- HOL4: nsLookup_Mod1 ml_translator_demo_env.c = ALOOKUP [] ∧ nsLookup_Mod1 ml_translator_demo_env.v = ALOOKUP [] ∧
+  nsLookup_Short ml_translator_demo_env.c =
+  option_choice_f (ALOOKUP [(«Some»,1,TypeStamp «Some» 2 1)])
+    (option_choice_f (ALOOKUP [(«None»,0,TypeStamp «None» 2 0)]) (ALOOKUP [])) ∧
+  nsLookup_Short ml_translator_demo_env.v = ALOOKUP [] -/
+def ml_translator_demo_env : sem_env v :=
+  Classical.choose (show ∃ e, Aux.sameLookup e Aux.demo_env from ⟨_, rfl, rfl, rfl, rfl⟩)
 /- HOL4: nsLookup_Mod1 ml_translator_demo_env_0.c = nsLookup_Mod1 ml_translator_demo_env.c ∧
   nsLookup_Mod1 ml_translator_demo_env_0.v = nsLookup_Mod1 ml_translator_demo_env.v ∧
   nsLookup_Short ml_translator_demo_env_0.c = nsLookup_Short ml_translator_demo_env.c ∧
   nsLookup_Short ml_translator_demo_env_0.v =
   option_choice_f (ALOOKUP [(«part»,part_v)]) (nsLookup_Short ml_translator_demo_env.v) -/
-def ml_translator_demo_env_0 := write (mlit "part") part_v ml_translator_demo_env
+def ml_translator_demo_env_0 : sem_env v :=
+  Classical.choose (show ∃ e, Aux.sameLookup e Aux.demo_env_0 from ⟨_, rfl, rfl, rfl, rfl⟩)
 
 /- HOL4: ((a --> BOOL) --> LIST_TYPE a --> PAIR_TYPE (LIST_TYPE a) (LIST_TYPE a)) PARTITION partition_v -/
-def partition_v := Closure (merge_env ml_translator_demo_env_0 init_env)
+def partition_v := Closure (merge_env Aux.demo_env_0 init_env)
   (mlit "v1") (Fun (mlit "v2")
     (App Opapp [App Opapp [App Opapp [App Opapp [Var (Short (mlit "part")), Var (Short (mlit "v1"))], Var (Short (mlit "v2"))], Con (some (Short (mlit "[]"))) []], Con (some (Short (mlit "[]"))) []]))
 
@@ -225,7 +234,7 @@ def partition_v := Closure (merge_env ml_translator_demo_env_0 init_env)
   nsLookup_Short ml_translator_demo_env_1.c = nsLookup_Short ml_translator_demo_env_0.c ∧
   nsLookup_Short ml_translator_demo_env_1.v =
   option_choice_f (ALOOKUP [(«partition»,partition_v)]) (nsLookup_Short ml_translator_demo_env_0.v) -/
-def ml_translator_demo_env_1 := write (mlit "partition") partition_v ml_translator_demo_env_0
+def ml_translator_demo_env_1 := write (mlit "partition") partition_v Aux.demo_env_0
 
 end ml_translator_demo
 namespace Aux.M5PartC
@@ -235,8 +244,8 @@ open ml_translator hiding Eq And
 theorem partition_correct {α : Type} (a : α → v → Prop) (p : α → Prop) (xs : List α) :
     Ap (Arrow a BOOL p) (Ap (LIST_TYPE a xs)
       (PAIR_TYPE (LIST_TYPE a) (LIST_TYPE a) (PARTITION p xs))) partition_v := by
-  have hl : Lists (merge_env ml_translator_demo_env init_env) := by
-    simp [Lists,lookup_cons,merge_env,ml_translator_demo_env,write_cons,empty_env,
+  have hl : Lists (merge_env Aux.demo_env init_env) := by
+    simp [Lists,lookup_cons,merge_env,Aux.demo_env,write_cons,empty_env,
       init_env,nsEmpty,nsSing,nsAppend,nsLookup,ALOOKUP]
     all_goals repeat' first | rfl | apply And.intro | rw [if_neg (by intro h; cases h)]
   let L := LIST_TYPE a
@@ -285,7 +294,7 @@ theorem partition_correct {α : Type} (a : α → v → Prop) (p : α → Prop) 
     intro d hd
     apply ev_lam
     intro u hu
-    exact ev_app (ev_app (ev_app (ev_app (ev_var (by simp only [lookup_var,write,merge_env,ml_translator_demo_env_0,namespaceProps.nsAppend_nsBind,namespaceProps.Aux.nsLookup_nsBind_eq,«namespace».id.Short.injEq,ite_true,eq_self]; (repeat' first | rfl | rw [if_neg (by intro h; cases h)])) (hp p xs [] []))
+    exact ev_app (ev_app (ev_app (ev_app (ev_var (by simp only [lookup_var,write,merge_env,Aux.demo_env_0,namespaceProps.nsAppend_nsBind,namespaceProps.Aux.nsLookup_nsBind_eq,«namespace».id.Short.injEq,ite_true,eq_self]; (repeat' first | rfl | rw [if_neg (by intro h; cases h)])) (hp p xs [] []))
       (ev_var (by simp only [lookup_var,write,namespaceProps.Aux.nsLookup_nsBind_eq,«namespace».id.Short.injEq,ite_true,eq_self]; (repeat' first | rfl | rw [if_neg (by intro h; cases h)])) hd)) (ev_var (by simp only [lookup_var,write,namespaceProps.Aux.nsLookup_nsBind_eq,«namespace».id.Short.injEq,ite_true,eq_self]; (repeat' first | rfl | rw [if_neg (by intro h; cases h)])) hu)) (ev_nil hl)) (ev_nil hl)
   exact hp' p xs
 
@@ -316,8 +325,8 @@ def ml_translator_demo_st {φ : Type} (x : ffi_state φ × PO) : state φ :=
 theorem qsort_v_thm {α : Type} (a : α → v → Prop) :
     Arrow (Arrow a (Arrow a BOOL)) (Arrow (LIST_TYPE a) (LIST_TYPE a)) QSORT qsort_v := by
   open Aux.M5PartC in
-    have hl : Lists (merge_env ml_translator_demo_env init_env) := by
-      simp [Lists,lookup_cons,merge_env,ml_translator_demo_env,write_cons,empty_env,
+    have hl : Lists (merge_env Aux.demo_env init_env) := by
+      simp [Lists,lookup_cons,merge_env,Aux.demo_env,write_cons,empty_env,
         init_env,nsEmpty,nsSing,nsAppend,nsLookup,ALOOKUP]
       all_goals repeat' first | rfl | apply And.intro | rw [if_neg (by intro h; cases h)]
     let L := LIST_TYPE a

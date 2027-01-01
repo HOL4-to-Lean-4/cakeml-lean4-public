@@ -479,17 +479,17 @@ def app_xoraw8str (s : mlstring) (d : v) (H : hprop) (Q : res → hprop) :=
 /- HOL4: Definition app_wordFromInt_W8_def:
   app_wordFromInt_W8 (i: int) H Q =
     (H ==>> Q (Val (Litv (Word8 (i2w i))))) -/
-def app_wordFromInt_W8 (i : Int) (H : set (set α)) (Q : res → set (set α)) :=
+def app_wordFromInt_W8 (i : Int) (H : set α) (Q : res → set α) :=
   H ⟹ₕ Q (Val (Litv (Word8 (i2w i))))
 /- HOL4: Definition app_wordFromInt_W64_def:
   app_wordFromInt_W64 (i: int) H Q =
     (H ==>> Q (Val (Litv (Word64 (i2w i))))) -/
-def app_wordFromInt_W64 (i : Int) (H : set (set α)) (Q : res → set (set α)) :=
+def app_wordFromInt_W64 (i : Int) (H : set α) (Q : res → set α) :=
   H ⟹ₕ Q (Val (Litv (Word64 (i2w i))))
 /- HOL4: Definition app_wordToInt_def:
   app_wordToInt w H Q =
     (H ==>> Q (Val (Litv (IntLit (& w2n w))))) -/
-def app_wordToInt (w : word β) (H : set (set α)) (Q : res → set (set α)) :=
+def app_wordToInt (w : word β) (H : set α) (Q : res → set α) :=
   H ⟹ₕ Q (Val (Litv (IntLit ↑w.toNat)))
 /- HOL4: Definition app_arith_def:
   app_arith arith i1 i2 H Q =
@@ -521,14 +521,14 @@ def app_arith (op : arith) (i j : Int) (H : hprop) (Q : res → hprop) :=
 /- HOL4: Definition app_int_cmp_def:
   app_int_cmp cmp i1 i2 H Q =
     (H ==>> Q (Val (Boolv (int_cmp cmp i1 i2)))) -/
-def app_int_cmp (op : opb) (i j : Int) (H : set (set α)) (Q : res → set (set α)) :=
+def app_int_cmp (op : opb) (i j : Int) (H : set α) (Q : res → set α) :=
   H ⟹ₕ Q (Val (Boolv (int_cmp op i j)))
 /- HOL4: Definition app_equality_def:
   app_equality v1 v2 H Q =
     (no_closures v1 /\ no_closures v2 /\
      types_match v1 v2 /\
      H ==>> Q (Val (Boolv (v1 = v2)))) -/
-def app_equality (x y : v) (H : set (set α)) (Q : res → set (set α)) :=
+def app_equality (x y : v) (H : set α) (Q : res → set α) :=
   no_closures x ∧ no_closures y ∧ types_match x y ∧ (H ⟹ₕ Q (Val (Boolv (x = y))))
 /- HOL4: Definition app_ptr_eq_def:
   app_ptr_eq v1 v2 H Q =
@@ -536,17 +536,17 @@ def app_equality (x y : v) (H : set (set α)) (Q : res → set (set α)) :=
      types_match v1 v2 /\
      !b. (b ==> v1 = v2) ==>
          H ==>> Q (Val (Boolv b))) -/
-def app_ptr_eq (x y : v) (H : set (set α)) (Q : res → set (set α)) :=
+def app_ptr_eq (x y : v) (H : set α) (Q : res → set α) :=
   no_closures x ∧ no_closures y ∧ types_match x y ∧ ∀ b : Prop, (b → x = y) → (H ⟹ₕ Q (Val (Boolv b)))
 /- HOL4: Definition app_fptoword_def:
    app_fptoword fp H Q =
    (H ==>> Q (Val (Litv (Word64 fp)))) -/
-def app_fptoword (w : word64) (H : set (set α)) (Q : res → set (set α)) :=
+def app_fptoword (w : word64) (H : set α) (Q : res → set α) :=
   H ⟹ₕ Q (Val (Litv (Word64 w)))
 /- HOL4: Definition app_fpfromword_def:
  app_fpfromword w H Q =
  (H ==>> Q (Val (Litv (Float64 w)))) -/
-def app_fpfromword (w : word64) (H : set (set α)) (Q : res → set (set α)) :=
+def app_fpfromword (w : word64) (H : set α) (Q : res → set α) :=
   H ⟹ₕ Q (Val (Litv (Float64 w)))
 /- HOL4: Definition app_ffi_def:
   app_ffi ffi_index c a H Q =
@@ -2817,7 +2817,7 @@ theorem ALL_DISTINCT_FLAT_FST_IMP (ns : List α) (u' u : β) : ∀ p2,
     no_closures v1 /\ no_closures v2 /\ types_match v1 v2 /\
     (H ==>> Q (Val (Boolv F))) /\
     (v1 = v2 ==> H ==>> Q (Val (Boolv T))) -/
-theorem app_ptr_eq_cases (v1 v2 : v) (H : set (set α)) (Q : res → set (set α)) :
+theorem app_ptr_eq_cases (v1 v2 : v) (H : set α) (Q : res → set α) :
     app_ptr_eq v1 v2 H Q ↔
     no_closures v1 ∧ no_closures v2 ∧ types_match v1 v2 ∧
     SEP_IMP H (Q (Val (Boolv False))) ∧ (v1 = v2 → SEP_IMP H (Q (Val (Boolv True)))) := by

@@ -1,0 +1,4841 @@
+import CakeML.Compiler.Bootstrap.Translation.Generated.MipsProg5
+noncomputable section
+open Classical
+set_option linter.unusedVariables false
+
+namespace mipsProg
+open HOL
+open ag32Prog (ASM_ASM_CONFIG_TYPE)
+open asm (AddCarry AddOverflow Addr Binop Call Const FP FPAbs FPAdd FPDiv FPEqual FPFromInt FPLess FPLessEqual FPMov FPMul FPNeg FPSqrt FPSub FPToInt Imm Inst Jump JumpCmp JumpReg Load Load16 Load32 Load8 Loc LongDiv LongMul Lower Mem NotEqual NotLess NotLower NotTest Reg Skip Store Store16 Store32 Store8 SubOverflow Xor addr asm asm_config binop cmp fp inst memop reg_imm)
+open ast (Andalso App Asr BoolT Compare Con Equality FromTo Fun Ident If IntLit IntT Leq Let Lit Log Lsl Lsr Lt Mat Opapp Orelse Pcon Pvar Ror StrLit W64 W8 Word64 Word8 WordT exp lop op opb pat prim_type shift test word_size)
+open mips_target (mips_config mips_enc)
+open ml_hol_kernel_funsProg (init_axioms_v init_context_v init_term_constants_v init_type_constants_v)
+open ml_prog (empty_env eval_rel init_env merge_env write write_cons write_mod)
+open ml_translator (LIST_TYPE PAIR_TYPE WORD build_state no_change_refs)
+open mlstring (implode mlstring)
+open repl_moduleProg (Repl_init_readNextString_v count_init_val errorMessage_init_val freq_init_val isEOF_init_val)
+open riscvProg (riscvProg_env_56)
+open semanticPrimitives (Closure Conv ExnStamp Litv Refv TypeStamp W8array sem_env stamp state store_v v)
+
+/- HOL4: mips_enc_arith_xor_imm_v =
+  Closure (merge_env mipsProg_env_48 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (If (App (Test Equal IntT) [Var (Short «v3»); Lit (IntLit (-1))])
+             (Con (SOME (Short «::»))
+                [App (Arith And (WordT W8))
+                   [Lit (Word8 3w);
+                    App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                             Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)]];
+                 Con (SOME (Short «::»))
+                   [App (Arith And (WordT W8))
+                      [Lit (Word8 224w);
+                       App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)];
+                          Lit (Word8 5w)]];
+                    Con (SOME (Short «::»))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                          Lit (Word8 3w)]; Con (SOME (Short «::»)) [Lit (Word8 39w); Con (SOME (Short «[]»)) []]]]])
+             (Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [Lit (Word8 3w);
+                       App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                                Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)]]; Lit (Word8 56w)];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [Lit (Word8 224w);
+                          App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)];
+                             Lit (Word8 5w)]];
+                       App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]];
+                    Con (SOME (Short «::»))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (FromTo IntT (WordT W8))
+                            [App (FromTo (WordT W64) IntT)
+                               [App (Arith (Shift Lsr) (WordT W64))
+                                  [App (Arith And (WordT W64))
+                                     [App (Arith (Shift Lsr) (WordT W64))
+                                        [App (FromTo IntT (WordT W64)) [Var (Short «v3»)]; Lit (Word64 8w)];
+                                      Lit (Word64 255w)]; Lit (Word64 0w)]]]; Lit (Word8 0w)];
+                       Con (SOME (Short «::»))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (FromTo IntT (WordT W8))
+                               [App (FromTo (WordT W64) IntT)
+                                  [App (Arith (Shift Lsr) (WordT W64))
+                                     [App (Arith And (WordT W64))
+                                        [App (Arith (Shift Lsr) (WordT W64))
+                                           [App (FromTo IntT (WordT W64)) [Var (Short «v3»)]; Lit (Word64 0w)];
+                                         Lit (Word64 255w)]; Lit (Word64 0w)]]]; Lit (Word8 0w)];
+                          Con (SOME (Short «[]»)) []]]]])))) -/
+def mips_enc_arith_xor_imm_v : v :=
+  Closure (merge_env mipsProg_env_48 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (If
+          (App (ast.Test ast.Equal IntT) [Ident («namespace».Short (implode (lit "v3"))), Lit (IntLit (-int_of_num 1))])
+          (Con (some («namespace».Short (implode (lit "::"))))
+            [App (ast.Arith ast.And (WordT W8))
+                [Lit (Word8 (n2w 3)),
+                  App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                    [App (ast.Arith ast.And (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v2")))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 6))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 24))],
+                      Lit (Word8 (n2w 3))]],
+              Con (some («namespace».Short (implode (lit "::"))))
+                [App (ast.Arith ast.And (WordT W8))
+                    [Lit (Word8 (n2w 224)),
+                      App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v2")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 56))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 5))]],
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v1")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 248))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 3))],
+                      Con (some («namespace».Short (implode (lit "::"))))
+                        [Lit (Word8 (n2w 39)), Con (some («namespace».Short (implode (lit "[]")))) []]]]])
+          (Con (some («namespace».Short (implode (lit "::"))))
+            [App (ast.Arith ast.Or (WordT W8))
+                [App (ast.Arith ast.And (WordT W8))
+                    [Lit (Word8 (n2w 3)),
+                      App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                        [App (ast.Arith ast.And (WordT W8))
+                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v2")))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 6))],
+                                  Lit (Word8 (n2w 3))],
+                              Lit (Word8 (n2w 24))],
+                          Lit (Word8 (n2w 3))]],
+                  Lit (Word8 (n2w 56))],
+              Con (some («namespace».Short (implode (lit "::"))))
+                [App (ast.Arith ast.Or (WordT W8))
+                    [App (ast.Arith ast.And (WordT W8))
+                        [Lit (Word8 (n2w 224)),
+                          App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                [App (ast.Arith ast.And (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                [App (FromTo IntT (WordT W8))
+                                                    [Ident («namespace».Short (implode (lit "v2")))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 56))],
+                                  Lit (Word8 (n2w 3))],
+                              Lit (Word8 (n2w 5))]],
+                      App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                        [App (ast.Arith ast.And (WordT W8))
+                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v1")))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 3))],
+                              Lit (Word8 (n2w 248))],
+                          Lit (Word8 (n2w 3))]],
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (FromTo IntT (WordT W8))
+                            [App (FromTo (WordT W64) IntT)
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W64))
+                                    [App (ast.Arith ast.And (WordT W64))
+                                        [App (ast.Arith (ast.Shift Lsr) (WordT W64))
+                                            [App (FromTo IntT (WordT W64))
+                                                [Ident («namespace».Short (implode (lit "v3")))],
+                                              Lit (Word64 (n2w 8))],
+                                          Lit (Word64 (n2w 255))],
+                                      Lit (Word64 (n2w 0))]]],
+                          Lit (Word8 (n2w 0))],
+                      Con (some («namespace».Short (implode (lit "::"))))
+                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                            [App (FromTo IntT (WordT W8))
+                                [App (FromTo (WordT W64) IntT)
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W64))
+                                        [App (ast.Arith ast.And (WordT W64))
+                                            [App (ast.Arith (ast.Shift Lsr) (WordT W64))
+                                                [App (FromTo IntT (WordT W64))
+                                                    [Ident («namespace».Short (implode (lit "v3")))],
+                                                  Lit (Word64 (n2w 0))],
+                                              Lit (Word64 (n2w 255))],
+                                          Lit (Word64 (n2w 0))]]],
+                              Lit (Word8 (n2w 0))],
+                          Con (some («namespace».Short (implode (lit "[]")))) []]]]]))))
+
+/- HOL4: mipsProg_env_49 = write «mips_enc_arith_xor_imm» mips_enc_arith_xor_imm_v mipsProg_env_48 -/
+def mipsProg_env_49 : sem_env v :=
+  write (implode (lit "mips_enc_arith_xor_imm")) mips_enc_arith_xor_imm_v mipsProg_env_48
+
+/- HOL4: mips_enc_arith_add_reg_v =
+  Closure (merge_env mipsProg_env_49 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [App (Arith And (WordT W8))
+                [Lit (Word8 3w);
+                 App (Arith (Shift Lsr) (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                          Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)]];
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [Lit (Word8 224w);
+                       App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)];
+                          Lit (Word8 5w)]];
+                    App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]];
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»)) [Lit (Word8 45w); Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_arith_add_reg_v : v :=
+  Closure (merge_env mipsProg_env_49 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [App (ast.Arith ast.And (WordT W8))
+              [Lit (Word8 (n2w 3)),
+                App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v2")))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 6))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 24))],
+                    Lit (Word8 (n2w 3))]],
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [Lit (Word8 (n2w 224)),
+                        App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 5))]],
+                    App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))]],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (FromTo IntT (WordT W8))
+                                              [Ident («namespace».Short (implode (lit "v1")))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 248))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 3))],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (Word8 (n2w 45)), Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_50 = write «mips_enc_arith_add_reg» mips_enc_arith_add_reg_v mipsProg_env_49 -/
+def mipsProg_env_50 : sem_env v :=
+  write (implode (lit "mips_enc_arith_add_reg")) mips_enc_arith_add_reg_v mipsProg_env_49
+
+/- HOL4: mips_enc_arith_sub_reg_v =
+  Closure (merge_env mipsProg_env_50 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [App (Arith And (WordT W8))
+                [Lit (Word8 3w);
+                 App (Arith (Shift Lsr) (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                          Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)]];
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [Lit (Word8 224w);
+                       App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)];
+                          Lit (Word8 5w)]];
+                    App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]];
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»)) [Lit (Word8 47w); Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_arith_sub_reg_v : v :=
+  Closure (merge_env mipsProg_env_50 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [App (ast.Arith ast.And (WordT W8))
+              [Lit (Word8 (n2w 3)),
+                App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v2")))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 6))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 24))],
+                    Lit (Word8 (n2w 3))]],
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [Lit (Word8 (n2w 224)),
+                        App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 5))]],
+                    App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))]],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (FromTo IntT (WordT W8))
+                                              [Ident («namespace».Short (implode (lit "v1")))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 248))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 3))],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (Word8 (n2w 47)), Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_51 = write «mips_enc_arith_sub_reg» mips_enc_arith_sub_reg_v mipsProg_env_50 -/
+def mipsProg_env_51 : sem_env v :=
+  write (implode (lit "mips_enc_arith_sub_reg")) mips_enc_arith_sub_reg_v mipsProg_env_50
+
+/- HOL4: mips_enc_arith_and_reg_v =
+  Closure (merge_env mipsProg_env_51 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [App (Arith And (WordT W8))
+                [Lit (Word8 3w);
+                 App (Arith (Shift Lsr) (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                          Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)]];
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [Lit (Word8 224w);
+                       App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)];
+                          Lit (Word8 5w)]];
+                    App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]];
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»)) [Lit (Word8 36w); Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_arith_and_reg_v : v :=
+  Closure (merge_env mipsProg_env_51 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [App (ast.Arith ast.And (WordT W8))
+              [Lit (Word8 (n2w 3)),
+                App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v2")))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 6))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 24))],
+                    Lit (Word8 (n2w 3))]],
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [Lit (Word8 (n2w 224)),
+                        App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 5))]],
+                    App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))]],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (FromTo IntT (WordT W8))
+                                              [Ident («namespace».Short (implode (lit "v1")))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 248))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 3))],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (Word8 (n2w 36)), Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_52 = write «mips_enc_arith_and_reg» mips_enc_arith_and_reg_v mipsProg_env_51 -/
+def mipsProg_env_52 : sem_env v :=
+  write (implode (lit "mips_enc_arith_and_reg")) mips_enc_arith_and_reg_v mipsProg_env_51
+
+/- HOL4: mips_enc_arith_or_reg_v =
+  Closure (merge_env mipsProg_env_52 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [App (Arith And (WordT W8))
+                [Lit (Word8 3w);
+                 App (Arith (Shift Lsr) (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                          Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)]];
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [Lit (Word8 224w);
+                       App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)];
+                          Lit (Word8 5w)]];
+                    App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]];
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»)) [Lit (Word8 37w); Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_arith_or_reg_v : v :=
+  Closure (merge_env mipsProg_env_52 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [App (ast.Arith ast.And (WordT W8))
+              [Lit (Word8 (n2w 3)),
+                App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v2")))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 6))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 24))],
+                    Lit (Word8 (n2w 3))]],
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [Lit (Word8 (n2w 224)),
+                        App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 5))]],
+                    App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))]],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (FromTo IntT (WordT W8))
+                                              [Ident («namespace».Short (implode (lit "v1")))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 248))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 3))],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (Word8 (n2w 37)), Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_53 = write «mips_enc_arith_or_reg» mips_enc_arith_or_reg_v mipsProg_env_52 -/
+def mipsProg_env_53 : sem_env v :=
+  write (implode (lit "mips_enc_arith_or_reg")) mips_enc_arith_or_reg_v mipsProg_env_52
+
+/- HOL4: mips_enc_arith_xor_reg_v =
+  Closure (merge_env mipsProg_env_53 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [App (Arith And (WordT W8))
+                [Lit (Word8 3w);
+                 App (Arith (Shift Lsr) (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                          Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)]];
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith And (WordT W8))
+                      [Lit (Word8 224w);
+                       App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)];
+                          Lit (Word8 5w)]];
+                    App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]];
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»)) [Lit (Word8 38w); Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_arith_xor_reg_v : v :=
+  Closure (merge_env mipsProg_env_53 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [App (ast.Arith ast.And (WordT W8))
+              [Lit (Word8 (n2w 3)),
+                App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v2")))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 6))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 24))],
+                    Lit (Word8 (n2w 3))]],
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith ast.And (WordT W8))
+                      [Lit (Word8 (n2w 224)),
+                        App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 5))]],
+                    App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))]],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (FromTo IntT (WordT W8))
+                                              [Ident («namespace».Short (implode (lit "v1")))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 248))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 3))],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (Word8 (n2w 38)), Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_54 = write «mips_enc_arith_xor_reg» mips_enc_arith_xor_reg_v mipsProg_env_53 -/
+def mipsProg_env_54 : sem_env v :=
+  write (implode (lit "mips_enc_arith_xor_reg")) mips_enc_arith_xor_reg_v mipsProg_env_53
+
+/- HOL4: mips_enc_fpless_v =
+  Closure (merge_env mipsProg_env_54 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [Lit (Word8 70w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 32w)];
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»))
+                      [Lit (Word8 52w);
+                       Con (SOME (Short «::»))
+                         [Lit (Word8 52w);
+                          Con (SOME (Short «::»))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                             Con (SOME (Short «::»))
+                               [Lit (Word8 0w);
+                                Con (SOME (Short «::»))
+                                  [Lit (Word8 1w);
+                                   Con (SOME (Short «::»))
+                                     [Lit (Word8 0w);
+                                      Con (SOME (Short «::»))
+                                        [Lit (Word8 0w);
+                                         Con (SOME (Short «::»))
+                                           [App (Arith (Shift Lsl) (WordT W8))
+                                              [App (Arith (Shift Lsr) (WordT W8))
+                                                 [App (Arith And (WordT W8))
+                                                    [App (Arith (Shift Lsl) (WordT W8))
+                                                       [App (Arith (Shift Lsr) (WordT W8))
+                                                          [App (Arith (Shift Lsl) (WordT W8))
+                                                             [App (FromTo IntT (WordT W8)) [Var (Short «v1»)];
+                                                              Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                                     Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                            Con (SOME (Short «::»)) [Lit (Word8 1w); Con (SOME (Short «[]»)) []]]]]]]]]]]]]))) -/
+def mips_enc_fpless_v : v :=
+  Closure (merge_env mipsProg_env_54 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [Lit (Word8 (n2w 70)),
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))],
+                    Lit (Word8 (n2w 32))],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (FromTo IntT (WordT W8))
+                                              [Ident («namespace».Short (implode (lit "v2")))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 248))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 3))],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (Word8 (n2w 52)),
+                        Con (some («namespace».Short (implode (lit "::"))))
+                          [Lit (Word8 (n2w 52)),
+                            Con (some («namespace».Short (implode (lit "::"))))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith ast.And (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                  [App (FromTo IntT (WordT W8))
+                                                      [Ident («namespace».Short (implode (lit "v1")))],
+                                                    Lit (Word8 (n2w 3))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 248))],
+                                    Lit (Word8 (n2w 3))],
+                                Con (some («namespace».Short (implode (lit "::"))))
+                                  [Lit (Word8 (n2w 0)),
+                                    Con (some («namespace».Short (implode (lit "::"))))
+                                      [Lit (Word8 (n2w 1)),
+                                        Con (some («namespace».Short (implode (lit "::"))))
+                                          [Lit (Word8 (n2w 0)),
+                                            Con (some («namespace».Short (implode (lit "::"))))
+                                              [Lit (Word8 (n2w 0)),
+                                                Con (some («namespace».Short (implode (lit "::"))))
+                                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                          [App (ast.Arith ast.And (WordT W8))
+                                                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                          [App (FromTo IntT (WordT W8))
+                                                                              [Ident
+                                                                                  («namespace».Short
+                                                                                    (implode (lit "v1")))],
+                                                                            Lit (Word8 (n2w 3))],
+                                                                        Lit (Word8 (n2w 3))],
+                                                                    Lit (Word8 (n2w 3))],
+                                                                Lit (Word8 (n2w 248))],
+                                                            Lit (Word8 (n2w 3))],
+                                                        Lit (Word8 (n2w 3))],
+                                                    Con (some («namespace».Short (implode (lit "::"))))
+                                                      [Lit (Word8 (n2w 1)),
+                                                        Con (some («namespace».Short (implode (lit "[]"))))
+                                                          []]]]]]]]]]]]])))
+
+/- HOL4: mipsProg_env_55 = write «mips_enc_fpless» mips_enc_fpless_v mipsProg_env_54 -/
+def mipsProg_env_55 : sem_env v := write (implode (lit "mips_enc_fpless")) mips_enc_fpless_v mipsProg_env_54
+
+/- HOL4: mips_enc_fplessequal_v =
+  Closure (merge_env mipsProg_env_55 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [Lit (Word8 70w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 32w)];
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»))
+                      [Lit (Word8 54w);
+                       Con (SOME (Short «::»))
+                         [Lit (Word8 52w);
+                          Con (SOME (Short «::»))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                             Con (SOME (Short «::»))
+                               [Lit (Word8 0w);
+                                Con (SOME (Short «::»))
+                                  [Lit (Word8 1w);
+                                   Con (SOME (Short «::»))
+                                     [Lit (Word8 0w);
+                                      Con (SOME (Short «::»))
+                                        [Lit (Word8 0w);
+                                         Con (SOME (Short «::»))
+                                           [App (Arith (Shift Lsl) (WordT W8))
+                                              [App (Arith (Shift Lsr) (WordT W8))
+                                                 [App (Arith And (WordT W8))
+                                                    [App (Arith (Shift Lsl) (WordT W8))
+                                                       [App (Arith (Shift Lsr) (WordT W8))
+                                                          [App (Arith (Shift Lsl) (WordT W8))
+                                                             [App (FromTo IntT (WordT W8)) [Var (Short «v1»)];
+                                                              Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                                     Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                            Con (SOME (Short «::»)) [Lit (Word8 1w); Con (SOME (Short «[]»)) []]]]]]]]]]]]]))) -/
+def mips_enc_fplessequal_v : v :=
+  Closure (merge_env mipsProg_env_55 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [Lit (Word8 (n2w 70)),
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))],
+                    Lit (Word8 (n2w 32))],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (FromTo IntT (WordT W8))
+                                              [Ident («namespace».Short (implode (lit "v2")))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 248))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 3))],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (Word8 (n2w 54)),
+                        Con (some («namespace».Short (implode (lit "::"))))
+                          [Lit (Word8 (n2w 52)),
+                            Con (some («namespace».Short (implode (lit "::"))))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith ast.And (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                  [App (FromTo IntT (WordT W8))
+                                                      [Ident («namespace».Short (implode (lit "v1")))],
+                                                    Lit (Word8 (n2w 3))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 248))],
+                                    Lit (Word8 (n2w 3))],
+                                Con (some («namespace».Short (implode (lit "::"))))
+                                  [Lit (Word8 (n2w 0)),
+                                    Con (some («namespace».Short (implode (lit "::"))))
+                                      [Lit (Word8 (n2w 1)),
+                                        Con (some («namespace».Short (implode (lit "::"))))
+                                          [Lit (Word8 (n2w 0)),
+                                            Con (some («namespace».Short (implode (lit "::"))))
+                                              [Lit (Word8 (n2w 0)),
+                                                Con (some («namespace».Short (implode (lit "::"))))
+                                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                          [App (ast.Arith ast.And (WordT W8))
+                                                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                          [App (FromTo IntT (WordT W8))
+                                                                              [Ident
+                                                                                  («namespace».Short
+                                                                                    (implode (lit "v1")))],
+                                                                            Lit (Word8 (n2w 3))],
+                                                                        Lit (Word8 (n2w 3))],
+                                                                    Lit (Word8 (n2w 3))],
+                                                                Lit (Word8 (n2w 248))],
+                                                            Lit (Word8 (n2w 3))],
+                                                        Lit (Word8 (n2w 3))],
+                                                    Con (some («namespace».Short (implode (lit "::"))))
+                                                      [Lit (Word8 (n2w 1)),
+                                                        Con (some («namespace».Short (implode (lit "[]"))))
+                                                          []]]]]]]]]]]]])))
+
+/- HOL4: mipsProg_env_56 = write «mips_enc_fplessequal» mips_enc_fplessequal_v mipsProg_env_55 -/
+def mipsProg_env_56 : sem_env v :=
+  write (implode (lit "mips_enc_fplessequal")) mips_enc_fplessequal_v mipsProg_env_55
+
+/- HOL4: mips_enc_fpequal_v =
+  Closure (merge_env mipsProg_env_56 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [Lit (Word8 70w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 32w)];
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»))
+                      [Lit (Word8 50w);
+                       Con (SOME (Short «::»))
+                         [Lit (Word8 52w);
+                          Con (SOME (Short «::»))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                             Con (SOME (Short «::»))
+                               [Lit (Word8 0w);
+                                Con (SOME (Short «::»))
+                                  [Lit (Word8 1w);
+                                   Con (SOME (Short «::»))
+                                     [Lit (Word8 0w);
+                                      Con (SOME (Short «::»))
+                                        [Lit (Word8 0w);
+                                         Con (SOME (Short «::»))
+                                           [App (Arith (Shift Lsl) (WordT W8))
+                                              [App (Arith (Shift Lsr) (WordT W8))
+                                                 [App (Arith And (WordT W8))
+                                                    [App (Arith (Shift Lsl) (WordT W8))
+                                                       [App (Arith (Shift Lsr) (WordT W8))
+                                                          [App (Arith (Shift Lsl) (WordT W8))
+                                                             [App (FromTo IntT (WordT W8)) [Var (Short «v1»)];
+                                                              Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                                     Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                            Con (SOME (Short «::»)) [Lit (Word8 1w); Con (SOME (Short «[]»)) []]]]]]]]]]]]]))) -/
+def mips_enc_fpequal_v : v :=
+  Closure (merge_env mipsProg_env_56 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [Lit (Word8 (n2w 70)),
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))],
+                    Lit (Word8 (n2w 32))],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (FromTo IntT (WordT W8))
+                                              [Ident («namespace».Short (implode (lit "v2")))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 248))],
+                            Lit (Word8 (n2w 3))],
+                        Lit (Word8 (n2w 3))],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (Word8 (n2w 50)),
+                        Con (some («namespace».Short (implode (lit "::"))))
+                          [Lit (Word8 (n2w 52)),
+                            Con (some («namespace».Short (implode (lit "::"))))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith ast.And (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                  [App (FromTo IntT (WordT W8))
+                                                      [Ident («namespace».Short (implode (lit "v1")))],
+                                                    Lit (Word8 (n2w 3))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 248))],
+                                    Lit (Word8 (n2w 3))],
+                                Con (some («namespace».Short (implode (lit "::"))))
+                                  [Lit (Word8 (n2w 0)),
+                                    Con (some («namespace».Short (implode (lit "::"))))
+                                      [Lit (Word8 (n2w 1)),
+                                        Con (some («namespace».Short (implode (lit "::"))))
+                                          [Lit (Word8 (n2w 0)),
+                                            Con (some («namespace».Short (implode (lit "::"))))
+                                              [Lit (Word8 (n2w 0)),
+                                                Con (some («namespace».Short (implode (lit "::"))))
+                                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                          [App (ast.Arith ast.And (WordT W8))
+                                                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                          [App (FromTo IntT (WordT W8))
+                                                                              [Ident
+                                                                                  («namespace».Short
+                                                                                    (implode (lit "v1")))],
+                                                                            Lit (Word8 (n2w 3))],
+                                                                        Lit (Word8 (n2w 3))],
+                                                                    Lit (Word8 (n2w 3))],
+                                                                Lit (Word8 (n2w 248))],
+                                                            Lit (Word8 (n2w 3))],
+                                                        Lit (Word8 (n2w 3))],
+                                                    Con (some («namespace».Short (implode (lit "::"))))
+                                                      [Lit (Word8 (n2w 1)),
+                                                        Con (some («namespace».Short (implode (lit "[]"))))
+                                                          []]]]]]]]]]]]])))
+
+/- HOL4: mipsProg_env_57 = write «mips_enc_fpequal» mips_enc_fpequal_v mipsProg_env_56 -/
+def mipsProg_env_57 : sem_env v := write (implode (lit "mips_enc_fpequal")) mips_enc_fpequal_v mipsProg_env_56
+
+/- HOL4: mips_enc_fpabs_v =
+  Closure (merge_env mipsProg_env_57 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Con (SOME (Short «::»))
+          [Lit (Word8 70w);
+           Con (SOME (Short «::»))
+             [Lit (Word8 32w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    App (Arith And (WordT W8))
+                      [Lit (Word8 7w);
+                       App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 5w)];
+                                Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [Lit (Word8 192w);
+                          App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                             Lit (Word8 6w)]]; Lit (Word8 5w)]; Con (SOME (Short «[]»)) []]]]])) -/
+def mips_enc_fpabs_v : v :=
+  Closure (merge_env mipsProg_env_57 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Con (some («namespace».Short (implode (lit "::"))))
+        [Lit (Word8 (n2w 70)),
+          Con (some («namespace».Short (implode (lit "::"))))
+            [Lit (Word8 (n2w 32)),
+              Con (some («namespace».Short (implode (lit "::"))))
+                [App (ast.Arith ast.Or (WordT W8))
+                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v2")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 248))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 3))],
+                      App (ast.Arith ast.And (WordT W8))
+                        [Lit (Word8 (n2w 7)),
+                          App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v1")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 5))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 56))],
+                              Lit (Word8 (n2w 3))]]],
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [App (ast.Arith ast.Or (WordT W8))
+                        [App (ast.Arith ast.And (WordT W8))
+                            [Lit (Word8 (n2w 192)),
+                              App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                    [App (FromTo IntT (WordT W8))
+                                                        [Ident («namespace».Short (implode (lit "v1")))],
+                                                      Lit (Word8 (n2w 3))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 24))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 6))]],
+                          Lit (Word8 (n2w 5))],
+                      Con (some («namespace».Short (implode (lit "[]")))) []]]]]))
+
+/- HOL4: mipsProg_env_58 = write «mips_enc_fpabs» mips_enc_fpabs_v mipsProg_env_57 -/
+def mipsProg_env_58 : sem_env v := write (implode (lit "mips_enc_fpabs")) mips_enc_fpabs_v mipsProg_env_57
+
+/- HOL4: mips_enc_fpneg_v =
+  Closure (merge_env mipsProg_env_58 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Con (SOME (Short «::»))
+          [Lit (Word8 70w);
+           Con (SOME (Short «::»))
+             [Lit (Word8 32w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    App (Arith And (WordT W8))
+                      [Lit (Word8 7w);
+                       App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 5w)];
+                                Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [Lit (Word8 192w);
+                          App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                             Lit (Word8 6w)]]; Lit (Word8 7w)]; Con (SOME (Short «[]»)) []]]]])) -/
+def mips_enc_fpneg_v : v :=
+  Closure (merge_env mipsProg_env_58 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Con (some («namespace».Short (implode (lit "::"))))
+        [Lit (Word8 (n2w 70)),
+          Con (some («namespace».Short (implode (lit "::"))))
+            [Lit (Word8 (n2w 32)),
+              Con (some («namespace».Short (implode (lit "::"))))
+                [App (ast.Arith ast.Or (WordT W8))
+                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v2")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 248))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 3))],
+                      App (ast.Arith ast.And (WordT W8))
+                        [Lit (Word8 (n2w 7)),
+                          App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v1")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 5))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 56))],
+                              Lit (Word8 (n2w 3))]]],
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [App (ast.Arith ast.Or (WordT W8))
+                        [App (ast.Arith ast.And (WordT W8))
+                            [Lit (Word8 (n2w 192)),
+                              App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                    [App (FromTo IntT (WordT W8))
+                                                        [Ident («namespace».Short (implode (lit "v1")))],
+                                                      Lit (Word8 (n2w 3))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 24))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 6))]],
+                          Lit (Word8 (n2w 7))],
+                      Con (some («namespace».Short (implode (lit "[]")))) []]]]]))
+
+/- HOL4: mipsProg_env_59 = write «mips_enc_fpneg» mips_enc_fpneg_v mipsProg_env_58 -/
+def mipsProg_env_59 : sem_env v := write (implode (lit "mips_enc_fpneg")) mips_enc_fpneg_v mipsProg_env_58
+
+/- HOL4: mips_enc_fpsqrt_v =
+  Closure (merge_env mipsProg_env_59 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Con (SOME (Short «::»))
+          [Lit (Word8 70w);
+           Con (SOME (Short «::»))
+             [Lit (Word8 32w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    App (Arith And (WordT W8))
+                      [Lit (Word8 7w);
+                       App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 5w)];
+                                Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [Lit (Word8 192w);
+                          App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                             Lit (Word8 6w)]]; Lit (Word8 4w)]; Con (SOME (Short «[]»)) []]]]])) -/
+def mips_enc_fpsqrt_v : v :=
+  Closure (merge_env mipsProg_env_59 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Con (some («namespace».Short (implode (lit "::"))))
+        [Lit (Word8 (n2w 70)),
+          Con (some («namespace».Short (implode (lit "::"))))
+            [Lit (Word8 (n2w 32)),
+              Con (some («namespace».Short (implode (lit "::"))))
+                [App (ast.Arith ast.Or (WordT W8))
+                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v2")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 248))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 3))],
+                      App (ast.Arith ast.And (WordT W8))
+                        [Lit (Word8 (n2w 7)),
+                          App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v1")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 5))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 56))],
+                              Lit (Word8 (n2w 3))]]],
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [App (ast.Arith ast.Or (WordT W8))
+                        [App (ast.Arith ast.And (WordT W8))
+                            [Lit (Word8 (n2w 192)),
+                              App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                    [App (FromTo IntT (WordT W8))
+                                                        [Ident («namespace».Short (implode (lit "v1")))],
+                                                      Lit (Word8 (n2w 3))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 24))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 6))]],
+                          Lit (Word8 (n2w 4))],
+                      Con (some («namespace».Short (implode (lit "[]")))) []]]]]))
+
+/- HOL4: mipsProg_env_60 = write «mips_enc_fpsqrt» mips_enc_fpsqrt_v mipsProg_env_59 -/
+def mipsProg_env_60 : sem_env v := write (implode (lit "mips_enc_fpsqrt")) mips_enc_fpsqrt_v mipsProg_env_59
+
+/- HOL4: mips_enc_fpadd_v =
+  Closure (merge_env mipsProg_env_60 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [Lit (Word8 70w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 32w)];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                          Lit (Word8 3w)];
+                       App (Arith And (WordT W8))
+                         [Lit (Word8 7w);
+                          App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                      Lit (Word8 5w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                    Con (SOME (Short «::»))
+                      [App (Arith And (WordT W8))
+                         [Lit (Word8 192w);
+                          App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                             Lit (Word8 6w)]]; Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_fpadd_v : v :=
+  Closure (merge_env mipsProg_env_60 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [Lit (Word8 (n2w 70)),
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))],
+                    Lit (Word8 (n2w 32))],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith ast.Or (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 248))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 3))],
+                        App (ast.Arith ast.And (WordT W8))
+                          [Lit (Word8 (n2w 7)),
+                            App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v1")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 5))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))]]],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [Lit (Word8 (n2w 192)),
+                            App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith ast.And (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                              [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                  [App (FromTo IntT (WordT W8))
+                                                      [Ident («namespace».Short (implode (lit "v1")))],
+                                                    Lit (Word8 (n2w 3))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 24))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 6))]],
+                        Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_61 = write «mips_enc_fpadd» mips_enc_fpadd_v mipsProg_env_60 -/
+def mipsProg_env_61 : sem_env v := write (implode (lit "mips_enc_fpadd")) mips_enc_fpadd_v mipsProg_env_60
+
+/- HOL4: mips_enc_fpsub_v =
+  Closure (merge_env mipsProg_env_61 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [Lit (Word8 70w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 32w)];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                          Lit (Word8 3w)];
+                       App (Arith And (WordT W8))
+                         [Lit (Word8 7w);
+                          App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                      Lit (Word8 5w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                    Con (SOME (Short «::»))
+                      [App (Arith Or (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [Lit (Word8 192w);
+                             App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith And (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (Arith (Shift Lsr) (WordT W8))
+                                           [App (Arith (Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                            Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                                Lit (Word8 6w)]]; Lit (Word8 1w)]; Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_fpsub_v : v :=
+  Closure (merge_env mipsProg_env_61 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [Lit (Word8 (n2w 70)),
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))],
+                    Lit (Word8 (n2w 32))],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith ast.Or (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 248))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 3))],
+                        App (ast.Arith ast.And (WordT W8))
+                          [Lit (Word8 (n2w 7)),
+                            App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v1")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 5))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))]]],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [App (ast.Arith ast.Or (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [Lit (Word8 (n2w 192)),
+                                App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith ast.And (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                      [App (FromTo IntT (WordT W8))
+                                                          [Ident («namespace».Short (implode (lit "v1")))],
+                                                        Lit (Word8 (n2w 3))],
+                                                    Lit (Word8 (n2w 3))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 24))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 6))]],
+                            Lit (Word8 (n2w 1))],
+                        Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_62 = write «mips_enc_fpsub» mips_enc_fpsub_v mipsProg_env_61 -/
+def mipsProg_env_62 : sem_env v := write (implode (lit "mips_enc_fpsub")) mips_enc_fpsub_v mipsProg_env_61
+
+/- HOL4: mips_enc_fpmul_v =
+  Closure (merge_env mipsProg_env_62 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [Lit (Word8 70w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 32w)];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                          Lit (Word8 3w)];
+                       App (Arith And (WordT W8))
+                         [Lit (Word8 7w);
+                          App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                      Lit (Word8 5w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                    Con (SOME (Short «::»))
+                      [App (Arith Or (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [Lit (Word8 192w);
+                             App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith And (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (Arith (Shift Lsr) (WordT W8))
+                                           [App (Arith (Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                            Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                                Lit (Word8 6w)]]; Lit (Word8 2w)]; Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_fpmul_v : v :=
+  Closure (merge_env mipsProg_env_62 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [Lit (Word8 (n2w 70)),
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))],
+                    Lit (Word8 (n2w 32))],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith ast.Or (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 248))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 3))],
+                        App (ast.Arith ast.And (WordT W8))
+                          [Lit (Word8 (n2w 7)),
+                            App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v1")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 5))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))]]],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [App (ast.Arith ast.Or (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [Lit (Word8 (n2w 192)),
+                                App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith ast.And (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                      [App (FromTo IntT (WordT W8))
+                                                          [Ident («namespace».Short (implode (lit "v1")))],
+                                                        Lit (Word8 (n2w 3))],
+                                                    Lit (Word8 (n2w 3))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 24))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 6))]],
+                            Lit (Word8 (n2w 2))],
+                        Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_63 = write «mips_enc_fpmul» mips_enc_fpmul_v mipsProg_env_62 -/
+def mipsProg_env_63 : sem_env v := write (implode (lit "mips_enc_fpmul")) mips_enc_fpmul_v mipsProg_env_62
+
+/- HOL4: mips_enc_fpdiv_v =
+  Closure (merge_env mipsProg_env_63 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Fun «v3»
+          (Con (SOME (Short «::»))
+             [Lit (Word8 70w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v3»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                             Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 32w)];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith (Shift Lsl) (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)];
+                                      Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                          Lit (Word8 3w)];
+                       App (Arith And (WordT W8))
+                         [Lit (Word8 7w);
+                          App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (Arith (Shift Lsr) (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                      Lit (Word8 5w)]; Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                    Con (SOME (Short «::»))
+                      [App (Arith Or (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [Lit (Word8 192w);
+                             App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith And (WordT W8))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (Arith (Shift Lsr) (WordT W8))
+                                           [App (Arith (Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                            Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                                Lit (Word8 6w)]]; Lit (Word8 3w)]; Con (SOME (Short «[]»)) []]]]]))) -/
+def mips_enc_fpdiv_v : v :=
+  Closure (merge_env mipsProg_env_63 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Fun (implode (lit "v3"))
+        (Con (some («namespace».Short (implode (lit "::"))))
+          [Lit (Word8 (n2w 70)),
+            Con (some («namespace».Short (implode (lit "::"))))
+              [App (ast.Arith ast.Or (WordT W8))
+                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                      [App (ast.Arith ast.And (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (FromTo IntT (WordT W8)) [Ident («namespace».Short (implode (lit "v3")))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 3))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 248))],
+                        Lit (Word8 (n2w 3))],
+                    Lit (Word8 (n2w 32))],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [App (ast.Arith ast.Or (WordT W8))
+                      [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                          [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v2")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 3))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 248))],
+                                Lit (Word8 (n2w 3))],
+                            Lit (Word8 (n2w 3))],
+                        App (ast.Arith ast.And (WordT W8))
+                          [Lit (Word8 (n2w 7)),
+                            App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                              [App (ast.Arith ast.And (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                      [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (FromTo IntT (WordT W8))
+                                                  [Ident («namespace».Short (implode (lit "v1")))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 5))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 56))],
+                                Lit (Word8 (n2w 3))]]],
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [App (ast.Arith ast.Or (WordT W8))
+                          [App (ast.Arith ast.And (WordT W8))
+                              [Lit (Word8 (n2w 192)),
+                                App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                  [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                      [App (ast.Arith ast.And (WordT W8))
+                                          [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                              [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                  [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                      [App (FromTo IntT (WordT W8))
+                                                          [Ident («namespace».Short (implode (lit "v1")))],
+                                                        Lit (Word8 (n2w 3))],
+                                                    Lit (Word8 (n2w 3))],
+                                                Lit (Word8 (n2w 3))],
+                                            Lit (Word8 (n2w 24))],
+                                        Lit (Word8 (n2w 3))],
+                                    Lit (Word8 (n2w 6))]],
+                            Lit (Word8 (n2w 3))],
+                        Con (some («namespace».Short (implode (lit "[]")))) []]]]])))
+
+/- HOL4: mipsProg_env_64 = write «mips_enc_fpdiv» mips_enc_fpdiv_v mipsProg_env_63 -/
+def mipsProg_env_64 : sem_env v := write (implode (lit "mips_enc_fpdiv")) mips_enc_fpdiv_v mipsProg_env_63
+
+/- HOL4: mips_enc_fpmov_v =
+  Closure (merge_env mipsProg_env_64 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Con (SOME (Short «::»))
+          [Lit (Word8 70w);
+           Con (SOME (Short «::»))
+             [Lit (Word8 32w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    App (Arith And (WordT W8))
+                      [Lit (Word8 7w);
+                       App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 5w)];
+                                Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [Lit (Word8 192w);
+                          App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                             Lit (Word8 6w)]]; Lit (Word8 6w)]; Con (SOME (Short «[]»)) []]]]])) -/
+def mips_enc_fpmov_v : v :=
+  Closure (merge_env mipsProg_env_64 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Con (some («namespace».Short (implode (lit "::"))))
+        [Lit (Word8 (n2w 70)),
+          Con (some («namespace».Short (implode (lit "::"))))
+            [Lit (Word8 (n2w 32)),
+              Con (some («namespace».Short (implode (lit "::"))))
+                [App (ast.Arith ast.Or (WordT W8))
+                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v2")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 248))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 3))],
+                      App (ast.Arith ast.And (WordT W8))
+                        [Lit (Word8 (n2w 7)),
+                          App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v1")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 5))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 56))],
+                              Lit (Word8 (n2w 3))]]],
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [App (ast.Arith ast.Or (WordT W8))
+                        [App (ast.Arith ast.And (WordT W8))
+                            [Lit (Word8 (n2w 192)),
+                              App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                    [App (FromTo IntT (WordT W8))
+                                                        [Ident («namespace».Short (implode (lit "v1")))],
+                                                      Lit (Word8 (n2w 3))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 24))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 6))]],
+                          Lit (Word8 (n2w 6))],
+                      Con (some («namespace».Short (implode (lit "[]")))) []]]]]))
+
+/- HOL4: mipsProg_env_65 = write «mips_enc_fpmov» mips_enc_fpmov_v mipsProg_env_64 -/
+def mipsProg_env_65 : sem_env v := write (implode (lit "mips_enc_fpmov")) mips_enc_fpmov_v mipsProg_env_64
+
+/- HOL4: mips_enc_fptoint_v =
+  Closure (merge_env mipsProg_env_65 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Con (SOME (Short «::»))
+          [Lit (Word8 70w);
+           Con (SOME (Short «::»))
+             [Lit (Word8 32w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    App (Arith And (WordT W8))
+                      [Lit (Word8 7w);
+                       App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 5w)];
+                                Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [Lit (Word8 192w);
+                          App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                             Lit (Word8 6w)]]; Lit (Word8 37w)]; Con (SOME (Short «[]»)) []]]]])) -/
+def mips_enc_fptoint_v : v :=
+  Closure (merge_env mipsProg_env_65 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Con (some («namespace».Short (implode (lit "::"))))
+        [Lit (Word8 (n2w 70)),
+          Con (some («namespace».Short (implode (lit "::"))))
+            [Lit (Word8 (n2w 32)),
+              Con (some («namespace».Short (implode (lit "::"))))
+                [App (ast.Arith ast.Or (WordT W8))
+                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v2")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 248))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 3))],
+                      App (ast.Arith ast.And (WordT W8))
+                        [Lit (Word8 (n2w 7)),
+                          App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v1")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 5))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 56))],
+                              Lit (Word8 (n2w 3))]]],
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [App (ast.Arith ast.Or (WordT W8))
+                        [App (ast.Arith ast.And (WordT W8))
+                            [Lit (Word8 (n2w 192)),
+                              App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                    [App (FromTo IntT (WordT W8))
+                                                        [Ident («namespace».Short (implode (lit "v1")))],
+                                                      Lit (Word8 (n2w 3))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 24))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 6))]],
+                          Lit (Word8 (n2w 37))],
+                      Con (some («namespace».Short (implode (lit "[]")))) []]]]]))
+
+/- HOL4: mipsProg_env_66 = write «mips_enc_fptoint» mips_enc_fptoint_v mipsProg_env_65 -/
+def mipsProg_env_66 : sem_env v := write (implode (lit "mips_enc_fptoint")) mips_enc_fptoint_v mipsProg_env_65
+
+/- HOL4: mips_enc_fpfromint_v =
+  Closure (merge_env mipsProg_env_66 (merge_env riscvProg_env_56 init_env)) «v1»
+    (Fun «v2»
+       (Con (SOME (Short «::»))
+          [Lit (Word8 70w);
+           Con (SOME (Short «::»))
+             [Lit (Word8 160w);
+              Con (SOME (Short «::»))
+                [App (Arith Or (WordT W8))
+                   [App (Arith (Shift Lsl) (WordT W8))
+                      [App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v2»)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                    App (Arith And (WordT W8))
+                      [Lit (Word8 7w);
+                       App (Arith (Shift Lsr) (WordT W8))
+                         [App (Arith And (WordT W8))
+                            [App (Arith (Shift Lsl) (WordT W8))
+                               [App (Arith (Shift Lsr) (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)]; Lit (Word8 5w)];
+                                Lit (Word8 3w)]; Lit (Word8 56w)]; Lit (Word8 3w)]]];
+                 Con (SOME (Short «::»))
+                   [App (Arith Or (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [Lit (Word8 192w);
+                          App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (Arith (Shift Lsr) (WordT W8))
+                                        [App (Arith (Shift Lsl) (WordT W8))
+                                           [App (FromTo IntT (WordT W8)) [Var (Short «v1»)]; Lit (Word8 3w)];
+                                         Lit (Word8 3w)]; Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                             Lit (Word8 6w)]]; Lit (Word8 33w)]; Con (SOME (Short «[]»)) []]]]])) -/
+def mips_enc_fpfromint_v : v :=
+  Closure (merge_env mipsProg_env_66 (merge_env riscvProg_env_56 init_env)) (implode (lit "v1"))
+    (Fun (implode (lit "v2"))
+      (Con (some («namespace».Short (implode (lit "::"))))
+        [Lit (Word8 (n2w 70)),
+          Con (some («namespace».Short (implode (lit "::"))))
+            [Lit (Word8 (n2w 160)),
+              Con (some («namespace».Short (implode (lit "::"))))
+                [App (ast.Arith ast.Or (WordT W8))
+                    [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v2")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 248))],
+                              Lit (Word8 (n2w 3))],
+                          Lit (Word8 (n2w 3))],
+                      App (ast.Arith ast.And (WordT W8))
+                        [Lit (Word8 (n2w 7)),
+                          App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v1")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 5))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 56))],
+                              Lit (Word8 (n2w 3))]]],
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [App (ast.Arith ast.Or (WordT W8))
+                        [App (ast.Arith ast.And (WordT W8))
+                            [Lit (Word8 (n2w 192)),
+                              App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                    [App (FromTo IntT (WordT W8))
+                                                        [Ident («namespace».Short (implode (lit "v1")))],
+                                                      Lit (Word8 (n2w 3))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 24))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 6))]],
+                          Lit (Word8 (n2w 33))],
+                      Con (some («namespace».Short (implode (lit "[]")))) []]]]]))
+
+/- HOL4: mipsProg_env_67 = write «mips_enc_fpfromint» mips_enc_fpfromint_v mipsProg_env_66 -/
+def mipsProg_env_67 : sem_env v :=
+  write (implode (lit "mips_enc_fpfromint")) mips_enc_fpfromint_v mipsProg_env_66
+
+/- HOL4: mips_enc_v =
+  Closure (merge_env mipsProg_env_67 (merge_env riscvProg_env_56 init_env)) «v108»
+    (Mat (Var (Short «v108»))
+       [(Pcon (SOME (Short «Inst»)) [Pvar «v96»],
+         Mat (Var (Short «v96»))
+           [(Pcon (SOME (Short «Skip»)) [],Var (Short «mips_enc_skip»));
+            (Pcon (SOME (Short «Const_1»)) [Pvar «v2»; Pvar «v1»],
+             App Opapp [App Opapp [Var (Short «mips_enc_const»); Var (Short «v2»)]; Var (Short «v1»)]);
+            (Pcon (SOME (Short «Arith»)) [Pvar «v47»],
+             Mat (Var (Short «v47»))
+               [(Pcon (SOME (Short «Binop»)) [Pvar «v8»; Pvar «v7»; Pvar «v6»; Pvar «v5»],
+                 Mat (Var (Short «v5»))
+                   [(Pcon (SOME (Short «Reg_1»)) [Pvar «v3»],
+                     Mat (Var (Short «v8»))
+                       [(Pcon (SOME (Short «Add»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_add_reg»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v3»)]);
+                        (Pcon (SOME (Short «Sub»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_sub_reg»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v3»)]);
+                        (Pcon (SOME (Short «And»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_and_reg»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v3»)]);
+                        (Pcon (SOME (Short «Or»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_or_reg»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v3»)]);
+                        (Pcon (SOME (Short «Xor»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_xor_reg»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v3»)])]);
+                    (Pcon (SOME (Short «Imm_1»)) [Pvar «v4»],
+                     Mat (Var (Short «v8»))
+                       [(Pcon (SOME (Short «Add»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_add_imm»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v4»)]);
+                        (Pcon (SOME (Short «Sub»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_sub_imm»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v4»)]);
+                        (Pcon (SOME (Short «And»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_and_imm»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v4»)]);
+                        (Pcon (SOME (Short «Or»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_or_imm»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v4»)]);
+                        (Pcon (SOME (Short «Xor»)) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_xor_imm»); Var (Short «v7»)]; Var (Short «v6»)];
+                            Var (Short «v4»)])])]);
+                (Pcon (SOME (Short «Shift_1»)) [Pvar «v14»; Pvar «v13»; Pvar «v12»; Pvar «v11»],
+                 Mat (Var (Short «v11»))
+                   [(Pcon (SOME (Short «Reg_1»)) [Pvar «v9»],
+                     Mat (Var (Short «v14»))
+                       [(Pcon (SOME (Long «Ast» (Short «Lsl»))) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_lsl_reg»); Var (Short «v13»)]; Var (Short «v12»)];
+                            Var (Short «v9»)]);
+                        (Pcon (SOME (Long «Ast» (Short «Lsr»))) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_lsr_reg»); Var (Short «v13»)]; Var (Short «v12»)];
+                            Var (Short «v9»)]);
+                        (Pcon (SOME (Long «Ast» (Short «Asr»))) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_asr_reg»); Var (Short «v13»)]; Var (Short «v12»)];
+                            Var (Short «v9»)]);
+                        (Pcon (SOME (Long «Ast» (Short «Ror»))) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_ror_reg»); Var (Short «v13»)]; Var (Short «v12»)];
+                            Var (Short «v9»)])]);
+                    (Pcon (SOME (Short «Imm_1»)) [Pvar «v10»],
+                     Mat (Var (Short «v14»))
+                       [(Pcon (SOME (Long «Ast» (Short «Lsl»))) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_lsl_imm»); Var (Short «v13»)]; Var (Short «v12»)];
+                            Var (Short «v10»)]);
+                        (Pcon (SOME (Long «Ast» (Short «Lsr»))) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_lsr_imm»); Var (Short «v13»)]; Var (Short «v12»)];
+                            Var (Short «v10»)]);
+                        (Pcon (SOME (Long «Ast» (Short «Asr»))) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_asr_imm»); Var (Short «v13»)]; Var (Short «v12»)];
+                            Var (Short «v10»)]);
+                        (Pcon (SOME (Long «Ast» (Short «Ror»))) [],
+                         App Opapp
+                           [App Opapp
+                              [App Opapp [Var (Short «mips_enc_arith_ror_imm»); Var (Short «v13»)]; Var (Short «v12»)];
+                            Var (Short «v10»)])])]);
+                (Pcon (SOME (Short «Div_1»)) [Pvar «v17»; Pvar «v16»; Pvar «v15»],
+                 App Opapp
+                   [App Opapp [App Opapp [Var (Short «mips_enc_arith_div»); Var (Short «v17»)]; Var (Short «v16»)];
+                    Var (Short «v15»)]);
+                (Pcon (SOME (Short «Longmul»)) [Pvar «v21»; Pvar «v20»; Pvar «v19»; Pvar «v18»],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp
+                         [App Opapp [Var (Short «mips_enc_arith_longmul»); Var (Short «v21»)]; Var (Short «v20»)];
+                       Var (Short «v19»)]; Var (Short «v18»)]);
+                (Pcon (SOME (Short «Longdiv»)) [Pvar «v26»; Pvar «v25»; Pvar «v24»; Pvar «v23»; Pvar «v22»],
+                 Var (Short «mips_enc_skip»));
+                (Pcon (SOME (Short «Addcarry»)) [Pvar «v30»; Pvar «v29»; Pvar «v28»; Pvar «v27»],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp
+                         [App Opapp [Var (Short «mips_enc_arith_addcarry»); Var (Short «v30»)]; Var (Short «v29»)];
+                       Var (Short «v28»)]; Var (Short «v27»)]);
+                (Pcon (SOME (Short «Addoverflow»)) [Pvar «v34»; Pvar «v33»; Pvar «v32»; Pvar «v31»],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp
+                         [App Opapp [Var (Short «mips_enc_arith_addoverflow»); Var (Short «v34»)]; Var (Short «v33»)];
+                       Var (Short «v32»)]; Var (Short «v31»)]);
+                (Pcon (SOME (Short «Suboverflow»)) [Pvar «v38»; Pvar «v37»; Pvar «v36»; Pvar «v35»],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp
+                         [App Opapp [Var (Short «mips_enc_arith_suboverflow»); Var (Short «v38»)]; Var (Short «v37»)];
+                       Var (Short «v36»)]; Var (Short «v35»)]);
+                (Pcon (SOME (Short «Imul»)) [Pvar «v42»; Pvar «v41»; Pvar «v40»; Pvar «v39»],
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v41»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                             Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»))
+                      [App (Arith Or (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v41»)]; Lit (Word8 3w)];
+                                   Lit (Word8 56w)]; Lit (Word8 3w)]; Lit (Word8 5w)];
+                          App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v40»)]; Lit (Word8 3w)]; Lit (Word8 248w)];
+                             Lit (Word8 3w)]];
+                       Con (SOME (Short «::»))
+                         [Lit (Word8 0w);
+                          Con (SOME (Short «::»))
+                            [Lit (Word8 28w);
+                             Con (SOME (Short «::»))
+                               [Lit (Word8 0w);
+                                Con (SOME (Short «::»))
+                                  [Lit (Word8 0w);
+                                   Con (SOME (Short «::»))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (Arith (Shift Lsr) (WordT W8))
+                                           [App (Arith And (WordT W8))
+                                              [App (Arith (Shift Lsl) (WordT W8))
+                                                 [App (FromTo IntT (WordT W8)) [Var (Short «v42»)]; Lit (Word8 3w)];
+                                               Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                      Con (SOME (Short «::»))
+                                        [Lit (Word8 18w);
+                                         Con (SOME (Short «::»))
+                                           [Lit (Word8 0w);
+                                            Con (SOME (Short «::»))
+                                              [Lit (Word8 0w);
+                                               Con (SOME (Short «::»))
+                                                 [App (Arith (Shift Lsl) (WordT W8))
+                                                    [App (Arith (Shift Lsr) (WordT W8))
+                                                       [App (Arith And (WordT W8))
+                                                          [App (Arith (Shift Lsl) (WordT W8))
+                                                             [App (FromTo IntT (WordT W8)) [Var (Short «v39»)];
+                                                              Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                                                     Lit (Word8 3w)];
+                                                  Con (SOME (Short «::»))
+                                                    [Lit (Word8 16w);
+                                                     Con (SOME (Short «::»))
+                                                       [Lit (Word8 0w);
+                                                        Con (SOME (Short «::»))
+                                                          [App (Arith (Shift Lsr) (WordT W8))
+                                                             [App (Arith And (WordT W8))
+                                                                [App (Arith (Shift Lsl) (WordT W8))
+                                                                   [App (FromTo IntT (WordT W8)) [Var (Short «v42»)];
+                                                                    Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                                                           Con (SOME (Short «::»))
+                                                             [Lit (Word8 15w);
+                                                              Con (SOME (Short «::»))
+                                                                [Lit (Word8 255w);
+                                                                 Con (SOME (Short «::»))
+                                                                   [App (Arith (Shift Lsr) (WordT W8))
+                                                                      [App (Arith And (WordT W8))
+                                                                         [App (Arith (Shift Lsl) (WordT W8))
+                                                                            [App (Arith (Shift Lsr) (WordT W8))
+                                                                               [App (Arith (Shift Lsl) (WordT W8))
+                                                                                  [App (FromTo IntT (WordT W8))
+                                                                                     [Var (Short «v39»)];
+                                                                                   Lit (Word8 3w)]; Lit (Word8 6w)];
+                                                                             Lit (Word8 3w)]; Lit (Word8 24w)];
+                                                                       Lit (Word8 3w)];
+                                                                    Con (SOME (Short «::»))
+                                                                      [App (Arith Or (WordT W8))
+                                                                         [App (Arith (Shift Lsl) (WordT W8))
+                                                                            [App (Arith (Shift Lsr) (WordT W8))
+                                                                               [App (Arith And (WordT W8))
+                                                                                  [App (Arith (Shift Lsl) (WordT W8))
+                                                                                     [App (FromTo IntT (WordT W8))
+                                                                                        [Var (Short «v39»)];
+                                                                                      Lit (Word8 3w)]; Lit (Word8 56w)];
+                                                                                Lit (Word8 3w)]; Lit (Word8 5w)];
+                                                                          Lit (Word8 1w)];
+                                                                       Con (SOME (Short «::»))
+                                                                         [App (Arith (Shift Lsl) (WordT W8))
+                                                                            [App (Arith (Shift Lsr) (WordT W8))
+                                                                               [App (Arith And (WordT W8))
+                                                                                  [App (Arith (Shift Lsl) (WordT W8))
+                                                                                     [App (FromTo IntT (WordT W8))
+                                                                                        [Var (Short «v39»)];
+                                                                                      Lit (Word8 3w)]; Lit (Word8 248w)];
+                                                                                Lit (Word8 3w)]; Lit (Word8 3w)];
+                                                                          Con (SOME (Short «::»))
+                                                                            [Lit (Word8 38w);
+                                                                             Con (SOME (Short «::»))
+                                                                               [Lit (Word8 0w);
+                                                                                Con (SOME (Short «::»))
+                                                                                  [App (Arith (Shift Lsr) (WordT W8))
+                                                                                     [App (Arith And (WordT W8))
+                                                                                        [App
+                                                                                           (Arith (Shift Lsl) (WordT W8))
+                                                                                           [App (FromTo IntT (WordT W8))
+                                                                                              [Var (Short «v39»)];
+                                                                                            Lit (Word8 3w)];
+                                                                                         Lit (Word8 248w)];
+                                                                                      Lit (Word8 3w)];
+                                                                                   Con (SOME (Short «::»))
+                                                                                     [App (Arith (Shift Lsl) (WordT W8))
+                                                                                        [App
+                                                                                           (Arith (Shift Lsr) (WordT W8))
+                                                                                           [App (Arith And (WordT W8))
+                                                                                              [App
+                                                                                                 (Arith (Shift Lsl)
+                                                                                                    (WordT W8))
+                                                                                                 [App
+                                                                                                    (FromTo IntT
+                                                                                                       (WordT W8))
+                                                                                                    [Var (Short «v39»)];
+                                                                                                  Lit (Word8 3w)];
+                                                                                               Lit (Word8 248w)];
+                                                                                            Lit (Word8 3w)];
+                                                                                         Lit (Word8 3w)];
+                                                                                      Con (SOME (Short «::»))
+                                                                                        [Lit (Word8 43w);
+                                                                                         Con (SOME (Short «[]»)) []]]]]]]]]]]]]]]]]]]]]]]]]);
+                (Pcon (SOME (Short «Idiv»)) [Pvar «v46»; Pvar «v45»; Pvar «v44»; Pvar «v43»],
+                 Con (SOME (Short «::»))
+                   [App (Arith (Shift Lsr) (WordT W8))
+                      [App (Arith And (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v44»)]; Lit (Word8 3w)]; Lit (Word8 6w)];
+                             Lit (Word8 3w)]; Lit (Word8 24w)]; Lit (Word8 3w)];
+                    Con (SOME (Short «::»))
+                      [App (Arith Or (WordT W8))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v44»)]; Lit (Word8 3w)];
+                                   Lit (Word8 56w)]; Lit (Word8 3w)]; Lit (Word8 5w)];
+                          App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v43»)]; Lit (Word8 3w)]; Lit (Word8 248w)];
+                             Lit (Word8 3w)]];
+                       Con (SOME (Short «::»))
+                         [Lit (Word8 0w);
+                          Con (SOME (Short «::»))
+                            [Lit (Word8 30w);
+                             Con (SOME (Short «::»))
+                               [Lit (Word8 0w);
+                                Con (SOME (Short «::»))
+                                  [Lit (Word8 0w);
+                                   Con (SOME (Short «::»))
+                                     [App (Arith (Shift Lsl) (WordT W8))
+                                        [App (Arith (Shift Lsr) (WordT W8))
+                                           [App (Arith And (WordT W8))
+                                              [App (Arith (Shift Lsl) (WordT W8))
+                                                 [App (FromTo IntT (WordT W8)) [Var (Short «v46»)]; Lit (Word8 3w)];
+                                               Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                                      Con (SOME (Short «::»))
+                                        [Lit (Word8 18w);
+                                         Con (SOME (Short «::»))
+                                           [Lit (Word8 0w);
+                                            Con (SOME (Short «::»))
+                                              [Lit (Word8 0w);
+                                               Con (SOME (Short «::»))
+                                                 [App (Arith (Shift Lsl) (WordT W8))
+                                                    [App (Arith (Shift Lsr) (WordT W8))
+                                                       [App (Arith And (WordT W8))
+                                                          [App (Arith (Shift Lsl) (WordT W8))
+                                                             [App (FromTo IntT (WordT W8)) [Var (Short «v45»)];
+                                                              Lit (Word8 3w)]; Lit (Word8 248w)]; Lit (Word8 3w)];
+                                                     Lit (Word8 3w)];
+                                                  Con (SOME (Short «::»)) [Lit (Word8 16w); Con (SOME (Short «[]»)) []]]]]]]]]]]]])]);
+            (Pcon (SOME (Short «Mem»)) [Pvar «v52»; Pvar «v51»; Pvar «v50»],
+             Mat (Var (Short «v50»))
+               [(Pcon (SOME (Short «Addr»)) [Pvar «v49»; Pvar «v48»],
+                 Mat (Var (Short «v52»))
+                   [(Pcon (SOME (Short «Load»)) [],
+                     App Opapp
+                       [App Opapp [App Opapp [Var (Short «mips_enc_mem_load»); Var (Short «v51»)]; Var (Short «v49»)];
+                        Var (Short «v48»)]);
+                    (Pcon (SOME (Short «Load8»)) [],
+                     App Opapp
+                       [App Opapp [App Opapp [Var (Short «mips_enc_mem_load8»); Var (Short «v51»)]; Var (Short «v49»)];
+                        Var (Short «v48»)]);
+                    (Pcon (SOME (Short «Load16»)) [],
+                     App Opapp
+                       [App Opapp [App Opapp [Var (Short «mips_enc_mem_load16»); Var (Short «v51»)]; Var (Short «v49»)];
+                        Var (Short «v48»)]);
+                    (Pcon (SOME (Short «Load32»)) [],
+                     App Opapp
+                       [App Opapp [App Opapp [Var (Short «mips_enc_mem_load32»); Var (Short «v51»)]; Var (Short «v49»)];
+                        Var (Short «v48»)]);
+                    (Pcon (SOME (Short «Store»)) [],
+                     App Opapp
+                       [App Opapp [App Opapp [Var (Short «mips_enc_mem_store»); Var (Short «v51»)]; Var (Short «v49»)];
+                        Var (Short «v48»)]);
+                    (Pcon (SOME (Short «Store8»)) [],
+                     App Opapp
+                       [App Opapp [App Opapp [Var (Short «mips_enc_mem_store8»); Var (Short «v51»)]; Var (Short «v49»)];
+                        Var (Short «v48»)]);
+                    (Pcon (SOME (Short «Store16»)) [],
+                     App Opapp
+                       [App Opapp [App Opapp [Var (Short «mips_enc_mem_store16»); Var (Short «v51»)]; Var (Short «v49»)];
+                        Var (Short «v48»)]);
+                    (Pcon (SOME (Short «Store32»)) [],
+                     App Opapp
+                       [App Opapp [App Opapp [Var (Short «mips_enc_mem_store32»); Var (Short «v51»)]; Var (Short «v49»)];
+                        Var (Short «v48»)])])]);
+            (Pcon (SOME (Short «Fp»)) [Pvar «v95»],
+             Mat (Var (Short «v95»))
+               [(Pcon (SOME (Short «Fpless»)) [Pvar «v55»; Pvar «v54»; Pvar «v53»],
+                 App Opapp
+                   [App Opapp [App Opapp [Var (Short «mips_enc_fpless»); Var (Short «v55»)]; Var (Short «v54»)];
+                    Var (Short «v53»)]);
+                (Pcon (SOME (Short «Fplessequal»)) [Pvar «v58»; Pvar «v57»; Pvar «v56»],
+                 App Opapp
+                   [App Opapp [App Opapp [Var (Short «mips_enc_fplessequal»); Var (Short «v58»)]; Var (Short «v57»)];
+                    Var (Short «v56»)]);
+                (Pcon (SOME (Short «Fpequal»)) [Pvar «v61»; Pvar «v60»; Pvar «v59»],
+                 App Opapp
+                   [App Opapp [App Opapp [Var (Short «mips_enc_fpequal»); Var (Short «v61»)]; Var (Short «v60»)];
+                    Var (Short «v59»)]);
+                (Pcon (SOME (Short «Fpabs»)) [Pvar «v63»; Pvar «v62»],
+                 App Opapp [App Opapp [Var (Short «mips_enc_fpabs»); Var (Short «v63»)]; Var (Short «v62»)]);
+                (Pcon (SOME (Short «Fpneg»)) [Pvar «v65»; Pvar «v64»],
+                 App Opapp [App Opapp [Var (Short «mips_enc_fpneg»); Var (Short «v65»)]; Var (Short «v64»)]);
+                (Pcon (SOME (Short «Fpsqrt»)) [Pvar «v67»; Pvar «v66»],
+                 App Opapp [App Opapp [Var (Short «mips_enc_fpsqrt»); Var (Short «v67»)]; Var (Short «v66»)]);
+                (Pcon (SOME (Short «Fpadd»)) [Pvar «v70»; Pvar «v69»; Pvar «v68»],
+                 App Opapp
+                   [App Opapp [App Opapp [Var (Short «mips_enc_fpadd»); Var (Short «v70»)]; Var (Short «v69»)];
+                    Var (Short «v68»)]);
+                (Pcon (SOME (Short «Fpsub»)) [Pvar «v73»; Pvar «v72»; Pvar «v71»],
+                 App Opapp
+                   [App Opapp [App Opapp [Var (Short «mips_enc_fpsub»); Var (Short «v73»)]; Var (Short «v72»)];
+                    Var (Short «v71»)]);
+                (Pcon (SOME (Short «Fpmul»)) [Pvar «v76»; Pvar «v75»; Pvar «v74»],
+                 App Opapp
+                   [App Opapp [App Opapp [Var (Short «mips_enc_fpmul»); Var (Short «v76»)]; Var (Short «v75»)];
+                    Var (Short «v74»)]);
+                (Pcon (SOME (Short «Fpdiv»)) [Pvar «v79»; Pvar «v78»; Pvar «v77»],
+                 App Opapp
+                   [App Opapp [App Opapp [Var (Short «mips_enc_fpdiv»); Var (Short «v79»)]; Var (Short «v78»)];
+                    Var (Short «v77»)]);
+                (Pcon (SOME (Short «Fpfma»)) [Pvar «v82»; Pvar «v81»; Pvar «v80»],Var (Short «mips_enc_skip»));
+                (Pcon (SOME (Short «Fpmov»)) [Pvar «v84»; Pvar «v83»],
+                 App Opapp [App Opapp [Var (Short «mips_enc_fpmov»); Var (Short «v84»)]; Var (Short «v83»)]);
+                (Pcon (SOME (Short «Fpmovtoreg»)) [Pvar «v87»; Pvar «v86»; Pvar «v85»],
+                 Con (SOME (Short «::»))
+                   [Lit (Word8 68w);
+                    Con (SOME (Short «::»))
+                      [App (Arith Or (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v87»)]; Lit (Word8 3w)]; Lit (Word8 248w)];
+                             Lit (Word8 3w)]; Lit (Word8 32w)];
+                       Con (SOME (Short «::»))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v85»)]; Lit (Word8 3w)];
+                                   Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                          Con (SOME (Short «::»)) [Lit (Word8 0w); Con (SOME (Short «[]»)) []]]]]);
+                (Pcon (SOME (Short «Fpmovfromreg»)) [Pvar «v90»; Pvar «v89»; Pvar «v88»],
+                 Con (SOME (Short «::»))
+                   [Lit (Word8 68w);
+                    Con (SOME (Short «::»))
+                      [App (Arith Or (WordT W8))
+                         [App (Arith (Shift Lsr) (WordT W8))
+                            [App (Arith And (WordT W8))
+                               [App (Arith (Shift Lsl) (WordT W8))
+                                  [App (FromTo IntT (WordT W8)) [Var (Short «v89»)]; Lit (Word8 3w)]; Lit (Word8 248w)];
+                             Lit (Word8 3w)]; Lit (Word8 160w)];
+                       Con (SOME (Short «::»))
+                         [App (Arith (Shift Lsl) (WordT W8))
+                            [App (Arith (Shift Lsr) (WordT W8))
+                               [App (Arith And (WordT W8))
+                                  [App (Arith (Shift Lsl) (WordT W8))
+                                     [App (FromTo IntT (WordT W8)) [Var (Short «v90»)]; Lit (Word8 3w)];
+                                   Lit (Word8 248w)]; Lit (Word8 3w)]; Lit (Word8 3w)];
+                          Con (SOME (Short «::»)) [Lit (Word8 0w); Con (SOME (Short «[]»)) []]]]]);
+                (Pcon (SOME (Short «Fptoint»)) [Pvar «v92»; Pvar «v91»],
+                 App Opapp [App Opapp [Var (Short «mips_enc_fptoint»); Var (Short «v92»)]; Var (Short «v91»)]);
+                (Pcon (SOME (Short «Fpfromint»)) [Pvar «v94»; Pvar «v93»],
+                 App Opapp [App Opapp [Var (Short «mips_enc_fpfromint»); Var (Short «v94»)]; Var (Short «v93»)])])]);
+        (Pcon (SOME (Short «Jump_1»)) [Pvar «v97»],App Opapp [Var (Short «mips_enc_jump»); Var (Short «v97»)]);
+        (Pcon (SOME (Short «Jumpcmp»)) [Pvar «v103»; Pvar «v102»; Pvar «v101»; Pvar «v100»],
+         Mat (Var (Short «v101»))
+           [(Pcon (SOME (Short «Reg_1»)) [Pvar «v98»],
+             Mat (Var (Short «v103»))
+               [(Pcon (SOME (Short «Equal_1»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_equal_reg»); Var (Short «v102»)]; Var (Short «v98»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Lower»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_lower_reg»); Var (Short «v102»)]; Var (Short «v98»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Less_1»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_less_reg»); Var (Short «v102»)]; Var (Short «v98»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Test»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_test_reg»); Var (Short «v102»)]; Var (Short «v98»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Notequal»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_notequal_reg»); Var (Short «v102»)]; Var (Short «v98»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Notlower»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_notlower_reg»); Var (Short «v102»)]; Var (Short «v98»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Notless»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_notless_reg»); Var (Short «v102»)]; Var (Short «v98»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Nottest»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_nottest_reg»); Var (Short «v102»)]; Var (Short «v98»)];
+                    Var (Short «v100»)])]);
+            (Pcon (SOME (Short «Imm_1»)) [Pvar «v99»],
+             Mat (Var (Short «v103»))
+               [(Pcon (SOME (Short «Equal_1»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_equal_imm»); Var (Short «v102»)]; Var (Short «v99»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Lower»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_lower_imm»); Var (Short «v102»)]; Var (Short «v99»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Less_1»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_less_imm»); Var (Short «v102»)]; Var (Short «v99»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Test»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_test_imm»); Var (Short «v102»)]; Var (Short «v99»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Notequal»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_notequal_imm»); Var (Short «v102»)]; Var (Short «v99»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Notlower»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_notlower_imm»); Var (Short «v102»)]; Var (Short «v99»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Notless»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_notless_imm»); Var (Short «v102»)]; Var (Short «v99»)];
+                    Var (Short «v100»)]);
+                (Pcon (SOME (Short «Nottest»)) [],
+                 App Opapp
+                   [App Opapp
+                      [App Opapp [Var (Short «mips_enc_jumpcmp_nottest_imm»); Var (Short «v102»)]; Var (Short «v99»)];
+                    Var (Short «v100»)])])]);
+        (Pcon (SOME (Short «Call»)) [Pvar «v104»],App Opapp [Var (Short «mips_enc_call»); Var (Short «v104»)]);
+        (Pcon (SOME (Short «Jumpreg»)) [Pvar «v105»],App Opapp [Var (Short «mips_enc_jumpreg»); Var (Short «v105»)]);
+        (Pcon (SOME (Short «Loc»)) [Pvar «v107»; Pvar «v106»],
+         App Opapp [App Opapp [Var (Short «mips_enc_loc»); Var (Short «v107»)]; Var (Short «v106»)])]) -/
+def mips_enc_v : v :=
+  Closure (merge_env mipsProg_env_67 (merge_env riscvProg_env_56 init_env)) (implode (lit "v108"))
+    (Mat (Ident («namespace».Short (implode (lit "v108"))))
+      [(Pcon (some («namespace».Short (implode (lit "Inst")))) [Pvar (implode (lit "v96"))],
+          Mat (Ident («namespace».Short (implode (lit "v96"))))
+            [(Pcon (some («namespace».Short (implode (lit "Skip")))) [],
+                Ident («namespace».Short (implode (lit "mips_enc_skip")))),
+              (Pcon (some («namespace».Short (implode (lit "Const_1"))))
+                  [Pvar (implode (lit "v2")), Pvar (implode (lit "v1"))],
+                App Opapp
+                  [App Opapp
+                      [Ident («namespace».Short (implode (lit "mips_enc_const"))),
+                        Ident («namespace».Short (implode (lit "v2")))],
+                    Ident («namespace».Short (implode (lit "v1")))]),
+              (Pcon (some («namespace».Short (implode (lit "Arith")))) [Pvar (implode (lit "v47"))],
+                Mat (Ident («namespace».Short (implode (lit "v47"))))
+                  [(Pcon (some («namespace».Short (implode (lit "Binop"))))
+                        [Pvar (implode (lit "v8")), Pvar (implode (lit "v7")), Pvar (implode (lit "v6")),
+                          Pvar (implode (lit "v5"))],
+                      Mat (Ident («namespace».Short (implode (lit "v5"))))
+                        [(Pcon (some («namespace».Short (implode (lit "Reg_1")))) [Pvar (implode (lit "v3"))],
+                            Mat (Ident («namespace».Short (implode (lit "v8"))))
+                              [(Pcon (some («namespace».Short (implode (lit "Add")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_add_reg"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v3")))]),
+                                (Pcon (some («namespace».Short (implode (lit "Sub")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_sub_reg"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v3")))]),
+                                (Pcon (some («namespace».Short (implode (lit "And")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_and_reg"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v3")))]),
+                                (Pcon (some («namespace».Short (implode (lit "Or")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_or_reg"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v3")))]),
+                                (Pcon (some («namespace».Short (implode (lit "Xor")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_xor_reg"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v3")))])]),
+                          (Pcon (some («namespace».Short (implode (lit "Imm_1")))) [Pvar (implode (lit "v4"))],
+                            Mat (Ident («namespace».Short (implode (lit "v8"))))
+                              [(Pcon (some («namespace».Short (implode (lit "Add")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_add_imm"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v4")))]),
+                                (Pcon (some («namespace».Short (implode (lit "Sub")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_sub_imm"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v4")))]),
+                                (Pcon (some («namespace».Short (implode (lit "And")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_and_imm"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v4")))]),
+                                (Pcon (some («namespace».Short (implode (lit "Or")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_or_imm"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v4")))]),
+                                (Pcon (some («namespace».Short (implode (lit "Xor")))) [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_xor_imm"))),
+                                              Ident («namespace».Short (implode (lit "v7")))],
+                                          Ident («namespace».Short (implode (lit "v6")))],
+                                      Ident («namespace».Short (implode (lit "v4")))])])]),
+                    (Pcon (some («namespace».Short (implode (lit "Shift_1"))))
+                        [Pvar (implode (lit "v14")), Pvar (implode (lit "v13")), Pvar (implode (lit "v12")),
+                          Pvar (implode (lit "v11"))],
+                      Mat (Ident («namespace».Short (implode (lit "v11"))))
+                        [(Pcon (some («namespace».Short (implode (lit "Reg_1")))) [Pvar (implode (lit "v9"))],
+                            Mat (Ident («namespace».Short (implode (lit "v14"))))
+                              [(Pcon
+                                    (some
+                                      («namespace».Long (implode (lit "Ast"))
+                                        («namespace».Short (implode (lit "Lsl")))))
+                                    [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_lsl_reg"))),
+                                              Ident («namespace».Short (implode (lit "v13")))],
+                                          Ident («namespace».Short (implode (lit "v12")))],
+                                      Ident («namespace».Short (implode (lit "v9")))]),
+                                (Pcon
+                                    (some
+                                      («namespace».Long (implode (lit "Ast"))
+                                        («namespace».Short (implode (lit "Lsr")))))
+                                    [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_lsr_reg"))),
+                                              Ident («namespace».Short (implode (lit "v13")))],
+                                          Ident («namespace».Short (implode (lit "v12")))],
+                                      Ident («namespace».Short (implode (lit "v9")))]),
+                                (Pcon
+                                    (some
+                                      («namespace».Long (implode (lit "Ast"))
+                                        («namespace».Short (implode (lit "Asr")))))
+                                    [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_asr_reg"))),
+                                              Ident («namespace».Short (implode (lit "v13")))],
+                                          Ident («namespace».Short (implode (lit "v12")))],
+                                      Ident («namespace».Short (implode (lit "v9")))]),
+                                (Pcon
+                                    (some
+                                      («namespace».Long (implode (lit "Ast"))
+                                        («namespace».Short (implode (lit "Ror")))))
+                                    [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_ror_reg"))),
+                                              Ident («namespace».Short (implode (lit "v13")))],
+                                          Ident («namespace».Short (implode (lit "v12")))],
+                                      Ident («namespace».Short (implode (lit "v9")))])]),
+                          (Pcon (some («namespace».Short (implode (lit "Imm_1")))) [Pvar (implode (lit "v10"))],
+                            Mat (Ident («namespace».Short (implode (lit "v14"))))
+                              [(Pcon
+                                    (some
+                                      («namespace».Long (implode (lit "Ast"))
+                                        («namespace».Short (implode (lit "Lsl")))))
+                                    [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_lsl_imm"))),
+                                              Ident («namespace».Short (implode (lit "v13")))],
+                                          Ident («namespace».Short (implode (lit "v12")))],
+                                      Ident («namespace».Short (implode (lit "v10")))]),
+                                (Pcon
+                                    (some
+                                      («namespace».Long (implode (lit "Ast"))
+                                        («namespace».Short (implode (lit "Lsr")))))
+                                    [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_lsr_imm"))),
+                                              Ident («namespace».Short (implode (lit "v13")))],
+                                          Ident («namespace».Short (implode (lit "v12")))],
+                                      Ident («namespace».Short (implode (lit "v10")))]),
+                                (Pcon
+                                    (some
+                                      («namespace».Long (implode (lit "Ast"))
+                                        («namespace».Short (implode (lit "Asr")))))
+                                    [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_asr_imm"))),
+                                              Ident («namespace».Short (implode (lit "v13")))],
+                                          Ident («namespace».Short (implode (lit "v12")))],
+                                      Ident («namespace».Short (implode (lit "v10")))]),
+                                (Pcon
+                                    (some
+                                      («namespace».Long (implode (lit "Ast"))
+                                        («namespace».Short (implode (lit "Ror")))))
+                                    [],
+                                  App Opapp
+                                    [App Opapp
+                                        [App Opapp
+                                            [Ident («namespace».Short (implode (lit "mips_enc_arith_ror_imm"))),
+                                              Ident («namespace».Short (implode (lit "v13")))],
+                                          Ident («namespace».Short (implode (lit "v12")))],
+                                      Ident («namespace».Short (implode (lit "v10")))])])]),
+                    (Pcon (some («namespace».Short (implode (lit "Div_1"))))
+                        [Pvar (implode (lit "v17")), Pvar (implode (lit "v16")), Pvar (implode (lit "v15"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_arith_div"))),
+                                  Ident («namespace».Short (implode (lit "v17")))],
+                              Ident («namespace».Short (implode (lit "v16")))],
+                          Ident («namespace».Short (implode (lit "v15")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Longmul"))))
+                        [Pvar (implode (lit "v21")), Pvar (implode (lit "v20")), Pvar (implode (lit "v19")),
+                          Pvar (implode (lit "v18"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [App Opapp
+                                    [Ident («namespace».Short (implode (lit "mips_enc_arith_longmul"))),
+                                      Ident («namespace».Short (implode (lit "v21")))],
+                                  Ident («namespace».Short (implode (lit "v20")))],
+                              Ident («namespace».Short (implode (lit "v19")))],
+                          Ident («namespace».Short (implode (lit "v18")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Longdiv"))))
+                        [Pvar (implode (lit "v26")), Pvar (implode (lit "v25")), Pvar (implode (lit "v24")),
+                          Pvar (implode (lit "v23")), Pvar (implode (lit "v22"))],
+                      Ident («namespace».Short (implode (lit "mips_enc_skip")))),
+                    (Pcon (some («namespace».Short (implode (lit "Addcarry"))))
+                        [Pvar (implode (lit "v30")), Pvar (implode (lit "v29")), Pvar (implode (lit "v28")),
+                          Pvar (implode (lit "v27"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [App Opapp
+                                    [Ident («namespace».Short (implode (lit "mips_enc_arith_addcarry"))),
+                                      Ident («namespace».Short (implode (lit "v30")))],
+                                  Ident («namespace».Short (implode (lit "v29")))],
+                              Ident («namespace».Short (implode (lit "v28")))],
+                          Ident («namespace».Short (implode (lit "v27")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Addoverflow"))))
+                        [Pvar (implode (lit "v34")), Pvar (implode (lit "v33")), Pvar (implode (lit "v32")),
+                          Pvar (implode (lit "v31"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [App Opapp
+                                    [Ident («namespace».Short (implode (lit "mips_enc_arith_addoverflow"))),
+                                      Ident («namespace».Short (implode (lit "v34")))],
+                                  Ident («namespace».Short (implode (lit "v33")))],
+                              Ident («namespace».Short (implode (lit "v32")))],
+                          Ident («namespace».Short (implode (lit "v31")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Suboverflow"))))
+                        [Pvar (implode (lit "v38")), Pvar (implode (lit "v37")), Pvar (implode (lit "v36")),
+                          Pvar (implode (lit "v35"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [App Opapp
+                                    [Ident («namespace».Short (implode (lit "mips_enc_arith_suboverflow"))),
+                                      Ident («namespace».Short (implode (lit "v38")))],
+                                  Ident («namespace».Short (implode (lit "v37")))],
+                              Ident («namespace».Short (implode (lit "v36")))],
+                          Ident («namespace».Short (implode (lit "v35")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Imul"))))
+                        [Pvar (implode (lit "v42")), Pvar (implode (lit "v41")), Pvar (implode (lit "v40")),
+                          Pvar (implode (lit "v39"))],
+                      Con (some («namespace».Short (implode (lit "::"))))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v41")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 6))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 24))],
+                              Lit (Word8 (n2w 3))],
+                          Con (some («namespace».Short (implode (lit "::"))))
+                            [App (ast.Arith ast.Or (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith ast.And (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                [App (FromTo IntT (WordT W8))
+                                                    [Ident («namespace».Short (implode (lit "v41")))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 56))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 5))],
+                                  App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v40")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 248))],
+                                      Lit (Word8 (n2w 3))]],
+                              Con (some («namespace».Short (implode (lit "::"))))
+                                [Lit (Word8 (n2w 0)),
+                                  Con (some («namespace».Short (implode (lit "::"))))
+                                    [Lit (Word8 (n2w 28)),
+                                      Con (some («namespace».Short (implode (lit "::"))))
+                                        [Lit (Word8 (n2w 0)),
+                                          Con (some («namespace».Short (implode (lit "::"))))
+                                            [Lit (Word8 (n2w 0)),
+                                              Con (some («namespace».Short (implode (lit "::"))))
+                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                        [App (ast.Arith ast.And (WordT W8))
+                                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                [App (FromTo IntT (WordT W8))
+                                                                    [Ident («namespace».Short (implode (lit "v42")))],
+                                                                  Lit (Word8 (n2w 3))],
+                                                              Lit (Word8 (n2w 248))],
+                                                          Lit (Word8 (n2w 3))],
+                                                      Lit (Word8 (n2w 3))],
+                                                  Con (some («namespace».Short (implode (lit "::"))))
+                                                    [Lit (Word8 (n2w 18)),
+                                                      Con (some («namespace».Short (implode (lit "::"))))
+                                                        [Lit (Word8 (n2w 0)),
+                                                          Con (some («namespace».Short (implode (lit "::"))))
+                                                            [Lit (Word8 (n2w 0)),
+                                                              Con (some («namespace».Short (implode (lit "::"))))
+                                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                                        [App (ast.Arith ast.And (WordT W8))
+                                                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                                [App (FromTo IntT (WordT W8))
+                                                                                    [Ident
+                                                                                        («namespace».Short
+                                                                                          (implode (lit "v39")))],
+                                                                                  Lit (Word8 (n2w 3))],
+                                                                              Lit (Word8 (n2w 248))],
+                                                                          Lit (Word8 (n2w 3))],
+                                                                      Lit (Word8 (n2w 3))],
+                                                                  Con (some («namespace».Short (implode (lit "::"))))
+                                                                    [Lit (Word8 (n2w 16)),
+                                                                      Con
+                                                                        (some («namespace».Short (implode (lit "::"))))
+                                                                        [Lit (Word8 (n2w 0)),
+                                                                          Con
+                                                                            (some
+                                                                              («namespace».Short (implode (lit "::"))))
+                                                                            [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                                                [App (ast.Arith ast.And (WordT W8))
+                                                                                    [App
+                                                                                        (ast.Arith (ast.Shift Lsl)
+                                                                                          (WordT W8))
+                                                                                        [App (FromTo IntT (WordT W8))
+                                                                                            [Ident
+                                                                                                («namespace».Short
+                                                                                                  (implode
+                                                                                                    (lit "v42")))],
+                                                                                          Lit (Word8 (n2w 3))],
+                                                                                      Lit (Word8 (n2w 248))],
+                                                                                  Lit (Word8 (n2w 3))],
+                                                                              Con
+                                                                                (some
+                                                                                  («namespace».Short
+                                                                                    (implode (lit "::"))))
+                                                                                [Lit (Word8 (n2w 15)),
+                                                                                  Con
+                                                                                    (some
+                                                                                      («namespace».Short
+                                                                                        (implode (lit "::"))))
+                                                                                    [Lit (Word8 (n2w 255)),
+                                                                                      Con
+                                                                                        (some
+                                                                                          («namespace».Short
+                                                                                            (implode (lit "::"))))
+                                                                                        [App
+                                                                                            (ast.Arith (ast.Shift Lsr)
+                                                                                              (WordT W8))
+                                                                                            [App
+                                                                                                (ast.Arith ast.And
+                                                                                                  (WordT W8))
+                                                                                                [App
+                                                                                                    (ast.Arith
+                                                                                                      (ast.Shift Lsl)
+                                                                                                      (WordT W8))
+                                                                                                    [App
+                                                                                                        (ast.Arith
+                                                                                                          (ast.Shift
+                                                                                                            Lsr)
+                                                                                                          (WordT W8))
+                                                                                                        [App
+                                                                                                            (ast.Arith
+                                                                                                              (ast.Shift
+                                                                                                                Lsl)
+                                                                                                              (WordT
+                                                                                                                W8))
+                                                                                                            [App
+                                                                                                                (FromTo
+                                                                                                                  IntT
+                                                                                                                  (WordT
+                                                                                                                    W8))
+                                                                                                                [Ident
+                                                                                                                    («namespace».Short
+                                                                                                                      (implode
+                                                                                                                        (lit
+                                                                                                                          "v39")))],
+                                                                                                              Lit
+                                                                                                                (Word8
+                                                                                                                  (n2w
+                                                                                                                    3))],
+                                                                                                          Lit
+                                                                                                            (Word8
+                                                                                                              (n2w 6))],
+                                                                                                      Lit
+                                                                                                        (Word8
+                                                                                                          (n2w 3))],
+                                                                                                  Lit (Word8 (n2w 24))],
+                                                                                              Lit (Word8 (n2w 3))],
+                                                                                          Con
+                                                                                            (some
+                                                                                              («namespace».Short
+                                                                                                (implode (lit "::"))))
+                                                                                            [App
+                                                                                                (ast.Arith ast.Or
+                                                                                                  (WordT W8))
+                                                                                                [App
+                                                                                                    (ast.Arith
+                                                                                                      (ast.Shift Lsl)
+                                                                                                      (WordT W8))
+                                                                                                    [App
+                                                                                                        (ast.Arith
+                                                                                                          (ast.Shift
+                                                                                                            Lsr)
+                                                                                                          (WordT W8))
+                                                                                                        [App
+                                                                                                            (ast.Arith
+                                                                                                              ast.And
+                                                                                                              (WordT
+                                                                                                                W8))
+                                                                                                            [App
+                                                                                                                (ast.Arith
+                                                                                                                  (ast.Shift
+                                                                                                                    Lsl)
+                                                                                                                  (WordT
+                                                                                                                    W8))
+                                                                                                                [App
+                                                                                                                    (FromTo
+                                                                                                                      IntT
+                                                                                                                      (WordT
+                                                                                                                        W8))
+                                                                                                                    [Ident
+                                                                                                                        («namespace».Short
+                                                                                                                          (implode
+                                                                                                                            (lit
+                                                                                                                              "v39")))],
+                                                                                                                  Lit
+                                                                                                                    (Word8
+                                                                                                                      (n2w
+                                                                                                                        3))],
+                                                                                                              Lit
+                                                                                                                (Word8
+                                                                                                                  (n2w
+                                                                                                                    56))],
+                                                                                                          Lit
+                                                                                                            (Word8
+                                                                                                              (n2w 3))],
+                                                                                                      Lit
+                                                                                                        (Word8
+                                                                                                          (n2w 5))],
+                                                                                                  Lit (Word8 (n2w 1))],
+                                                                                              Con
+                                                                                                (some
+                                                                                                  («namespace».Short
+                                                                                                    (implode
+                                                                                                      (lit "::"))))
+                                                                                                [App
+                                                                                                    (ast.Arith
+                                                                                                      (ast.Shift Lsl)
+                                                                                                      (WordT W8))
+                                                                                                    [App
+                                                                                                        (ast.Arith
+                                                                                                          (ast.Shift
+                                                                                                            Lsr)
+                                                                                                          (WordT W8))
+                                                                                                        [App
+                                                                                                            (ast.Arith
+                                                                                                              ast.And
+                                                                                                              (WordT
+                                                                                                                W8))
+                                                                                                            [App
+                                                                                                                (ast.Arith
+                                                                                                                  (ast.Shift
+                                                                                                                    Lsl)
+                                                                                                                  (WordT
+                                                                                                                    W8))
+                                                                                                                [App
+                                                                                                                    (FromTo
+                                                                                                                      IntT
+                                                                                                                      (WordT
+                                                                                                                        W8))
+                                                                                                                    [Ident
+                                                                                                                        («namespace».Short
+                                                                                                                          (implode
+                                                                                                                            (lit
+                                                                                                                              "v39")))],
+                                                                                                                  Lit
+                                                                                                                    (Word8
+                                                                                                                      (n2w
+                                                                                                                        3))],
+                                                                                                              Lit
+                                                                                                                (Word8
+                                                                                                                  (n2w
+                                                                                                                    248))],
+                                                                                                          Lit
+                                                                                                            (Word8
+                                                                                                              (n2w 3))],
+                                                                                                      Lit
+                                                                                                        (Word8
+                                                                                                          (n2w 3))],
+                                                                                                  Con
+                                                                                                    (some
+                                                                                                      («namespace».Short
+                                                                                                        (implode
+                                                                                                          (lit "::"))))
+                                                                                                    [Lit
+                                                                                                        (Word8
+                                                                                                          (n2w 38)),
+                                                                                                      Con
+                                                                                                        (some
+                                                                                                          («namespace».Short
+                                                                                                            (implode
+                                                                                                              (lit
+                                                                                                                "::"))))
+                                                                                                        [Lit
+                                                                                                            (Word8
+                                                                                                              (n2w 0)),
+                                                                                                          Con
+                                                                                                            (some
+                                                                                                              («namespace».Short
+                                                                                                                (implode
+                                                                                                                  (lit
+                                                                                                                    "::"))))
+                                                                                                            [App
+                                                                                                                (ast.Arith
+                                                                                                                  (ast.Shift
+                                                                                                                    Lsr)
+                                                                                                                  (WordT
+                                                                                                                    W8))
+                                                                                                                [App
+                                                                                                                    (ast.Arith
+                                                                                                                      ast.And
+                                                                                                                      (WordT
+                                                                                                                        W8))
+                                                                                                                    [App
+                                                                                                                        (ast.Arith
+                                                                                                                          (ast.Shift
+                                                                                                                            Lsl)
+                                                                                                                          (WordT
+                                                                                                                            W8))
+                                                                                                                        [App
+                                                                                                                            (FromTo
+                                                                                                                              IntT
+                                                                                                                              (WordT
+                                                                                                                                W8))
+                                                                                                                            [Ident
+                                                                                                                                («namespace».Short
+                                                                                                                                  (implode
+                                                                                                                                    (lit
+                                                                                                                                      "v39")))],
+                                                                                                                          Lit
+                                                                                                                            (Word8
+                                                                                                                              (n2w
+                                                                                                                                3))],
+                                                                                                                      Lit
+                                                                                                                        (Word8
+                                                                                                                          (n2w
+                                                                                                                            248))],
+                                                                                                                  Lit
+                                                                                                                    (Word8
+                                                                                                                      (n2w
+                                                                                                                        3))],
+                                                                                                              Con
+                                                                                                                (some
+                                                                                                                  («namespace».Short
+                                                                                                                    (implode
+                                                                                                                      (lit
+                                                                                                                        "::"))))
+                                                                                                                [App
+                                                                                                                    (ast.Arith
+                                                                                                                      (ast.Shift
+                                                                                                                        Lsl)
+                                                                                                                      (WordT
+                                                                                                                        W8))
+                                                                                                                    [App
+                                                                                                                        (ast.Arith
+                                                                                                                          (ast.Shift
+                                                                                                                            Lsr)
+                                                                                                                          (WordT
+                                                                                                                            W8))
+                                                                                                                        [App
+                                                                                                                            (ast.Arith
+                                                                                                                              ast.And
+                                                                                                                              (WordT
+                                                                                                                                W8))
+                                                                                                                            [App
+                                                                                                                                (ast.Arith
+                                                                                                                                  (ast.Shift
+                                                                                                                                    Lsl)
+                                                                                                                                  (WordT
+                                                                                                                                    W8))
+                                                                                                                                [App
+                                                                                                                                    (FromTo
+                                                                                                                                      IntT
+                                                                                                                                      (WordT
+                                                                                                                                        W8))
+                                                                                                                                    [Ident
+                                                                                                                                        («namespace».Short
+                                                                                                                                          (implode
+                                                                                                                                            (lit
+                                                                                                                                              "v39")))],
+                                                                                                                                  Lit
+                                                                                                                                    (Word8
+                                                                                                                                      (n2w
+                                                                                                                                        3))],
+                                                                                                                              Lit
+                                                                                                                                (Word8
+                                                                                                                                  (n2w
+                                                                                                                                    248))],
+                                                                                                                          Lit
+                                                                                                                            (Word8
+                                                                                                                              (n2w
+                                                                                                                                3))],
+                                                                                                                      Lit
+                                                                                                                        (Word8
+                                                                                                                          (n2w
+                                                                                                                            3))],
+                                                                                                                  Con
+                                                                                                                    (some
+                                                                                                                      («namespace».Short
+                                                                                                                        (implode
+                                                                                                                          (lit
+                                                                                                                            "::"))))
+                                                                                                                    [Lit
+                                                                                                                        (Word8
+                                                                                                                          (n2w
+                                                                                                                            43)),
+                                                                                                                      Con
+                                                                                                                        (some
+                                                                                                                          («namespace».Short
+                                                                                                                            (implode
+                                                                                                                              (lit
+                                                                                                                                "[]"))))
+                                                                                                                        []]]]]]]]]]]]]]]]]]]]]]]]]),
+                    (Pcon (some («namespace».Short (implode (lit "Idiv"))))
+                        [Pvar (implode (lit "v46")), Pvar (implode (lit "v45")), Pvar (implode (lit "v44")),
+                          Pvar (implode (lit "v43"))],
+                      Con (some («namespace».Short (implode (lit "::"))))
+                        [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                            [App (ast.Arith ast.And (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v44")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 6))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 24))],
+                              Lit (Word8 (n2w 3))],
+                          Con (some («namespace».Short (implode (lit "::"))))
+                            [App (ast.Arith ast.Or (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith ast.And (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                [App (FromTo IntT (WordT W8))
+                                                    [Ident («namespace».Short (implode (lit "v44")))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 56))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 5))],
+                                  App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v43")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 248))],
+                                      Lit (Word8 (n2w 3))]],
+                              Con (some («namespace».Short (implode (lit "::"))))
+                                [Lit (Word8 (n2w 0)),
+                                  Con (some («namespace».Short (implode (lit "::"))))
+                                    [Lit (Word8 (n2w 30)),
+                                      Con (some («namespace».Short (implode (lit "::"))))
+                                        [Lit (Word8 (n2w 0)),
+                                          Con (some («namespace».Short (implode (lit "::"))))
+                                            [Lit (Word8 (n2w 0)),
+                                              Con (some («namespace».Short (implode (lit "::"))))
+                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                        [App (ast.Arith ast.And (WordT W8))
+                                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                [App (FromTo IntT (WordT W8))
+                                                                    [Ident («namespace».Short (implode (lit "v46")))],
+                                                                  Lit (Word8 (n2w 3))],
+                                                              Lit (Word8 (n2w 248))],
+                                                          Lit (Word8 (n2w 3))],
+                                                      Lit (Word8 (n2w 3))],
+                                                  Con (some («namespace».Short (implode (lit "::"))))
+                                                    [Lit (Word8 (n2w 18)),
+                                                      Con (some («namespace».Short (implode (lit "::"))))
+                                                        [Lit (Word8 (n2w 0)),
+                                                          Con (some («namespace».Short (implode (lit "::"))))
+                                                            [Lit (Word8 (n2w 0)),
+                                                              Con (some («namespace».Short (implode (lit "::"))))
+                                                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                                                        [App (ast.Arith ast.And (WordT W8))
+                                                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                                                [App (FromTo IntT (WordT W8))
+                                                                                    [Ident
+                                                                                        («namespace».Short
+                                                                                          (implode (lit "v45")))],
+                                                                                  Lit (Word8 (n2w 3))],
+                                                                              Lit (Word8 (n2w 248))],
+                                                                          Lit (Word8 (n2w 3))],
+                                                                      Lit (Word8 (n2w 3))],
+                                                                  Con (some («namespace».Short (implode (lit "::"))))
+                                                                    [Lit (Word8 (n2w 16)),
+                                                                      Con
+                                                                        (some («namespace».Short (implode (lit "[]"))))
+                                                                        []]]]]]]]]]]]])]),
+              (Pcon (some («namespace».Short (implode (lit "Mem"))))
+                  [Pvar (implode (lit "v52")), Pvar (implode (lit "v51")), Pvar (implode (lit "v50"))],
+                Mat (Ident («namespace».Short (implode (lit "v50"))))
+                  [(Pcon (some («namespace».Short (implode (lit "Addr"))))
+                        [Pvar (implode (lit "v49")), Pvar (implode (lit "v48"))],
+                      Mat (Ident («namespace».Short (implode (lit "v52"))))
+                        [(Pcon (some («namespace».Short (implode (lit "Load")))) [],
+                            App Opapp
+                              [App Opapp
+                                  [App Opapp
+                                      [Ident («namespace».Short (implode (lit "mips_enc_mem_load"))),
+                                        Ident («namespace».Short (implode (lit "v51")))],
+                                    Ident («namespace».Short (implode (lit "v49")))],
+                                Ident («namespace».Short (implode (lit "v48")))]),
+                          (Pcon (some («namespace».Short (implode (lit "Load8")))) [],
+                            App Opapp
+                              [App Opapp
+                                  [App Opapp
+                                      [Ident («namespace».Short (implode (lit "mips_enc_mem_load8"))),
+                                        Ident («namespace».Short (implode (lit "v51")))],
+                                    Ident («namespace».Short (implode (lit "v49")))],
+                                Ident («namespace».Short (implode (lit "v48")))]),
+                          (Pcon (some («namespace».Short (implode (lit "Load16")))) [],
+                            App Opapp
+                              [App Opapp
+                                  [App Opapp
+                                      [Ident («namespace».Short (implode (lit "mips_enc_mem_load16"))),
+                                        Ident («namespace».Short (implode (lit "v51")))],
+                                    Ident («namespace».Short (implode (lit "v49")))],
+                                Ident («namespace».Short (implode (lit "v48")))]),
+                          (Pcon (some («namespace».Short (implode (lit "Load32")))) [],
+                            App Opapp
+                              [App Opapp
+                                  [App Opapp
+                                      [Ident («namespace».Short (implode (lit "mips_enc_mem_load32"))),
+                                        Ident («namespace».Short (implode (lit "v51")))],
+                                    Ident («namespace».Short (implode (lit "v49")))],
+                                Ident («namespace».Short (implode (lit "v48")))]),
+                          (Pcon (some («namespace».Short (implode (lit "Store")))) [],
+                            App Opapp
+                              [App Opapp
+                                  [App Opapp
+                                      [Ident («namespace».Short (implode (lit "mips_enc_mem_store"))),
+                                        Ident («namespace».Short (implode (lit "v51")))],
+                                    Ident («namespace».Short (implode (lit "v49")))],
+                                Ident («namespace».Short (implode (lit "v48")))]),
+                          (Pcon (some («namespace».Short (implode (lit "Store8")))) [],
+                            App Opapp
+                              [App Opapp
+                                  [App Opapp
+                                      [Ident («namespace».Short (implode (lit "mips_enc_mem_store8"))),
+                                        Ident («namespace».Short (implode (lit "v51")))],
+                                    Ident («namespace».Short (implode (lit "v49")))],
+                                Ident («namespace».Short (implode (lit "v48")))]),
+                          (Pcon (some («namespace».Short (implode (lit "Store16")))) [],
+                            App Opapp
+                              [App Opapp
+                                  [App Opapp
+                                      [Ident («namespace».Short (implode (lit "mips_enc_mem_store16"))),
+                                        Ident («namespace».Short (implode (lit "v51")))],
+                                    Ident («namespace».Short (implode (lit "v49")))],
+                                Ident («namespace».Short (implode (lit "v48")))]),
+                          (Pcon (some («namespace».Short (implode (lit "Store32")))) [],
+                            App Opapp
+                              [App Opapp
+                                  [App Opapp
+                                      [Ident («namespace».Short (implode (lit "mips_enc_mem_store32"))),
+                                        Ident («namespace».Short (implode (lit "v51")))],
+                                    Ident («namespace».Short (implode (lit "v49")))],
+                                Ident («namespace».Short (implode (lit "v48")))])])]),
+              (Pcon (some («namespace».Short (implode (lit "Fp")))) [Pvar (implode (lit "v95"))],
+                Mat (Ident («namespace».Short (implode (lit "v95"))))
+                  [(Pcon (some («namespace».Short (implode (lit "Fpless"))))
+                        [Pvar (implode (lit "v55")), Pvar (implode (lit "v54")), Pvar (implode (lit "v53"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_fpless"))),
+                                  Ident («namespace».Short (implode (lit "v55")))],
+                              Ident («namespace».Short (implode (lit "v54")))],
+                          Ident («namespace».Short (implode (lit "v53")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fplessequal"))))
+                        [Pvar (implode (lit "v58")), Pvar (implode (lit "v57")), Pvar (implode (lit "v56"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_fplessequal"))),
+                                  Ident («namespace».Short (implode (lit "v58")))],
+                              Ident («namespace».Short (implode (lit "v57")))],
+                          Ident («namespace».Short (implode (lit "v56")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpequal"))))
+                        [Pvar (implode (lit "v61")), Pvar (implode (lit "v60")), Pvar (implode (lit "v59"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_fpequal"))),
+                                  Ident («namespace».Short (implode (lit "v61")))],
+                              Ident («namespace».Short (implode (lit "v60")))],
+                          Ident («namespace».Short (implode (lit "v59")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpabs"))))
+                        [Pvar (implode (lit "v63")), Pvar (implode (lit "v62"))],
+                      App Opapp
+                        [App Opapp
+                            [Ident («namespace».Short (implode (lit "mips_enc_fpabs"))),
+                              Ident («namespace».Short (implode (lit "v63")))],
+                          Ident («namespace».Short (implode (lit "v62")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpneg"))))
+                        [Pvar (implode (lit "v65")), Pvar (implode (lit "v64"))],
+                      App Opapp
+                        [App Opapp
+                            [Ident («namespace».Short (implode (lit "mips_enc_fpneg"))),
+                              Ident («namespace».Short (implode (lit "v65")))],
+                          Ident («namespace».Short (implode (lit "v64")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpsqrt"))))
+                        [Pvar (implode (lit "v67")), Pvar (implode (lit "v66"))],
+                      App Opapp
+                        [App Opapp
+                            [Ident («namespace».Short (implode (lit "mips_enc_fpsqrt"))),
+                              Ident («namespace».Short (implode (lit "v67")))],
+                          Ident («namespace».Short (implode (lit "v66")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpadd"))))
+                        [Pvar (implode (lit "v70")), Pvar (implode (lit "v69")), Pvar (implode (lit "v68"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_fpadd"))),
+                                  Ident («namespace».Short (implode (lit "v70")))],
+                              Ident («namespace».Short (implode (lit "v69")))],
+                          Ident («namespace».Short (implode (lit "v68")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpsub"))))
+                        [Pvar (implode (lit "v73")), Pvar (implode (lit "v72")), Pvar (implode (lit "v71"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_fpsub"))),
+                                  Ident («namespace».Short (implode (lit "v73")))],
+                              Ident («namespace».Short (implode (lit "v72")))],
+                          Ident («namespace».Short (implode (lit "v71")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpmul"))))
+                        [Pvar (implode (lit "v76")), Pvar (implode (lit "v75")), Pvar (implode (lit "v74"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_fpmul"))),
+                                  Ident («namespace».Short (implode (lit "v76")))],
+                              Ident («namespace».Short (implode (lit "v75")))],
+                          Ident («namespace».Short (implode (lit "v74")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpdiv"))))
+                        [Pvar (implode (lit "v79")), Pvar (implode (lit "v78")), Pvar (implode (lit "v77"))],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_fpdiv"))),
+                                  Ident («namespace».Short (implode (lit "v79")))],
+                              Ident («namespace».Short (implode (lit "v78")))],
+                          Ident («namespace».Short (implode (lit "v77")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpfma"))))
+                        [Pvar (implode (lit "v82")), Pvar (implode (lit "v81")), Pvar (implode (lit "v80"))],
+                      Ident («namespace».Short (implode (lit "mips_enc_skip")))),
+                    (Pcon (some («namespace».Short (implode (lit "Fpmov"))))
+                        [Pvar (implode (lit "v84")), Pvar (implode (lit "v83"))],
+                      App Opapp
+                        [App Opapp
+                            [Ident («namespace».Short (implode (lit "mips_enc_fpmov"))),
+                              Ident («namespace».Short (implode (lit "v84")))],
+                          Ident («namespace».Short (implode (lit "v83")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpmovtoreg"))))
+                        [Pvar (implode (lit "v87")), Pvar (implode (lit "v86")), Pvar (implode (lit "v85"))],
+                      Con (some («namespace».Short (implode (lit "::"))))
+                        [Lit (Word8 (n2w 68)),
+                          Con (some («namespace».Short (implode (lit "::"))))
+                            [App (ast.Arith ast.Or (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v87")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 248))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 32))],
+                              Con (some («namespace».Short (implode (lit "::"))))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith ast.And (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                [App (FromTo IntT (WordT W8))
+                                                    [Ident («namespace».Short (implode (lit "v85")))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 248))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Con (some («namespace».Short (implode (lit "::"))))
+                                    [Lit (Word8 (n2w 0)), Con (some («namespace».Short (implode (lit "[]")))) []]]]]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpmovfromreg"))))
+                        [Pvar (implode (lit "v90")), Pvar (implode (lit "v89")), Pvar (implode (lit "v88"))],
+                      Con (some («namespace».Short (implode (lit "::"))))
+                        [Lit (Word8 (n2w 68)),
+                          Con (some («namespace».Short (implode (lit "::"))))
+                            [App (ast.Arith ast.Or (WordT W8))
+                                [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                    [App (ast.Arith ast.And (WordT W8))
+                                        [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                            [App (FromTo IntT (WordT W8))
+                                                [Ident («namespace».Short (implode (lit "v89")))],
+                                              Lit (Word8 (n2w 3))],
+                                          Lit (Word8 (n2w 248))],
+                                      Lit (Word8 (n2w 3))],
+                                  Lit (Word8 (n2w 160))],
+                              Con (some («namespace».Short (implode (lit "::"))))
+                                [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                    [App (ast.Arith (ast.Shift Lsr) (WordT W8))
+                                        [App (ast.Arith ast.And (WordT W8))
+                                            [App (ast.Arith (ast.Shift Lsl) (WordT W8))
+                                                [App (FromTo IntT (WordT W8))
+                                                    [Ident («namespace».Short (implode (lit "v90")))],
+                                                  Lit (Word8 (n2w 3))],
+                                              Lit (Word8 (n2w 248))],
+                                          Lit (Word8 (n2w 3))],
+                                      Lit (Word8 (n2w 3))],
+                                  Con (some («namespace».Short (implode (lit "::"))))
+                                    [Lit (Word8 (n2w 0)), Con (some («namespace».Short (implode (lit "[]")))) []]]]]),
+                    (Pcon (some («namespace».Short (implode (lit "Fptoint"))))
+                        [Pvar (implode (lit "v92")), Pvar (implode (lit "v91"))],
+                      App Opapp
+                        [App Opapp
+                            [Ident («namespace».Short (implode (lit "mips_enc_fptoint"))),
+                              Ident («namespace».Short (implode (lit "v92")))],
+                          Ident («namespace».Short (implode (lit "v91")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Fpfromint"))))
+                        [Pvar (implode (lit "v94")), Pvar (implode (lit "v93"))],
+                      App Opapp
+                        [App Opapp
+                            [Ident («namespace».Short (implode (lit "mips_enc_fpfromint"))),
+                              Ident («namespace».Short (implode (lit "v94")))],
+                          Ident («namespace».Short (implode (lit "v93")))])])]),
+        (Pcon (some («namespace».Short (implode (lit "Jump_1")))) [Pvar (implode (lit "v97"))],
+          App Opapp
+            [Ident («namespace».Short (implode (lit "mips_enc_jump"))),
+              Ident («namespace».Short (implode (lit "v97")))]),
+        (Pcon (some («namespace».Short (implode (lit "Jumpcmp"))))
+            [Pvar (implode (lit "v103")), Pvar (implode (lit "v102")), Pvar (implode (lit "v101")),
+              Pvar (implode (lit "v100"))],
+          Mat (Ident («namespace».Short (implode (lit "v101"))))
+            [(Pcon (some («namespace».Short (implode (lit "Reg_1")))) [Pvar (implode (lit "v98"))],
+                Mat (Ident («namespace».Short (implode (lit "v103"))))
+                  [(Pcon (some («namespace».Short (implode (lit "Equal_1")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_equal_reg"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v98")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Lower")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_lower_reg"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v98")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Less_1")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_less_reg"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v98")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Test")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_test_reg"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v98")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Notequal")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_notequal_reg"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v98")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Notlower")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_notlower_reg"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v98")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Notless")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_notless_reg"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v98")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Nottest")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_nottest_reg"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v98")))],
+                          Ident («namespace».Short (implode (lit "v100")))])]),
+              (Pcon (some («namespace».Short (implode (lit "Imm_1")))) [Pvar (implode (lit "v99"))],
+                Mat (Ident («namespace».Short (implode (lit "v103"))))
+                  [(Pcon (some («namespace».Short (implode (lit "Equal_1")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_equal_imm"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v99")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Lower")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_lower_imm"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v99")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Less_1")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_less_imm"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v99")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Test")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_test_imm"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v99")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Notequal")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_notequal_imm"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v99")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Notlower")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_notlower_imm"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v99")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Notless")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_notless_imm"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v99")))],
+                          Ident («namespace».Short (implode (lit "v100")))]),
+                    (Pcon (some («namespace».Short (implode (lit "Nottest")))) [],
+                      App Opapp
+                        [App Opapp
+                            [App Opapp
+                                [Ident («namespace».Short (implode (lit "mips_enc_jumpcmp_nottest_imm"))),
+                                  Ident («namespace».Short (implode (lit "v102")))],
+                              Ident («namespace».Short (implode (lit "v99")))],
+                          Ident («namespace».Short (implode (lit "v100")))])])]),
+        (Pcon (some («namespace».Short (implode (lit "Call")))) [Pvar (implode (lit "v104"))],
+          App Opapp
+            [Ident («namespace».Short (implode (lit "mips_enc_call"))),
+              Ident («namespace».Short (implode (lit "v104")))]),
+        (Pcon (some («namespace».Short (implode (lit "Jumpreg")))) [Pvar (implode (lit "v105"))],
+          App Opapp
+            [Ident («namespace».Short (implode (lit "mips_enc_jumpreg"))),
+              Ident («namespace».Short (implode (lit "v105")))]),
+        (Pcon (some («namespace».Short (implode (lit "Loc"))))
+            [Pvar (implode (lit "v107")), Pvar (implode (lit "v106"))],
+          App Opapp
+            [App Opapp
+                [Ident («namespace».Short (implode (lit "mips_enc_loc"))),
+                  Ident («namespace».Short (implode (lit "v107")))],
+              Ident («namespace».Short (implode (lit "v106")))])])
+
+/- HOL4: mipsProg_env_68 = write «mips_enc» mips_enc_v mipsProg_env_67 -/
+def mipsProg_env_68 : sem_env v := write (implode (lit "mips_enc")) mips_enc_v mipsProg_env_67
+
+/-- HOL4 introduces this constant by its property alone (`new_specification`). -/
+def mips_config_v : v := (HOL.Aux.specPick fun x => ASM_ASM_CONFIG_TYPE mips_config x ∧
+  ∀ (po' : Nat → Nat → Prop),
+    ∃ refs' po'',
+      eval_rel
+          (build_state
+            [W8array
+                [n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0],
+              W8array
+                [n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                  n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0],
+              Refv init_type_constants_v, Refv init_term_constants_v, Refv init_axioms_v, Refv init_context_v,
+              W8array [n2w 0], Refv count_init_val, Refv freq_init_val, Refv (Conv (some (ExnStamp 0)) []),
+              Refv isEOF_init_val,
+              Refv (Conv (some (TypeStamp (implode (lit "Inl")) 4 0)) [Litv (StrLit (implode []))]),
+              Refv errorMessage_init_val, Refv Repl_init_readNextString_v]
+            po')
+          (merge_env mipsProg_env_68 (merge_env riscvProg_env_56 init_env))
+          (Con (some («namespace».Short (implode (lit "Recordtypeasm_config"))))
+            [Con (some («namespace».Short (implode (lit "Mips")))) [],
+              Ident («namespace».Short (implode (lit "mips_enc"))),
+              App (ast.Test (Compare Leq) IntT) [Lit (IntLit (int_of_num 0)), Lit (IntLit (int_of_num 0))],
+              Lit (IntLit (int_of_num 2)),
+              Con (some («namespace».Short (implode (lit "Some")))) [Lit (IntLit (int_of_num 31))],
+              Con (some («namespace».Short (implode (lit "::"))))
+                [Lit (IntLit (int_of_num 0)),
+                  Con (some («namespace».Short (implode (lit "::"))))
+                    [Lit (IntLit (int_of_num 1)),
+                      Con (some («namespace».Short (implode (lit "::"))))
+                        [Lit (IntLit (int_of_num 25)),
+                          Con (some («namespace».Short (implode (lit "::"))))
+                            [Lit (IntLit (int_of_num 26)),
+                              Con (some («namespace».Short (implode (lit "::"))))
+                                [Lit (IntLit (int_of_num 27)),
+                                  Con (some («namespace».Short (implode (lit "::"))))
+                                    [Lit (IntLit (int_of_num 28)),
+                                      Con (some («namespace».Short (implode (lit "::"))))
+                                        [Lit (IntLit (int_of_num 29)),
+                                          Con (some («namespace».Short (implode (lit "::"))))
+                                            [Lit (IntLit (int_of_num 30)),
+                                              Con (some («namespace».Short (implode (lit "[]")))) []]]]]]]]],
+              Lit (IntLit (int_of_num 32)), Lit (IntLit (int_of_num 0)),
+              App (ast.Test (Compare Lt) IntT) [Lit (IntLit (int_of_num 0)), Lit (IntLit (int_of_num 0))],
+              Fun (implode (lit "v2"))
+                (Fun (implode (lit "v1"))
+                  (If
+                    (Log Orelse
+                      (App Equality
+                        [Ident («namespace».Short (implode (lit "v2"))),
+                          Con (some («namespace».Short (implode (lit "Inl"))))
+                            [Con (some («namespace».Short (implode (lit "And")))) []]])
+                      (Log Orelse
+                        (App Equality
+                          [Ident («namespace».Short (implode (lit "v2"))),
+                            Con (some («namespace».Short (implode (lit "Inl"))))
+                              [Con (some («namespace».Short (implode (lit "Or")))) []]])
+                        (Log Orelse
+                          (App Equality
+                            [Ident («namespace».Short (implode (lit "v2"))),
+                              Con (some («namespace».Short (implode (lit "Inl"))))
+                                [Con (some («namespace».Short (implode (lit "Xor")))) []]])
+                          (Log Orelse
+                            (App Equality
+                              [Ident («namespace».Short (implode (lit "v2"))),
+                                Con (some («namespace».Short (implode (lit "Inr"))))
+                                  [Con (some («namespace».Short (implode (lit "Test")))) []]])
+                            (App Equality
+                              [Ident («namespace».Short (implode (lit "v2"))),
+                                Con (some («namespace».Short (implode (lit "Inr"))))
+                                  [Con (some («namespace».Short (implode (lit "Nottest")))) []]])))))
+                    (Log Andalso
+                      (App (ast.Test (Compare Leq) IntT)
+                        [Lit (IntLit (int_of_num 0)), Ident («namespace».Short (implode (lit "v1")))])
+                      (App (ast.Test (Compare Leq) IntT)
+                        [Ident («namespace».Short (implode (lit "v1"))), Lit (IntLit (int_of_num 65535))]))
+                    (Log Andalso
+                      (If
+                        (App Equality
+                          [Ident («namespace».Short (implode (lit "v2"))),
+                            Con (some («namespace».Short (implode (lit "Inl"))))
+                              [Con (some («namespace».Short (implode (lit "Sub")))) []]])
+                        (App (ast.Test (Compare Lt) IntT)
+                          [Lit (IntLit (-int_of_num 32768)), Ident («namespace».Short (implode (lit "v1")))])
+                        (App (ast.Test (Compare Leq) IntT)
+                          [Lit (IntLit (-int_of_num 32768)), Ident («namespace».Short (implode (lit "v1")))]))
+                      (App (ast.Test (Compare Leq) IntT)
+                        [Ident («namespace».Short (implode (lit "v1"))), Lit (IntLit (int_of_num 32767))])))),
+              Con none [Lit (IntLit (-int_of_num 32768)), Lit (IntLit (int_of_num 32767))],
+              Con none [Lit (IntLit (-int_of_num 32768)), Lit (IntLit (int_of_num 32767))],
+              Con none [Lit (IntLit (-int_of_num 32768)), Lit (IntLit (int_of_num 32767))],
+              Con none [Lit (IntLit (-int_of_num 2147483636)), Lit (IntLit (int_of_num 2147483655))],
+              Con none [Lit (IntLit (-int_of_num 131064)), Lit (IntLit (int_of_num 131075))],
+              Con none [Lit (IntLit (-int_of_num 2147483636)), Lit (IntLit (int_of_num 2147483655))]])
+          (build_state
+            (APPEND
+              [W8array
+                  [n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0],
+                W8array
+                  [n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0,
+                    n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0, n2w 0],
+                Refv init_type_constants_v, Refv init_term_constants_v, Refv init_axioms_v, Refv init_context_v,
+                W8array [n2w 0], Refv count_init_val, Refv freq_init_val, Refv (Conv (some (ExnStamp 0)) []),
+                Refv isEOF_init_val,
+                Refv (Conv (some (TypeStamp (implode (lit "Inl")) 4 0)) [Litv (StrLit (implode []))]),
+                Refv errorMessage_init_val, Refv Repl_init_readNextString_v]
+              refs')
+            po'')
+          x ∧
+        (no_change_refs
+            (Con (some («namespace».Short (implode (lit "Recordtypeasm_config"))))
+              [Con (some («namespace».Short (implode (lit "Mips")))) [],
+                Ident («namespace».Short (implode (lit "mips_enc"))),
+                App (ast.Test (Compare Leq) IntT) [Lit (IntLit (int_of_num 0)), Lit (IntLit (int_of_num 0))],
+                Lit (IntLit (int_of_num 2)),
+                Con (some («namespace».Short (implode (lit "Some")))) [Lit (IntLit (int_of_num 31))],
+                Con (some («namespace».Short (implode (lit "::"))))
+                  [Lit (IntLit (int_of_num 0)),
+                    Con (some («namespace».Short (implode (lit "::"))))
+                      [Lit (IntLit (int_of_num 1)),
+                        Con (some («namespace».Short (implode (lit "::"))))
+                          [Lit (IntLit (int_of_num 25)),
+                            Con (some («namespace».Short (implode (lit "::"))))
+                              [Lit (IntLit (int_of_num 26)),
+                                Con (some («namespace».Short (implode (lit "::"))))
+                                  [Lit (IntLit (int_of_num 27)),
+                                    Con (some («namespace».Short (implode (lit "::"))))
+                                      [Lit (IntLit (int_of_num 28)),
+                                        Con (some («namespace».Short (implode (lit "::"))))
+                                          [Lit (IntLit (int_of_num 29)),
+                                            Con (some («namespace».Short (implode (lit "::"))))
+                                              [Lit (IntLit (int_of_num 30)),
+                                                Con (some («namespace».Short (implode (lit "[]")))) []]]]]]]]],
+                Lit (IntLit (int_of_num 32)), Lit (IntLit (int_of_num 0)),
+                App (ast.Test (Compare Lt) IntT) [Lit (IntLit (int_of_num 0)), Lit (IntLit (int_of_num 0))],
+                Fun (implode (lit "v2"))
+                  (Fun (implode (lit "v1"))
+                    (If
+                      (Log Orelse
+                        (App Equality
+                          [Ident («namespace».Short (implode (lit "v2"))),
+                            Con (some («namespace».Short (implode (lit "Inl"))))
+                              [Con (some («namespace».Short (implode (lit "And")))) []]])
+                        (Log Orelse
+                          (App Equality
+                            [Ident («namespace».Short (implode (lit "v2"))),
+                              Con (some («namespace».Short (implode (lit "Inl"))))
+                                [Con (some («namespace».Short (implode (lit "Or")))) []]])
+                          (Log Orelse
+                            (App Equality
+                              [Ident («namespace».Short (implode (lit "v2"))),
+                                Con (some («namespace».Short (implode (lit "Inl"))))
+                                  [Con (some («namespace».Short (implode (lit "Xor")))) []]])
+                            (Log Orelse
+                              (App Equality
+                                [Ident («namespace».Short (implode (lit "v2"))),
+                                  Con (some («namespace».Short (implode (lit "Inr"))))
+                                    [Con (some («namespace».Short (implode (lit "Test")))) []]])
+                              (App Equality
+                                [Ident («namespace».Short (implode (lit "v2"))),
+                                  Con (some («namespace».Short (implode (lit "Inr"))))
+                                    [Con (some («namespace».Short (implode (lit "Nottest")))) []]])))))
+                      (Log Andalso
+                        (App (ast.Test (Compare Leq) IntT)
+                          [Lit (IntLit (int_of_num 0)), Ident («namespace».Short (implode (lit "v1")))])
+                        (App (ast.Test (Compare Leq) IntT)
+                          [Ident («namespace».Short (implode (lit "v1"))), Lit (IntLit (int_of_num 65535))]))
+                      (Log Andalso
+                        (If
+                          (App Equality
+                            [Ident («namespace».Short (implode (lit "v2"))),
+                              Con (some («namespace».Short (implode (lit "Inl"))))
+                                [Con (some («namespace».Short (implode (lit "Sub")))) []]])
+                          (App (ast.Test (Compare Lt) IntT)
+                            [Lit (IntLit (-int_of_num 32768)), Ident («namespace».Short (implode (lit "v1")))])
+                          (App (ast.Test (Compare Leq) IntT)
+                            [Lit (IntLit (-int_of_num 32768)), Ident («namespace».Short (implode (lit "v1")))]))
+                        (App (ast.Test (Compare Leq) IntT)
+                          [Ident («namespace».Short (implode (lit "v1"))), Lit (IntLit (int_of_num 32767))])))),
+                Con none [Lit (IntLit (-int_of_num 32768)), Lit (IntLit (int_of_num 32767))],
+                Con none [Lit (IntLit (-int_of_num 32768)), Lit (IntLit (int_of_num 32767))],
+                Con none [Lit (IntLit (-int_of_num 32768)), Lit (IntLit (int_of_num 32767))],
+                Con none [Lit (IntLit (-int_of_num 2147483636)), Lit (IntLit (int_of_num 2147483655))],
+                Con none [Lit (IntLit (-int_of_num 131064)), Lit (IntLit (int_of_num 131075))],
+                Con none [Lit (IntLit (-int_of_num 2147483636)), Lit (IntLit (int_of_num 2147483655))]]) →
+          refs' = [])).val
+
+/- HOL4: mipsProg_env_69 = write «mips_config» mips_config_v mipsProg_env_68 -/
+def mipsProg_env_69 : sem_env v := write (implode (lit "mips_config")) mips_config_v mipsProg_env_68
+
+/- HOL4: mipsProg_env_70 = write_mod «mipsProg» mipsProg_env_69 riscvProg_env_56 -/
+def mipsProg_env_70 : sem_env v := write_mod (implode (lit "mipsProg")) mipsProg_env_69 riscvProg_env_56
+
+/- HOL4: (∀x_1_x1_1_ v.
+     MIPS_SHIFT_TYPE (DSLL x_1_x1_1_) v ⇔
+     ∃v15_1. v = Conv (SOME (TypeStamp «Dsll» 73 0)) [v15_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_1_x1_1_ v15_1) ∧
+  (∀x_2_x2_1_ v.
+     MIPS_SHIFT_TYPE (DSLL32 x_2_x2_1_) v ⇔
+     ∃v14_1. v = Conv (SOME (TypeStamp «Dsll32» 73 1)) [v14_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_2_x2_1_ v14_1) ∧
+  (∀x_3_x3_1_ v.
+     MIPS_SHIFT_TYPE (DSLLV x_3_x3_1_) v ⇔
+     ∃v13_1. v = Conv (SOME (TypeStamp «Dsllv» 73 2)) [v13_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_3_x3_1_ v13_1) ∧
+  (∀x_4_x4_1_ v.
+     MIPS_SHIFT_TYPE (DSRA x_4_x4_1_) v ⇔
+     ∃v12_1. v = Conv (SOME (TypeStamp «Dsra» 73 3)) [v12_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_4_x4_1_ v12_1) ∧
+  (∀x_5_x5_1_ v.
+     MIPS_SHIFT_TYPE (DSRA32 x_5_x5_1_) v ⇔
+     ∃v11_1. v = Conv (SOME (TypeStamp «Dsra32» 73 4)) [v11_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_5_x5_1_ v11_1) ∧
+  (∀x_6_x6_1_ v.
+     MIPS_SHIFT_TYPE (DSRAV x_6_x6_1_) v ⇔
+     ∃v10_1. v = Conv (SOME (TypeStamp «Dsrav» 73 5)) [v10_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_6_x6_1_ v10_1) ∧
+  (∀x_7_x7_1_ v.
+     MIPS_SHIFT_TYPE (DSRL x_7_x7_1_) v ⇔
+     ∃v9_1. v = Conv (SOME (TypeStamp «Dsrl» 73 6)) [v9_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_7_x7_1_ v9_1) ∧
+  (∀x_8_x8_1_ v.
+     MIPS_SHIFT_TYPE (DSRL32 x_8_x8_1_) v ⇔
+     ∃v8_1. v = Conv (SOME (TypeStamp «Dsrl32» 73 7)) [v8_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_8_x8_1_ v8_1) ∧
+  (∀x_9_x9_1_ v.
+     MIPS_SHIFT_TYPE (DSRLV x_9_x9_1_) v ⇔
+     ∃v7_1. v = Conv (SOME (TypeStamp «Dsrlv» 73 8)) [v7_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_9_x9_1_ v7_1) ∧
+  (∀x_10_x10_1_ v.
+     MIPS_SHIFT_TYPE (SLL x_10_x10_1_) v ⇔
+     ∃v6_1. v = Conv (SOME (TypeStamp «Sll» 73 9)) [v6_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_10_x10_1_ v6_1) ∧
+  (∀x_11_x11_1_ v.
+     MIPS_SHIFT_TYPE (SLLV x_11_x11_1_) v ⇔
+     ∃v5_1. v = Conv (SOME (TypeStamp «Sllv» 73 10)) [v5_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_11_x11_1_ v5_1) ∧
+  (∀x_12_x12_1_ v.
+     MIPS_SHIFT_TYPE (SRA x_12_x12_1_) v ⇔
+     ∃v4_1. v = Conv (SOME (TypeStamp «Sra» 73 11)) [v4_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_12_x12_1_ v4_1) ∧
+  (∀x_13_x13_1_ v.
+     MIPS_SHIFT_TYPE (SRAV x_13_x13_1_) v ⇔
+     ∃v3_1. v = Conv (SOME (TypeStamp «Srav» 73 12)) [v3_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_13_x13_1_ v3_1) ∧
+  (∀x_14_x14_1_ v.
+     MIPS_SHIFT_TYPE (SRL x_14_x14_1_) v ⇔
+     ∃v2_1. v = Conv (SOME (TypeStamp «Srl» 73 13)) [v2_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_14_x14_1_ v2_1) ∧
+  ∀x_15_x15_1_ v.
+    MIPS_SHIFT_TYPE (SRLV x_15_x15_1_) v ⇔
+    ∃v1_1. v = Conv (SOME (TypeStamp «Srlv» 73 14)) [v1_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_15_x15_1_ v1_1 -/
+def MIPS_SHIFT_TYPE : mips.Shift → semanticPrimitives.v → Prop
+  | mips.Shift.DSLL x_1_x1_1_, v =>
+    ∃ v15_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsll")) 73 0)) [v15_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_1_x1_1_ v15_1
+  | mips.Shift.DSLL32 x_2_x2_1_, v =>
+    ∃ v14_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsll32")) 73 1)) [v14_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_2_x2_1_ v14_1
+  | mips.Shift.DSLLV x_3_x3_1_, v =>
+    ∃ v13_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsllv")) 73 2)) [v13_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_3_x3_1_ v13_1
+  | mips.Shift.DSRA x_4_x4_1_, v =>
+    ∃ v12_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsra")) 73 3)) [v12_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_4_x4_1_ v12_1
+  | mips.Shift.DSRA32 x_5_x5_1_, v =>
+    ∃ v11_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsra32")) 73 4)) [v11_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_5_x5_1_ v11_1
+  | mips.Shift.DSRAV x_6_x6_1_, v =>
+    ∃ v10_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsrav")) 73 5)) [v10_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_6_x6_1_ v10_1
+  | mips.Shift.DSRL x_7_x7_1_, v =>
+    ∃ v9_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsrl")) 73 6)) [v9_1] ∧ PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_7_x7_1_ v9_1
+  | mips.Shift.DSRL32 x_8_x8_1_, v =>
+    ∃ v8_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsrl32")) 73 7)) [v8_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_8_x8_1_ v8_1
+  | mips.Shift.DSRLV x_9_x9_1_, v =>
+    ∃ v7_1,
+      v = Conv (some (TypeStamp (implode (lit "Dsrlv")) 73 8)) [v7_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_9_x9_1_ v7_1
+  | mips.Shift.SLL x_10_x10_1_, v =>
+    ∃ v6_1,
+      v = Conv (some (TypeStamp (implode (lit "Sll")) 73 9)) [v6_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_10_x10_1_ v6_1
+  | mips.Shift.SLLV x_11_x11_1_, v =>
+    ∃ v5_1,
+      v = Conv (some (TypeStamp (implode (lit "Sllv")) 73 10)) [v5_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_11_x11_1_ v5_1
+  | mips.Shift.SRA x_12_x12_1_, v =>
+    ∃ v4_1,
+      v = Conv (some (TypeStamp (implode (lit "Sra")) 73 11)) [v4_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_12_x12_1_ v4_1
+  | mips.Shift.SRAV x_13_x13_1_, v =>
+    ∃ v3_1,
+      v = Conv (some (TypeStamp (implode (lit "Srav")) 73 12)) [v3_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_13_x13_1_ v3_1
+  | mips.Shift.SRL x_14_x14_1_, v =>
+    ∃ v2_1,
+      v = Conv (some (TypeStamp (implode (lit "Srl")) 73 13)) [v2_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_14_x14_1_ v2_1
+  | mips.Shift.SRLV x_15_x15_1_, v =>
+    ∃ v1_1,
+      v = Conv (some (TypeStamp (implode (lit "Srlv")) 73 14)) [v1_1] ∧
+        PAIR_TYPE WORD (PAIR_TYPE WORD WORD) x_15_x15_1_ v1_1
+
+/- HOL4: ∀a b c. mips_enc_Mem_Store a b c = mips_enc (Inst (Mem Store a (Addr b c))) -/
+def mips_enc_Mem_Store (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (Mem Store a (Addr b c)))
+
+/- HOL4: ∀a b c. mips_enc_Mem_Store8 a b c = mips_enc (Inst (Mem Store8 a (Addr b c))) -/
+def mips_enc_Mem_Store8 (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (Mem Store8 a (Addr b c)))
+
+/- HOL4: ∀a b c. mips_enc_Mem_Store32 a b c = mips_enc (Inst (Mem Store32 a (Addr b c))) -/
+def mips_enc_Mem_Store32 (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (Mem Store32 a (Addr b c)))
+
+/- HOL4: ∀a b c. mips_enc_Mem_Store16 a b c = mips_enc (Inst (Mem Store16 a (Addr b c))) -/
+def mips_enc_Mem_Store16 (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (Mem Store16 a (Addr b c)))
+
+/- HOL4: ∀a b c. mips_enc_Mem_Load a b c = mips_enc (Inst (Mem Load a (Addr b c))) -/
+def mips_enc_Mem_Load (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (Mem Load a (Addr b c)))
+
+/- HOL4: ∀a b c. mips_enc_Mem_Load8 a b c = mips_enc (Inst (Mem Load8 a (Addr b c))) -/
+def mips_enc_Mem_Load8 (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (Mem Load8 a (Addr b c)))
+
+/- HOL4: ∀a b c. mips_enc_Mem_Load32 a b c = mips_enc (Inst (Mem Load32 a (Addr b c))) -/
+def mips_enc_Mem_Load32 (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (Mem Load32 a (Addr b c)))
+
+/- HOL4: ∀a b c. mips_enc_Mem_Load16 a b c = mips_enc (Inst (Mem Load16 a (Addr b c))) -/
+def mips_enc_Mem_Load16 (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (Mem Load16 a (Addr b c)))
+
+/- HOL4: ∀n c. mips_enc_Loc n c = mips_enc (Loc n c) -/
+def mips_enc_Loc (n : Nat) (c : Int) : List (word (Fin 8)) := mips_enc (Loc n c)
+
+/- HOL4: ∀c. mips_enc_JumpReg c = mips_enc (JumpReg c) -/
+def mips_enc_JumpReg (c : Nat) : List (word (Fin 8)) := mips_enc (JumpReg c)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_Test_Reg n c c0 = mips_enc (JumpCmp Test n (Reg c) c0) -/
+def mips_enc_JumpCmp_Test_Reg (n : Nat) (c : Nat) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp asm.Test n (Reg c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_Test_Imm n c c0 = mips_enc (JumpCmp Test n (Imm c) c0) -/
+def mips_enc_JumpCmp_Test_Imm (n : Nat) (c : Int) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp asm.Test n (Imm c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_NotTest_Reg n c c0 = mips_enc (JumpCmp NotTest n (Reg c) c0) -/
+def mips_enc_JumpCmp_NotTest_Reg (n : Nat) (c : Nat) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp NotTest n (Reg c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_NotTest_Imm n c c0 = mips_enc (JumpCmp NotTest n (Imm c) c0) -/
+def mips_enc_JumpCmp_NotTest_Imm (n : Nat) (c : Int) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp NotTest n (Imm c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_NotLower_Reg n c c0 = mips_enc (JumpCmp NotLower n (Reg c) c0) -/
+def mips_enc_JumpCmp_NotLower_Reg (n : Nat) (c : Nat) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp NotLower n (Reg c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_NotLower_Imm n c c0 = mips_enc (JumpCmp NotLower n (Imm c) c0) -/
+def mips_enc_JumpCmp_NotLower_Imm (n : Nat) (c : Int) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp NotLower n (Imm c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_NotLess_Reg n c c0 = mips_enc (JumpCmp NotLess n (Reg c) c0) -/
+def mips_enc_JumpCmp_NotLess_Reg (n : Nat) (c : Nat) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp NotLess n (Reg c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_NotLess_Imm n c c0 = mips_enc (JumpCmp NotLess n (Imm c) c0) -/
+def mips_enc_JumpCmp_NotLess_Imm (n : Nat) (c : Int) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp NotLess n (Imm c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_NotEqual_Reg n c c0 = mips_enc (JumpCmp NotEqual n (Reg c) c0) -/
+def mips_enc_JumpCmp_NotEqual_Reg (n : Nat) (c : Nat) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp NotEqual n (Reg c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_NotEqual_Imm n c c0 = mips_enc (JumpCmp NotEqual n (Imm c) c0) -/
+def mips_enc_JumpCmp_NotEqual_Imm (n : Nat) (c : Int) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp NotEqual n (Imm c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_Lower_Reg n c c0 = mips_enc (JumpCmp Lower n (Reg c) c0) -/
+def mips_enc_JumpCmp_Lower_Reg (n : Nat) (c : Nat) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp Lower n (Reg c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_Lower_Imm n c c0 = mips_enc (JumpCmp Lower n (Imm c) c0) -/
+def mips_enc_JumpCmp_Lower_Imm (n : Nat) (c : Int) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp Lower n (Imm c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_Less_Reg n c c0 = mips_enc (JumpCmp Less n (Reg c) c0) -/
+def mips_enc_JumpCmp_Less_Reg (n : Nat) (c : Nat) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp asm.Less n (Reg c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_Less_Imm n c c0 = mips_enc (JumpCmp Less n (Imm c) c0) -/
+def mips_enc_JumpCmp_Less_Imm (n : Nat) (c : Int) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp asm.Less n (Imm c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_Equal_Reg n c c0 = mips_enc (JumpCmp Equal n (Reg c) c0) -/
+def mips_enc_JumpCmp_Equal_Reg (n : Nat) (c : Nat) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp asm.Equal n (Reg c) c0)
+
+/- HOL4: ∀n c c0. mips_enc_JumpCmp_Equal_Imm n c c0 = mips_enc (JumpCmp Equal n (Imm c) c0) -/
+def mips_enc_JumpCmp_Equal_Imm (n : Nat) (c : Int) (c0 : Int) : List (word (Fin 8)) :=
+  mips_enc (JumpCmp asm.Equal n (Imm c) c0)
+
+/- HOL4: ∀c. mips_enc_Jump c = mips_enc (Jump c) -/
+def mips_enc_Jump (c : Int) : List (word (Fin 8)) := mips_enc (Jump c)
+
+/- HOL4: ∀a b. mips_enc_FPToInt a b = mips_enc (Inst (FP (FPToInt a b))) -/
+def mips_enc_FPToInt (a : Nat) (b : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPToInt a b)))
+
+/- HOL4: ∀a b c. mips_enc_FPSub a b c = mips_enc (Inst (FP (FPSub a b c))) -/
+def mips_enc_FPSub (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPSub a b c)))
+
+/- HOL4: ∀a b. mips_enc_FPSqrt a b = mips_enc (Inst (FP (FPSqrt a b))) -/
+def mips_enc_FPSqrt (a : Nat) (b : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPSqrt a b)))
+
+/- HOL4: ∀a b. mips_enc_FPNeg a b = mips_enc (Inst (FP (FPNeg a b))) -/
+def mips_enc_FPNeg (a : Nat) (b : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPNeg a b)))
+
+/- HOL4: ∀a b c. mips_enc_FPMul a b c = mips_enc (Inst (FP (FPMul a b c))) -/
+def mips_enc_FPMul (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPMul a b c)))
+
+/- HOL4: ∀a b. mips_enc_FPMov a b = mips_enc (Inst (FP (FPMov a b))) -/
+def mips_enc_FPMov (a : Nat) (b : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPMov a b)))
+
+/- HOL4: ∀a b c. mips_enc_FPLessEqual a b c = mips_enc (Inst (FP (FPLessEqual a b c))) -/
+def mips_enc_FPLessEqual (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (FP (FPLessEqual a b c)))
+
+/- HOL4: ∀a b c. mips_enc_FPLess a b c = mips_enc (Inst (FP (FPLess a b c))) -/
+def mips_enc_FPLess (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPLess a b c)))
+
+/- HOL4: ∀a b. mips_enc_FPFromInt a b = mips_enc (Inst (FP (FPFromInt a b))) -/
+def mips_enc_FPFromInt (a : Nat) (b : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPFromInt a b)))
+
+/- HOL4: ∀a b c. mips_enc_FPEqual a b c = mips_enc (Inst (FP (FPEqual a b c))) -/
+def mips_enc_FPEqual (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (FP (FPEqual a b c)))
+
+/- HOL4: ∀a b c. mips_enc_FPDiv a b c = mips_enc (Inst (FP (FPDiv a b c))) -/
+def mips_enc_FPDiv (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPDiv a b c)))
+
+/- HOL4: ∀a b c. mips_enc_FPAdd a b c = mips_enc (Inst (FP (FPAdd a b c))) -/
+def mips_enc_FPAdd (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPAdd a b c)))
+
+/- HOL4: ∀a b. mips_enc_FPAbs a b = mips_enc (Inst (FP (FPAbs a b))) -/
+def mips_enc_FPAbs (a : Nat) (b : Nat) : List (word (Fin 8)) := mips_enc (Inst (FP (FPAbs a b)))
+
+/- HOL4: ∀n c. mips_enc_Const n c = mips_enc (Inst (Const n c)) -/
+def mips_enc_Const (n : Nat) (c : Int) : List (word (Fin 8)) := mips_enc (Inst (Const n c))
+
+/- HOL4: ∀c. mips_enc_Call c = mips_enc (Call c) -/
+def mips_enc_Call (c : Int) : List (word (Fin 8)) := mips_enc (Call c)
+
+/- HOL4: ∀a b c. mips_enc_Arith_Xor_Reg a b c = mips_enc (Inst (Arith (Binop Xor a b (Reg c)))) -/
+def mips_enc_Arith_Xor_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop Xor a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Xor_Imm a b c = mips_enc (Inst (Arith (Binop Xor a b (Imm c)))) -/
+def mips_enc_Arith_Xor_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop Xor a b (Imm c))))
+
+/- HOL4: ∀a b c d. mips_enc_Arith_SubOverflow a b c d = mips_enc (Inst (Arith (SubOverflow a b c d))) -/
+def mips_enc_Arith_SubOverflow (a : Nat) (b : Nat) (c : Nat) (d : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (SubOverflow a b c d)))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Sub_Reg a b c = mips_enc (Inst (Arith (Binop Sub a b (Reg c)))) -/
+def mips_enc_Arith_Sub_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop asm.Sub a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Sub_Imm a b c = mips_enc (Inst (Arith (Binop Sub a b (Imm c)))) -/
+def mips_enc_Arith_Sub_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop asm.Sub a b (Imm c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Ror_Reg a b c = mips_enc (Inst (Arith (Shift Ror a b (Reg c)))) -/
+def mips_enc_Arith_Ror_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Shift Ror a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Ror_Imm a b c = mips_enc (Inst (Arith (Shift Ror a b (Imm c)))) -/
+def mips_enc_Arith_Ror_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Shift Ror a b (Imm c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Or_Reg a b c = mips_enc (Inst (Arith (Binop Or a b (Reg c)))) -/
+def mips_enc_Arith_Or_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop asm.Or a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Or_Imm a b c = mips_enc (Inst (Arith (Binop Or a b (Imm c)))) -/
+def mips_enc_Arith_Or_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop asm.Or a b (Imm c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Lsr_Reg a b c = mips_enc (Inst (Arith (Shift Lsr a b (Reg c)))) -/
+def mips_enc_Arith_Lsr_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Shift Lsr a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Lsr_Imm a b c = mips_enc (Inst (Arith (Shift Lsr a b (Imm c)))) -/
+def mips_enc_Arith_Lsr_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Shift Lsr a b (Imm c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Lsl_Reg a b c = mips_enc (Inst (Arith (Shift Lsl a b (Reg c)))) -/
+def mips_enc_Arith_Lsl_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Shift Lsl a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Lsl_Imm a b c = mips_enc (Inst (Arith (Shift Lsl a b (Imm c)))) -/
+def mips_enc_Arith_Lsl_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Shift Lsl a b (Imm c))))
+
+/- HOL4: ∀a b c d. mips_enc_Arith_LongMul a b c d = mips_enc (Inst (Arith (LongMul a b c d))) -/
+def mips_enc_Arith_LongMul (a : Nat) (b : Nat) (c : Nat) (d : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (LongMul a b c d)))
+
+/- HOL4: ∀a b c d e. mips_enc_Arith_LongDiv a b c d e = mips_enc (Inst (Arith (LongDiv a b c d e))) -/
+def mips_enc_Arith_LongDiv (a : Nat) (b : Nat) (c : Nat) (d : Nat) (e : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (LongDiv a b c d e)))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Div a b c = mips_enc (Inst (Arith (Div a b c))) -/
+def mips_enc_Arith_Div (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Div a b c)))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Asr_Reg a b c = mips_enc (Inst (Arith (Shift Asr a b (Reg c)))) -/
+def mips_enc_Arith_Asr_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Shift Asr a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Asr_Imm a b c = mips_enc (Inst (Arith (Shift Asr a b (Imm c)))) -/
+def mips_enc_Arith_Asr_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (asm.Shift Asr a b (Imm c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_And_Reg a b c = mips_enc (Inst (Arith (Binop And a b (Reg c)))) -/
+def mips_enc_Arith_And_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop asm.And a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_And_Imm a b c = mips_enc (Inst (Arith (Binop And a b (Imm c)))) -/
+def mips_enc_Arith_And_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop asm.And a b (Imm c))))
+
+/- HOL4: ∀a b c d. mips_enc_Arith_AddOverflow a b c d = mips_enc (Inst (Arith (AddOverflow a b c d))) -/
+def mips_enc_Arith_AddOverflow (a : Nat) (b : Nat) (c : Nat) (d : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (AddOverflow a b c d)))
+
+/- HOL4: ∀a b c d. mips_enc_Arith_AddCarry a b c d = mips_enc (Inst (Arith (AddCarry a b c d))) -/
+def mips_enc_Arith_AddCarry (a : Nat) (b : Nat) (c : Nat) (d : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (AddCarry a b c d)))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Add_Reg a b c = mips_enc (Inst (Arith (Binop Add a b (Reg c)))) -/
+def mips_enc_Arith_Add_Reg (a : Nat) (b : Nat) (c : Nat) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop asm.Add a b (Reg c))))
+
+/- HOL4: ∀a b c. mips_enc_Arith_Add_Imm a b c = mips_enc (Inst (Arith (Binop Add a b (Imm c)))) -/
+def mips_enc_Arith_Add_Imm (a : Nat) (b : Nat) (c : Int) : List (word (Fin 8)) :=
+  mips_enc (Inst (asm.Arith (Binop asm.Add a b (Imm c))))
+
+end mipsProg

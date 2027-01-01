@@ -46,9 +46,8 @@ def foo2_refs (_ : PO) : store v := []
     ml_translator_test_st_3 (ffi,po) =
     <|clock := 0; refs := []; ffi := ffi; next_type_stamp := 9; next_exn_stamp := 4; eval_state := NONE;
       ptr_eq_oracle := po; eval_oracle := K (F,K (K (K 0)))|> -/
-structure Aux.foo2Oracle where
-  fn : PO → PO
-def foo2_po := (Classical.choice (show Nonempty Aux.foo2Oracle from ⟨⟨fun p => p⟩⟩)).fn
+/- HOL4: foo2_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def foo2_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: LIST_TYPE a bar bar_v -/
 def bar_v := LIST_v NUM_v []
 /- HOL4: ∀po. bar_refs po = [] -/

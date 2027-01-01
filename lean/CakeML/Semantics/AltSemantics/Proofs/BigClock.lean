@@ -74,8 +74,8 @@ theorem big_unclocked_unchanged {φ : Type} :
 
 /- HOL4: ((s with clock := c) with <| refs := r; ffi := io |>) =
   s with <| clock := c; refs := r; ffi := io |> -/
-theorem «lemma» {φ : Type} :
-    ∀ (s : semanticPrimitives.state φ) c r (io : ffi.ffi_state φ), { { s with clock := c } with refs := r, ffi := io } = { s with clock := c, refs := r, ffi := io } := by
+theorem «lemma» {φ ψ : Type} :
+    ∀ (s : semanticPrimitives.state φ) c r (io : ffi.ffi_state ψ), ({ ({ s with clock := c } : semanticPrimitives.state φ) with refs := r, ffi := io } : semanticPrimitives.state ψ) = { s with clock := c, refs := r, ffi := io } := by
   intros
   rfl
 

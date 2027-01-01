@@ -387,8 +387,8 @@ def init_context_v : v := LIST_v id
      Conv (some (TypeStamp (mlit "Newtype") 44 2)) [STRING_v (mlit "fun"),NUM_v 2]]
 /- HOL4: ∀po. init_context_refs po = [] -/
 def init_context_refs (_ : Nat → Nat → Prop) : store v := []
-/- HOL4: ml_hol_kernel_funsProg$init_context_po -/
-opaque init_context_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
+/- HOL4: ml_hol_kernel_funsProg$init_context_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def init_context_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 
 /- HOL4: TYPE_TYPE aty aty_v -/
 def aty_v : v := TYPE_v holKernel.aty

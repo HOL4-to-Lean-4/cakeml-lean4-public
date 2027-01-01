@@ -3,7 +3,6 @@ HOL.LOG_unspec
 HOL.THE_NONE
 HOL.OUTL_unspec
 HOL.OUTR_unspec
-HOL.FAPPLY_unspec
 HOL.FUN_FMAP_unspec
 HOL.MAP_KEYS_unspec
 HOL.int_div_unspec
@@ -16,7 +15,6 @@ HOL.SEG_unspec
 HOL.llist_abs_unspec
 HOL.CARD_unspec
 HOL.CHR_unspec
-HOL.fcp_index_unspec
 semanticPrimitivesProps.dest_Refv_unspec
 semanticPrimitivesProps.FV_Open_unspec
 semanticPrimitivesProps.FV_dec_unspec
@@ -59,9 +57,6 @@ itree_semantics.deval_bij
 itree_semantics.dstep_result_bij
 itree_semantics.next_res_bij
 itree_semantics.result_bij
-itree.itree_unfold_path
-itree.itree_unfold_err_path
-itree.itree_rep
 itree_semanticsProps.step_to_halt_cml
 evalSem.eval_decs_state_bij
 evalSem.eval_oracle_state_bij
@@ -117,7 +112,6 @@ littleTheoriesSyntaxOldSystem.subst_step_bij
 ml_hol_kernel_funsProg.init_type_constants_po
 ml_hol_kernel_funsProg.init_term_constants_po
 ml_hol_kernel_funsProg.init_axioms_po
-ml_hol_kernel_funsProg.init_context_po
 ml_hol_kernel_funsProg.aty_po
 ml_hol_kernel_funsProg.bool_ty_po
 ml_hol_kernel_funsProg.temp_vsubst_code
@@ -413,3 +407,15 @@ stack_removeProof.the_SOME_Word_unspecified
 repl_moduleProg.isEOF_po
 data_to_word_gcProof.mk_loc_unspecified
 data_to_word_memoryProof.find_diff_unspecified
+HOL.ARB
+HOL.finite_index
+scheme_semantics.mut_entry_unspecified
+scheme_semantics.pair_entry_unspecified
+backendProof.the_EvalDecs_unspecified
+scheme_parsing.read_num_unspecified
+scheme_parsing.read_word_unspecified
+scheme_parsing.parse_unspecified
+repl_init.the_Loc_unspecified
+compiler_mainProg.compiler_mainprog_report_exn_dec_v.witness
+compiler_mainProg.compiler_mainprog_report_error_dec_v.witness
+compiler_mainProg.repl_init_types_repl_init_types_v.witness

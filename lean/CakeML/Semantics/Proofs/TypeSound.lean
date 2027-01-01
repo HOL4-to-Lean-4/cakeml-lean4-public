@@ -770,13 +770,13 @@ theorem eq_same_type {α β : Type} :
       (nsLookup tenvC cn = NONE ⇒ nsLookup envC cn = NONE)
   (cn' and tn are unused, with unconstrained types α and β; the namespace is polymorphic in
   its module and name types m n) -/
-theorem type_env_conv_thm {α β m n : Type} [Nonempty α] :
-    ∀ (cm : ctMap) (envC : «namespace» m n (Nat × stamp))
-      (tenvC : «namespace» m n (List tvarN × List t × type_ident)),
+theorem type_env_conv_thm {α β m n κ τ σ υ : Type} [Nonempty α] :
+    ∀ (cm : fmap κ (τ × List σ × υ)) (envC : «namespace» m n (Nat × κ))
+      (tenvC : «namespace» m n (τ × List σ × υ)),
       nsAll2 (type_ctor cm) envC tenvC →
-      ∀ (cn : «namespace».id m n) (tvs : List tvarN) (ts : List t) (tn : β) (ti : type_ident),
+      ∀ (cn : «namespace».id m n) (tvs : τ) (ts : List σ) (tn : β) (ti : υ),
         (nsLookup tenvC cn = some (tvs, ts, ti) →
-          ∃ (cn' : α) (sp : stamp),
+          ∃ (cn' : α) (sp : κ),
             nsLookup envC cn = some (LENGTH ts, sp) ∧ FLOOKUP cm sp = some (tvs, ts, ti)) ∧
         (nsLookup tenvC cn = none → nsLookup envC cn = none) := by
   intro cm envC tenvC h cn tvs ts tn ti
@@ -3074,10 +3074,10 @@ theorem _root_.Aux.nsAll2_nsLift {m n α β : Type} {R : «namespace».id m n �
    ∃openedE.
      nsOpen path envC = SOME openedE ∧
      nsAll2 (type_ctor ctMap) openedE openedT
-  (the namespaces are polymorphic in their module and name types m n) -/
-theorem type_ctor_nsAll2_before_open {m n : Type} (cm : ctMap)
-    (envC : «namespace» m n (Nat × stamp)) (tenvC : «namespace» m n (List tvarN × List t × type_ident))
-    (path : List m) (openedT : «namespace» m n (List tvarN × List t × type_ident)) :
+  (the namespaces are polymorphic in their module and name types m n, the map in its key and entry types) -/
+theorem type_ctor_nsAll2_before_open {m n κ τ σ υ : Type} (cm : fmap κ (τ × List σ × υ))
+    (envC : «namespace» m n (Nat × κ)) (tenvC : «namespace» m n (τ × List σ × υ))
+    (path : List m) (openedT : «namespace» m n (τ × List σ × υ)) :
     nsAll2 (type_ctor cm) envC tenvC ∧ nsOpen path tenvC = some openedT →
     ∃ openedE, nsOpen path envC = some openedE ∧ nsAll2 (type_ctor cm) openedE openedT := by
   intro ⟨h, ho⟩

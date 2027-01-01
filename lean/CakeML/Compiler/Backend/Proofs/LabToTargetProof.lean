@@ -1,3 +1,4 @@
+import CakeML.Aux.PartA.PrefixLub
 import CakeML.Compiler.Backend.Proofs.LabFilterProof
 import CakeML.Compiler.Backend.Semantics.BackendProps
 import CakeML.Compiler.Backend.Semantics.TargetProps
@@ -9425,7 +9426,7 @@ theorem machine_sem_EQ_sem {α β ffi state : Type} (mc_conf : machine_config α
     rw [← ha, ← hb]
     exact (Nat.le_total _ _).imp (mono _ _) (mono _ _)
   have lub : lprefix_lub (IMAGE src UNIV) (build_lprefix_lub (IMAGE src UNIV)) :=
-    Classical.epsilon_spec (Aux.M5PartC.lubExists _ chain)
+    _root_.Aux.PrefixLub.build_lprefix_lub_thm chain
   rw [machine_sem]
   constructor
   · intro k

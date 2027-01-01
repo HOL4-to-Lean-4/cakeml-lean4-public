@@ -1,5 +1,6 @@
 import CakeML.Semantics.Proofs.SemanticsProps
 import CakeML.Aux.M20PartF.Basic
+import CakeML.Aux.PartA.PrefixLub
 
 noncomputable section
 open Classical HOL stack_alloc stackSem stackProps stackLang
@@ -29,6 +30,15 @@ def terminates (n : Nat) (s : state α β γ) (res : ffi.behaviour) :=
 
 def traces (n : Nat) (s : state α β γ) :=
   IMAGE (fun k => llist.fromList (obs n s k).2) UNIV
+
+theorem traces_chain (n : Nat) (s : state α β γ) : lprefix_chain (traces n s) := by
+  have mono {i j : Nat} (h : i ≤ j) :
+      LPREFIX (llist.fromList (obs n s i).2) (llist.fromList (obs n s j).2) := by
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
+    rw [Aux.M5PartC.belowIff, Aux.M5PartC.belowList]
+    exact evaluate_add_clock_io_events_mono (.Call none (.inl n) none) {s with clock := i} d
+  rintro _ _ ⟨i,rfl,_⟩ ⟨j,rfl,_⟩
+  exact (Nat.le_total i j).imp mono mono
 
 theorem sem_eq (n : Nat) (s : state α β γ) :
     semantics n s =
@@ -99,24 +109,30 @@ theorem sim_semantics (n : Nat) (s t : state α β γ) (hf : semantics n s ≠ f
       intro k _
       obtain ⟨d,hd⟩ := fwd k
       exact ⟨_,hd⟩
-  have hl : lprefix_lub (traces n t) = lprefix_lub (traces n s) := by
-    have hu (l : llist ffi.io_event) :
-        (∀ x, traces n t x → LPREFIX x l) = (∀ x, traces n s x → LPREFIX x l) := by
-      apply propext
-      constructor
-      · apply trace_bound
-        intro k
-        obtain ⟨d,hd⟩ := fwd k
-        exact ⟨k+d,by rw [hd,Aux.isPREFIX_iff]; exact List.prefix_rfl⟩
-      · apply trace_bound
-        intro k
-        obtain ⟨d,hd⟩ := fwd k
-        refine ⟨k,?_⟩
-        rw [← hd]
-        exact evaluate_add_clock_io_events_mono (.Call none (.inl n) none) {t with clock := k} d
-    funext l
-    simp only [lprefix_lub,hu]
+  have hl : build_lprefix_lub (traces n t) = build_lprefix_lub (traces n s) := by
+    have ht' := _root_.Aux.PrefixLub.build_lprefix_lub_thm (traces_chain n t)
+    have hs := _root_.Aux.PrefixLub.build_lprefix_lub_thm (traces_chain n s)
+    apply _root_.Aux.PrefixLub.lprefix_lub_unique ht'
+    have eq : lprefix_lub (traces n t) = lprefix_lub (traces n s) := by
+      have hu (l : llist ffi.io_event) :
+          (∀ x, traces n t x → LPREFIX x l) = (∀ x, traces n s x → LPREFIX x l) := by
+        apply propext
+        constructor
+        · apply trace_bound
+          intro k
+          obtain ⟨d,hd⟩ := fwd k
+          exact ⟨k+d,by rw [hd,Aux.isPREFIX_iff]; exact List.prefix_rfl⟩
+        · apply trace_bound
+          intro k
+          obtain ⟨d,hd⟩ := fwd k
+          refine ⟨k,?_⟩
+          rw [← hd]
+          exact evaluate_add_clock_io_events_mono (.Call none (.inl n) none) {t with clock := k} d
+      funext l
+      simp only [lprefix_lub,hu]
+    rw [eq]
+    exact hs
   simp only [sem_eq, if_neg (show ¬∃ k, invalid (obs n t k).1 from fun ⟨k,h⟩ => good' k h),
-    if_neg (show ¬∃ k, invalid (obs n s k).1 from fun ⟨k,h⟩ => good k h),ht,build_lprefix_lub,hl]
+    if_neg (show ¬∃ k, invalid (obs n s k).1 from fun ⟨k,h⟩ => good k h),ht,hl]
 
 end Aux.M20PartF

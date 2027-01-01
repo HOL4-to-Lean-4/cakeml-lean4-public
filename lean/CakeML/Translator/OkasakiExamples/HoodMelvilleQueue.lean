@@ -312,11 +312,8 @@ def HOODMELVILLEQUEUE_QUEUE_TYPE (a : α → v → Prop) : queue α → v → Pr
 def empty_v : v := HOODMELVILLEQUEUE_QUEUE_v (α := v) id empty
 /- HOL4: ∀po. empty_refs po = [] -/
 def empty_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure emptyOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: empty_po (a constant without a saved equation) -/
-def empty_po := (Classical.choice (inferInstance : Nonempty emptyOracle)).fn
+/- HOL4: empty_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def empty_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: HoodMelvilleQueue_env =
   write_cons «Finished» (1,TypeStamp «Finished» 6 3)
     (write_cons «Appending» (3,TypeStamp «Appending» 6 2)

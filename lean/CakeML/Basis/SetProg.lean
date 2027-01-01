@@ -64,11 +64,8 @@ def ratio_po := (Classical.choice (inferInstance : Nonempty ratioOracle)).fn
 def empty_1_v := Conv (some (TypeStamp (mlit "Tip") 9 0)) []
 /- HOL4: ∀po. empty_1_refs po = [] -/
 def empty_1_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure empty_1Oracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: empty_1_po -/
-def empty_1_po := (Classical.choice (inferInstance : Nonempty empty_1Oracle)).fn
+/- HOL4: empty_1_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def empty_1_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: ∀a x_2_x1_1_ x_1_x1_2_ v.
     MLSET_TYPE a (mlset$Set x_2_x1_1_ x_1_x1_2_) v ⇔
     ∃v1_1 v1_2.

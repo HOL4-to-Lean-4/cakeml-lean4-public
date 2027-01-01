@@ -64,11 +64,8 @@ def ratio_po := (Classical.choice (inferInstance : Nonempty ratioOracle)).fn
 def empty_v := Conv (some (TypeStamp (mlit "Tip") 9 0)) []
 /- HOL4: ∀po. empty_refs po = [] -/
 def empty_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure emptyOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: empty_po -/
-def empty_po := (Classical.choice (inferInstance : Nonempty emptyOracle)).fn
+/- HOL4: empty_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def empty_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: (∀t_'k_v t_'w_v. BALANCED_MAP_v t_'k_v t_'w_v Tip = Conv (SOME (TypeStamp «Tip» 9 0)) []) ∧
   ∀t_'k_v t_'w_v n k v b b0.
     BALANCED_MAP_v t_'k_v t_'w_v (Bin n k v b b0) =

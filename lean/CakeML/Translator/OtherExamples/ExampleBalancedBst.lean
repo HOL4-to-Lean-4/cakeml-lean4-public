@@ -69,11 +69,8 @@ private structure ratioOracle where
 def ratio_po := (Classical.choice (inferInstance : Nonempty ratioOracle)).fn
 /- HOL4: ∀po. delta_refs po = [] -/
 def delta_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure deltaOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: delta_po (a constant without a saved equation) -/
-def delta_po := (Classical.choice (inferInstance : Nonempty deltaOracle)).fn
+/- HOL4: delta_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def delta_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: example_balanced_bst_env =
   write_cons «Some» (1,TypeStamp «Some» 2 1) (write_cons «None» (0,TypeStamp «None» 2 0) empty_env) -/
 def example_balanced_bst_env : sem_env v :=

@@ -253,11 +253,8 @@ end
 def empty_v : v := LIST_v (α := v) id empty
 /- HOL4: ∀po. empty_refs po = [] -/
 def empty_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure emptyOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: empty_po (a constant without a saved equation) -/
-def empty_po := (Classical.choice (inferInstance : Nonempty emptyOracle)).fn
+/- HOL4: empty_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def empty_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: BinomialHeap_env = write «empty» empty_v ListProg_env_81 -/
 def BinomialHeap_env : sem_env v :=
   write (mlit "empty") empty_v ListProg_env_81

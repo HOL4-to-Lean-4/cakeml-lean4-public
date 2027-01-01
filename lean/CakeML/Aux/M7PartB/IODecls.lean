@@ -1,4 +1,5 @@
 import CakeML.Aux.M7PartB.BasisDecls
+import CakeML.Aux.PartA.Concat
 noncomputable section
 namespace Aux.M7PartB
 open HOL mlstring ast «namespace» ffi semanticPrimitives evaluate evaluateProps ml_prog Aux.Programs
@@ -15,7 +16,7 @@ theorem floatDecl660 {e : sem_env v} {s : state φ} :
     apply congrArg Litv
     apply congrArg Float64
     apply BitVec.eq_of_toNat_eq
-    simp only [float_to_fp64,word_concat,n2w,w2n,BitVec.toNat_ofNat,
+    simp only [float_to_fp64,_root_.Aux.word_concat_fin,n2w,w2n,BitVec.toNat_ofNat,
       Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64]
   rw [eq]
@@ -28,7 +29,7 @@ theorem floatDecl661 {e : sem_env v} {s : state φ} :
     apply congrArg Litv
     apply congrArg Float64
     apply BitVec.eq_of_toNat_eq
-    simp only [float_to_fp64,word_concat,n2w,w2n,BitVec.toNat_ofNat,
+    simp only [float_to_fp64,_root_.Aux.word_concat_fin,n2w,w2n,BitVec.toNat_ofNat,
       Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64]
   rw [eq]
@@ -41,7 +42,7 @@ theorem floatDecl662 {e : sem_env v} {s : state φ} :
     apply congrArg Litv
     apply congrArg Float64
     apply BitVec.eq_of_toNat_eq
-    simp only [float_to_fp64,word_concat,n2w,w2n,BitVec.toNat_ofNat,
+    simp only [float_to_fp64,_root_.Aux.word_concat_fin,n2w,w2n,BitVec.toNat_ofNat,
       Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64]
   rw [eq]
@@ -54,7 +55,7 @@ theorem floatDecl664 {e : sem_env v} {s : state φ} :
     apply congrArg Litv
     apply congrArg Float64
     apply BitVec.eq_of_toNat_eq
-    simp only [float_to_fp64,word_concat,n2w,w2n,BitVec.toNat_ofNat,
+    simp only [float_to_fp64,_root_.Aux.word_concat_fin,n2w,w2n,BitVec.toNat_ofNat,
       Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64]
   rw [eq]
@@ -67,7 +68,7 @@ theorem floatDecl665 {e : sem_env v} {s : state φ} :
     apply congrArg Litv
     apply congrArg Float64
     apply BitVec.eq_of_toNat_eq
-    simp only [float_to_fp64,word_concat,n2w,w2n,BitVec.toNat_ofNat,
+    simp only [float_to_fp64,_root_.Aux.word_concat_fin,n2w,w2n,BitVec.toNat_ofNat,
       Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64]
   rw [eq]
@@ -80,7 +81,7 @@ theorem floatDecl666 {e : sem_env v} {s : state φ} :
     apply congrArg Litv
     apply congrArg Float64
     apply BitVec.eq_of_toNat_eq
-    simp only [float_to_fp64,word_concat,n2w,w2n,BitVec.toNat_ofNat,
+    simp only [float_to_fp64,_root_.Aux.word_concat_fin,n2w,w2n,BitVec.toNat_ofNat,
       Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64]
   rw [eq]
@@ -93,7 +94,7 @@ theorem floatDecl667 {e : sem_env v} {s : state φ} :
     apply congrArg Litv
     apply congrArg Float64
     apply BitVec.eq_of_toNat_eq
-    simp only [float_to_fp64,word_concat,n2w,w2n,BitVec.toNat_ofNat,
+    simp only [float_to_fp64,_root_.Aux.word_concat_fin,n2w,w2n,BitVec.toNat_ofNat,
       Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64]
   rw [eq]

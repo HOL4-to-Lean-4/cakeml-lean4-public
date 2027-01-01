@@ -1,4 +1,5 @@
 import CakeML.Aux.M4PartA.Monotone
+import CakeML.Aux.PartA.PrefixLub
 open HOL Classical
 namespace Aux.M4PartA
 variable {α : Type}
@@ -91,23 +92,14 @@ theorem lub_eq (f g : Nat → List α)
     (fg : ∀ n, ∃ m, isPREFIX (f n) (g m)) (gf : ∀ n, ∃ m, isPREFIX (g n) (f m)) :
     build_lprefix_lub (IMAGE (fun k => llist.fromList (f k)) UNIV) =
     build_lprefix_lub (IMAGE (fun k => llist.fromList (g k)) UNIV) := by
-  have bounds (u : Nat → List α) (l : llist α) :
-      (∀ x, IMAGE (fun k => llist.fromList (u k)) UNIV x → LPREFIX x l) ↔
-      ∀ n, LPREFIX (llist.fromList (u n)) l := by
-    simp [IMAGE,UNIV]
-  have same (l : llist α) :
-      (∀ n, LPREFIX (llist.fromList (f n)) l) ↔ ∀ n, LPREFIX (llist.fromList (g n)) l := by
-    constructor
-    · intro h n
-      obtain ⟨m,p⟩ := gf n
-      exact bounded_prefix p (h m)
-    · intro h n
-      obtain ⟨m,p⟩ := fg n
-      exact bounded_prefix p (h m)
-  unfold build_lprefix_lub
-  congr 1
-  funext l
-  simp only [lprefix_lub,bounds,same]
+  have lift {u v : Nat → List α} (h : ∀ n, ∃ m, isPREFIX (u n) (v m)) :
+      ∀ x, IMAGE (fun k => llist.fromList (u k)) UNIV x →
+        ∃ y, IMAGE (fun k => llist.fromList (v k)) UNIV y ∧ LPREFIX x y := by
+    rintro _ ⟨n,rfl,_⟩
+    obtain ⟨m,p⟩ := h n
+    exact ⟨_, ⟨m,rfl,trivial⟩, (_root_.Aux.M5PartC.belowIff _ _).mpr
+      ((_root_.Aux.M5PartC.belowList _ _).mpr p)⟩
+  exact _root_.Aux.PrefixLub.build_lprefix_lub_congr (lift fg) (lift gf)
 
 open flatLang flatSem ffi
 open semanticPrimitives (abort error_result Rabort Rraise Rtype_error Rtimeout_error Rffi_error)

@@ -2,6 +2,7 @@ import CakeML.Compiler.Backend.BvlInline
 import CakeML.Compiler.Backend.Semantics.BvlProps
 import CakeML.Compiler.Backend.Semantics.BackendProps
 import CakeML.Semantics.Proofs.SemanticsProps
+import CakeML.Aux.PartA.PrefixLub
 import CakeML.Aux.M11PartG.Labels
 
 open Classical
@@ -362,22 +363,8 @@ theorem lprefix_list {β : Type} {a b : List β} (h : isPREFIX a b) :
 
 theorem build_lub_congr {β : Type} (a b : llist β → Prop)
     (h1 : ∀ x, a x → ∃ y, b y ∧ LPREFIX x y) (h2 : ∀ x, b x → ∃ y, a y ∧ LPREFIX x y) :
-    HOL.build_lprefix_lub a = HOL.build_lprefix_lub b := by
-  have e : HOL.lprefix_lub a = HOL.lprefix_lub b := by
-    have up (u : llist β) : (∀ x, a x → LPREFIX x u) ↔ (∀ x, b x → LPREFIX x u) := by
-      constructor
-      · intro h x hx
-        obtain ⟨y, hy, hp⟩ := h2 x hx
-        exact lprefix_trans hp (h y hy)
-      · intro h x hx
-        obtain ⟨y, hy, hp⟩ := h1 x hx
-        exact lprefix_trans hp (h y hy)
-    funext l
-    apply propext
-    unfold HOL.lprefix_lub
-    simp only [up]
-  unfold HOL.build_lprefix_lub
-  rw [e]
+    HOL.build_lprefix_lub a = HOL.build_lprefix_lub b :=
+  _root_.Aux.PrefixLub.build_lprefix_lub_congr h1 h2
 
 /-- `f` runs the same program as `g`, only with a clock that may run out earlier. -/
 theorem sem_eq (f g : Nat → semanticPrimitives.result (List v) v × List ffi.io_event) (term)

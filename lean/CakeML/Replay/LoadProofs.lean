@@ -1,4 +1,5 @@
 import CakeML.Replay.ProofForm
+import CakeML.Replay.OldNames
 /-! `load_proofs "FILE"` reads HOL4's proofs, translated by a program, and gives them to Lean's kernel. Nothing is trusted: the kernel
 checks each declaration, and the form of the file has no entry for an axiom. -/
 open Lean Elab Command ProofForm
@@ -205,13 +206,13 @@ partial def nextDecl (r : Rd) (env : Environment) : M Event := do
 
 /-- a numeral as HOL4 writes it, in binary with the digits 1 and 2 -/
 partial def numeral? (e : Expr) : Option Nat :=
-  if e.isAppOfArity `HolRaw.NUMERAL 1 then numeral? e.appArg! else if e.isAppOfArity `HolRaw.BIT1 1 then (numeral? e.appArg!).map (2 * · + 1)
-  else if e.isAppOfArity `HolRaw.BIT2 1 then (numeral? e.appArg!).map (2 * · + 2) else e.nat?
+  if isMark e "NUMERAL" 1 then numeral? e.appArg! else if isMark e "BIT1" 1 then (numeral? e.appArg!).map (2 * · + 1)
+  else if isMark e "BIT2" 1 then (numeral? e.appArg!).map (2 * · + 2) else e.nat?
 
 /-- unfold HOL4's marks, so that Lean's tactics see ordinary numerals, implications, quantifiers and conditions -/
 def unmark (e : Expr) : MetaM Expr := Core.transform e (pre := fun e => do
   if let .const n _ := e.getAppFn then
-    if e.isApp && [`HolRaw.NUMERAL, `HolRaw.BIT1, `HolRaw.BIT2, `HolRaw.Imp, `HolRaw.iiSUC, `HolRaw.Cong, `HolRaw.Cond, `HolRaw.Let, `HolRaw.All, `HolRaw.BOUNDED].contains n then
+    if e.isApp && ["NUMERAL", "BIT1", "BIT2", "Imp", "iiSUC", "Cong", "Cond", "Let", "All", "BOUNDED"].any (fun x => isMark e.getAppFn x 0) then
       if let some k := numeral? e then return .done (mkNatLit k)
       if let some v := (← getConstInfo n).value? then return .visit (mkAppN v e.getAppArgs).headBeta
   return .continue)

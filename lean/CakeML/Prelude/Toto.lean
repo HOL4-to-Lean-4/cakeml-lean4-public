@@ -30,7 +30,7 @@ def pair_compare {α β γ δ : Type} (c1 : α → β → ordering) (c2 : γ →
   | .EQUAL => c2 p.2 q.2
   | res => res
 /- HOL4: ternaryComparisons$option_compare -/
-def option_compare {α : Type} (c : α → α → ordering) : Option α → Option α → ordering
+def option_compare {α β : Type} (c : α → β → ordering) : Option α → Option β → ordering
   | none, none => .EQUAL
   | none, some _ => .LESS
   | some _, none => .GREATER
@@ -57,10 +57,10 @@ def invert_comparison : ordering → ordering
 abbrev num_cmp := num_compare
 abbrev pair_cmp {α β γ δ : Type} := @pair_compare α β γ δ
 abbrev list_cmp {α β : Type} := @list_compare α β
-abbrev option_cmp {α : Type} := @option_compare α
+abbrev option_cmp {α β : Type} := @option_compare α β
 abbrev bool_cmp := bool_compare
 /- HOL4: comparison$option_cmp2 -/
-def option_cmp2 {α : Type} (cmp : α → α → ordering) : Option α → Option α → ordering
+def option_cmp2 {α β : Type} (cmp : α → β → ordering) : Option α → Option β → ordering
   | none, none => .EQUAL
   | none, some _ => .GREATER
   | some _, none => .LESS

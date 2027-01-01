@@ -97,14 +97,21 @@ def mkHead (type : Expr) : Head := Id.run do
   for i in [0:doms.size] do if let some s := src[i]! then if src[s.j]!.isSome then src := src.set! i none
   return { type, src }
 
+/-- `e` is HOL4's mark `HolRaw.<s>` with `k` arguments. The packs of some milestones have their own copies, with another first letter,
+because Lean can't import two modules that declare the same name. -/
+def isMark (e : Expr) (s : String) (k : Nat) : Bool :=
+  e.getAppNumArgs == k && match e.getAppFn with
+    | .const (.str (.str .anonymous r) x) _ => x == s && r.length == 6 && r.endsWith "olRaw"
+    | _ => false
+
 /-- the type of a function of type `t` applied to `args`; HOL4's marks for implications and quantifiers count as what they stand for -/
 partial def instType (t : Expr) (args : Array Expr) (i : Nat) : Option Expr := Id.run do
   if i ≥ args.size then return some t
   let mut k := 0; let mut b := t
   while i + k < args.size && b.isForall do b := b.bindingBody!; k := k + 1
   if k > 0 then return instType (b.instantiateRevRange i (i + k) args) args (i + k)
-  if t.isAppOfArity `HolRaw.Imp 2 then return instType t.appArg! args (i + 1)
-  if t.isAppOfArity `HolRaw.All 2 then return instType (Expr.app t.appArg! args[i]!).headBeta args (i + 1)
+  if isMark t "Imp" 2 then return instType t.appArg! args (i + 1)
+  if isMark t "All" 2 then return instType (Expr.app t.appArg! args[i]!).headBeta args (i + 1)
   return none
 
 def expr (a : Arg) : M Expr := do

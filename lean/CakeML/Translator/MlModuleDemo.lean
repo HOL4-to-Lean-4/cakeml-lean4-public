@@ -96,9 +96,8 @@ def two_refs (_ : PO) : store v := []
     ml_module_demo_st_2 (ffi,po) =
     <|clock := 0; refs := []; ffi := ffi; next_type_stamp := 4; next_exn_stamp := 4; eval_state := NONE;
       ptr_eq_oracle := two_po po; eval_oracle := K (F,K (K (K 0)))|> -/
-structure Aux.twoOracle where
-  fn : PO → PO
-def two_po := (Classical.choice (show Nonempty Aux.twoOracle from ⟨⟨fun p => p⟩⟩)).fn
+/- HOL4: two_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def two_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: ml_module_demo_env = write_cons «Some» (1,TypeStamp «Some» 2 1) (write_cons «None» (0,TypeStamp «None» 2 0) empty_env) -/
 def ml_module_demo_env : sem_env v :=
   write_cons (mlit "Some") (1,TypeStamp (mlit "Some") 2 1) (write_cons (mlit "None") (0,TypeStamp (mlit "None") 2 0) empty_env)

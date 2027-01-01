@@ -59,30 +59,26 @@ export itree_next (Ret' Div' Vis')
 /- HOL4: itree$Div' -/
 instance : Nonempty (itree_next A E R S) := ⟨Div'⟩
 
-/- HOL4-unspecified helper used to implement itree_unfold. -/
-private def aux_unfold_path (f : S → itree_next A E R S) (s : S) : List A → itree_el E R
+/- HOL4: itree$itree_unfold_path -/
+def itree_unfold_path (f : S → itree_next A E R S) (s : S) : List A → itree_el E R
   | [] => match f s with
     | .Ret' r => .Return r
     | .Div' => .Stuck
     | .Vis' e _ => .Event e
   | a :: p => match f s with
-    | .Vis' _ g => aux_unfold_path f (g a) p
+    | .Vis' _ g => itree_unfold_path f (g a) p
     | _ => .Return HOL.ARB
-
-/- HOL4: itree$itree_unfold_path -/
-opaque itree_unfold_path (f : S → itree_next A E R S) (s : S) : List A → itree_el E R :=
-  aux_unfold_path f s
 
 /- HOL4: itree$itree_unfold -/
 def itree_unfold (f : S → itree_next A E R S) (s : S) : itree A E R :=
-  ⟨aux_unfold_path f s, by
+  ⟨itree_unfold_path f s, by
     intro p a q
     induction p generalizing s with
-    | nil => cases h : f s <;> simp [aux_unfold_path, h]
-    | cons b p ih => cases h : f s <;> simp [aux_unfold_path, h]; apply ih⟩
+    | nil => cases h : f s <;> simp [itree_unfold_path, h]
+    | cons b p ih => cases h : f s <;> simp [itree_unfold_path, h]; apply ih⟩
 
-/- HOL4-unspecified helper used to implement itree_unfold_err. -/
-private def aux_unfold_err_path (f : S → itree_next A E R S)
+/- HOL4: itree$itree_unfold_err_path -/
+def itree_unfold_err_path (f : S → itree_next A E R S)
     (err : (E → A → Prop) × (E → X → R) × (E → R)) (s : S) :
     List (Sum X A) → itree_el E R
   | [] => match f s with
@@ -94,32 +90,27 @@ private def aux_unfold_err_path (f : S → itree_next A E R S)
     | .Vis' e g => match a with
       | .inl x => if p = [] then .Return (err.2.1 e x) else .Return HOL.ARB
       | .inr y =>
-        if err.1 e y then aux_unfold_err_path f err (g y) p
+        if err.1 e y then itree_unfold_err_path f err (g y) p
         else if p = [] then .Return (err.2.2 e) else .Return HOL.ARB
-
-/- HOL4: itree$itree_unfold_err_path -/
-opaque itree_unfold_err_path (f : S → itree_next A E R S)
-    (err : (E → A → Prop) × (E → X → R) × (E → R)) (s : S) :
-    List (Sum X A) → itree_el E R := aux_unfold_err_path f err s
 
 /- HOL4: itree$itree_unfold_err -/
 def itree_unfold_err (f : S → itree_next A E R S)
     (err : (E → A → Prop) × (E → X → R) × (E → R)) (s : S) : itree (Sum X A) E R :=
-  ⟨aux_unfold_err_path f err s, by
+  ⟨itree_unfold_err_path f err s, by
     intro p a q
     induction p generalizing s with
-    | nil => cases h : f s <;> simp [aux_unfold_err_path, h]
+    | nil => cases h : f s <;> simp [itree_unfold_err_path, h]
     | cons b p ih =>
       cases h : f s with
-      | Ret' | Div' => simp [aux_unfold_err_path, h]
+      | Ret' | Div' => simp [itree_unfold_err_path, h]
       | Vis' e g =>
         cases b with
-        | inl => simp [aux_unfold_err_path, h]
+        | inl => simp [itree_unfold_err_path, h]
         | inr y =>
           by_cases hy : err.1 e y
-          · simpa only [List.cons_append, aux_unfold_err_path, h, if_pos hy] using ih (g y)
-          · simp [aux_unfold_err_path, h, hy]⟩
+          · simpa only [List.cons_append, itree_unfold_err_path, h, if_pos hy] using ih (g y)
+          · simp [itree_unfold_err_path, h, hy]⟩
 
 /- HOL4: itree$itree_rep -/
-opaque itree_rep (t : itree A E R) : List A → itree_el E R := t.obs
+def itree_rep (t : itree A E R) : List A → itree_el E R := t.obs
 end itree

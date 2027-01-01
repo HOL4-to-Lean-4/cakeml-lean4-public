@@ -1,0 +1,10 @@
+import CakeML.Compiler.Bootstrap.Translation.Decls.Take
+import CakeML.Compiler.Bootstrap.Translation.Proofs.ParserProgThms
+set_option maxRecDepth 1000000
+set_option maxHeartbeats 4000000
+value_take parserProg.peg_uqconstructorname_v parserProg.peg_uqconstructorname_v_thm K4.parserProg.temp.old499
+value_take parserProg.peg_typedec_v parserProg.peg_typedec_v_thm K4.parserProg.temp.old517
+value_take parserProg.peg_v_v parserProg.peg_v_v_thm K4.parserProg.temp.old535
+value_take parserProg.peg_longv_v parserProg.peg_longv_v_thm K4.parserProg.temp.old543
+value_take parserProg.peg_ebaseparen_v parserProg.peg_ebaseparen_v_thm K4.parserProg.temp.old556
+value_take parserProg.peg_structname_v parserProg.peg_structname_v_thm K4.parserProg.temp

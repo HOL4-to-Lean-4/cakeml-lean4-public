@@ -91,11 +91,8 @@ def hello (_ : Unit) : M state_refs Unit Unit := stdio (print (mlit "Hello"))
 
 /- HOL4: ∀po. ref_init_the_num_ref_refs po = [] -/
 def ref_init_the_num_ref_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure ref_init_the_num_refOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: ref_init_the_num_ref_po (a constant without a saved equation) -/
-def ref_init_the_num_ref_po := (Classical.choice (inferInstance : Nonempty ref_init_the_num_refOracle)).fn
+/- HOL4: ref_init_the_num_ref_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def ref_init_the_num_ref_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: monadic_helloProg_env = write «ref_init_the_num_ref» ref_init_the_num_ref_v basisProg_env_9 -/
 def monadic_helloProg_env : sem_env v :=
   write (mlit "ref_init_the_num_ref") ref_init_the_num_ref_v basisProg_env_9

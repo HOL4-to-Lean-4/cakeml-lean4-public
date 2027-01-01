@@ -624,11 +624,8 @@ private structure run_queueOracle where
 def run_queue_po := (Classical.choice (inferInstance : Nonempty run_queueOracle)).fn
 /- HOL4: ∀po. run_heap_refs po = [] -/
 def run_heap_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure run_heapOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: run_heap_po (a constant without a saved equation) -/
-def run_heap_po := (Classical.choice (inferInstance : Nonempty run_heapOracle)).fn
+/- HOL4: run_heap_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def run_heap_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: ∀po. empty_refs po = [] -/
 def empty_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
 private structure emptyOracle where

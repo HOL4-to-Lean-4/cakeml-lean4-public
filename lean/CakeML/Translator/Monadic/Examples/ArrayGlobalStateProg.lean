@@ -252,11 +252,8 @@ def farray_init_fbits : Prop := False
 def farray_init_fbits_v := BOOL_v farray_init_fbits
 /- HOL4: ∀po. farray_init_fbits_refs po = [] -/
 def farray_init_fbits_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure farray_init_fbitsOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: farray_init_fbits_po -/
-def farray_init_fbits_po := (Classical.choice (inferInstance : Nonempty farray_init_fbitsOracle)).fn
+/- HOL4: farray_init_fbits_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def farray_init_fbits_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: get_rbits = (λstate. (M_success state.rbits,state)) -/
 def get_rbits : M state_references (List Prop) γ := fun s => (M_success s.rbits,s)
 /- HOL4: ∀x. set_rbits x = (λstate. (M_success (),state with rbits := x)) -/

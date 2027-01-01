@@ -13,10 +13,6 @@ open asm (asm_config)
 open mips_target (mips_config)
 open semanticPrimitives (v)
 
-/- HOL4: ASM_ASM_CONFIG_TYPE mips_config mips_config_v -/
-/-- HOL4 introduces this constant by its property alone (`new_specification`). -/
-def mips_config_v : v := (HOL.Aux.specPick fun x => ASM_ASM_CONFIG_TYPE mips_config x).val
-
 end mipsProg
 
 namespace mipsProg
@@ -43,15 +39,5 @@ theorem Num_shift_abs (i : Int) : Num i = Num (ABS i) := by
     omega
   · rfl
 
-/- HOL4: ASM_ASM_CONFIG_TYPE mips_config mips_config_v -/
-theorem mips_config_v_thm : ASM_ASM_CONFIG_TYPE mips_config mips_config_v := by
-  obtain ⟨enc, he⟩ := Aux.M16PartZ.encClosure
-  obtain ⟨imm, hi⟩ := Aux.M16PartZ.immClosure
-  unfold mips_config_v
-  apply (HOL.Aux.specPick (ASM_ASM_CONFIG_TYPE mips_config)).property
-  simp only [ASM_ASM_CONFIG_TYPE, mips_config]
-  repeat' first | apply Exists.intro | apply And.intro | rfl
-  · exact he
-  · exact hi
 
 end mipsProg

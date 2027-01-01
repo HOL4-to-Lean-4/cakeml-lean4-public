@@ -1,3 +1,4 @@
+import CakeML.Aux.PartA.PrefixLub
 import CakeML.Semantics.Proofs.SemanticsProps
 import CakeML.Aux.M4PartA.Limits
 
@@ -66,7 +67,7 @@ theorem lub_above {f : Run} (mono : ∀ k c, isPREFIX (f k).2 (f (k+c)).2) (k : 
       obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le h
       exact semanticsProps.isPREFIX_IMP_LPREFIX _ _ (mono j c)
   have hs : lprefix_lub _ (build_lprefix_lub (IMAGE (fun k => llist.fromList (f k).2) UNIV)) :=
-    Classical.epsilon_spec (_root_.Aux.M5PartC.lubExists _ hc)
+    _root_.Aux.PrefixLub.build_lprefix_lub_thm hc
   exact hs.1 _ ⟨k, rfl, trivial⟩
 
 theorem obs_sim {f g : Run} {bad : Nat → Prop}

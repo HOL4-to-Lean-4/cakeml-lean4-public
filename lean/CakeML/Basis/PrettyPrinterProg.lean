@@ -56,11 +56,8 @@ def PP_DATA_TYPE : pp_data → v → Prop
 def pp_fun_v := PP_DATA_v pp_fun
 /- HOL4: ∀po. pp_fun_refs po = [] -/
 def pp_fun_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure pp_funOracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: pp_fun_po -/
-def pp_fun_po := (Classical.choice (inferInstance : Nonempty pp_funOracle)).fn
+/- HOL4: pp_fun_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def pp_fun_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: PrettyPrinterProg_env = write_cons «Pp_data» (2,TypeStamp «Pp_data» 6 0) empty_env -/
 def PrettyPrinterProg_env : sem_env v :=
   write_cons (mlit "Pp_data") (2,TypeStamp (mlit "Pp_data") 6 0) empty_env

@@ -1,6 +1,7 @@
 import CakeML.Basis.CommandLineProg
 import CakeML.Aux.M6PartC.Cuts
 import CakeML.Aux.M6PartC.Spacing
+import CakeML.Aux.PartA.Concat
 
 noncomputable section
 open Classical
@@ -150,11 +151,8 @@ def poszero64 : F64 := {Sign := n2w 0, Exponent := n2w 0, Significand := n2w 0}
 def poszero64_v := Litv (Float64 (float_to_fp64 poszero64))
 /- HOL4: ∀po. poszero64_refs po = [] -/
 def poszero64_refs (_ : Nat → Nat → Prop) : store semanticPrimitives.v := []
-private structure poszero64Oracle where
-  fn : (Nat → Nat → Prop) → Nat → Nat → Prop
-  deriving Nonempty
-/- HOL4: poszero64_po -/
-def poszero64_po := (Classical.choice (inferInstance : Nonempty poszero64Oracle)).fn
+/- HOL4: poszero64_po, without a saved equation; the theorem about the theory's code that HOL4 saves allows only the identity -/
+def poszero64_po (po : Nat → Nat → Prop) : Nat → Nat → Prop := po
 /- HOL4: ∀f0.
     ffloat_ulp f0 =
     (let
@@ -1153,7 +1151,7 @@ theorem significand_correct (f : F64) : significand f = w2w f.Significand := by
   have he := f.Exponent.isLt
   have hm := f.Significand.isLt
   apply BitVec.eq_of_toNat_eq
-  simp only [significand,float_to_fp64, word_concat, word_and, word_lsr, w2w, n2w, w2n,
+  simp only [significand,float_to_fp64, _root_.Aux.word_concat_fin, word_and, word_lsr, w2w, n2w, w2n,
     BitVec.toNat_and, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
   simp only [Aux.dimindex_fin 1 (by decide), Aux.dimindex_fin 11 (by decide),
     Aux.dimindex_fin 12 (by decide), Aux.dimindex_fin 52 (by decide), Aux.dimindex_64] at *
@@ -1175,7 +1173,7 @@ theorem exponent_correct (f : F64) : exponent f = w2w f.Exponent := by
   have he := f.Exponent.isLt
   have hm := f.Significand.isLt
   apply BitVec.eq_of_toNat_eq
-  simp only [exponent,float_to_fp64, word_concat, word_and, word_lsr, w2w, n2w, w2n,
+  simp only [exponent,float_to_fp64, _root_.Aux.word_concat_fin, word_and, word_lsr, w2w, n2w, w2n,
     BitVec.toNat_and, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
   simp only [Aux.dimindex_fin 1 (by decide), Aux.dimindex_fin 11 (by decide),
     Aux.dimindex_fin 12 (by decide), Aux.dimindex_fin 52 (by decide), Aux.dimindex_64] at *
@@ -1197,7 +1195,7 @@ theorem sign_correct (f : F64) : sign f = w2w f.Sign := by
   have he := f.Exponent.isLt
   have hm := f.Significand.isLt
   apply BitVec.eq_of_toNat_eq
-  simp only [sign,float_to_fp64, word_concat, word_and, word_lsr, w2w, n2w, w2n,
+  simp only [sign,float_to_fp64, _root_.Aux.word_concat_fin, word_and, word_lsr, w2w, n2w, w2n,
     BitVec.toNat_and, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
   simp only [Aux.dimindex_fin 1 (by decide), Aux.dimindex_fin 11 (by decide),
     Aux.dimindex_fin 12 (by decide), Aux.dimindex_fin 52 (by decide), Aux.dimindex_64] at *
@@ -1288,7 +1286,7 @@ theorem construct_correct (sig exp sgf : word64) :
     rw [this]
     exact Aux.M5PartA.floatRound _
   apply BitVec.eq_of_toNat_eq
-  simp only [f,float_to_fp64,word_concat,word_and,word_or,word_lsl,n2w,w2n,w2w,
+  simp only [f,float_to_fp64,_root_.Aux.word_concat_fin,word_and,word_or,word_lsl,n2w,w2n,w2w,
     BitVec.toNat_or,BitVec.toNat_and,BitVec.toNat_shiftLeft,BitVec.toNat_ofNat]
   simp only [Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
     Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide), Aux.dimindex_64]
@@ -1384,11 +1382,8 @@ theorem word_addR_concat (w1 : word α) (w2 : word β) (y : Nat) :
     FINITE (UNIV : set α) ∧ FINITE (UNIV : set β) ∧
     w2n w2 + y < 2 ^ precision β →
     (word_concat w1 w2 : word γ) + n2w y = word_concat w1 (w2 + n2w y) := by
-  rintro ⟨_,_,h⟩
-  apply BitVec.eq_of_toNat_eq
-  simp only [word_concat,w2n,n2w,BitVec.toNat_add,BitVec.toNat_ofNat,Nat.add_mod_mod,
-    Nat.mod_add_mod]
-  rw [Nat.mod_eq_of_lt h,Nat.add_assoc]
+  rintro ⟨ha,hb,h⟩
+  exact _root_.Aux.concat_add_low w1 w2 y (_root_.Aux.dimindex_le_sum_right ha hb) h
 
 /- HOL4: (w1 : unit word) @@ ((w2 : 11 word) @@ (w3 : 52 word)):63 word =
   ((w1 @@ w2) : 12 word @@ w3) : word64 -/
@@ -1399,7 +1394,7 @@ theorem fp64_word_concat_assoc (w1 : word1) (w2 : word (Fin 11)) (w3 : word (Fin
   have he := w2.isLt
   have hm := w3.isLt
   apply BitVec.eq_of_toNat_eq
-  simp only [word_concat,w2n,n2w,BitVec.toNat_ofNat]
+  simp only [_root_.Aux.word_concat_fin,w2n,n2w,BitVec.toNat_ofNat]
   simp only [Aux.dimindex_fin 1 (by decide), Aux.dimindex_fin 11 (by decide),
     Aux.dimindex_fin 12 (by decide), Aux.dimindex_fin 52 (by decide), Aux.dimindex_64,Aux.dimindex_fin 63 (by decide)] at *
   omega
@@ -1421,7 +1416,7 @@ theorem next_hi_fnext_hi (f : F64) : float_is_finite f → next_hi f = fnext_hi 
   have zero {n : Nat} : (0 : BitVec n).toNat = 0 % 2^n := rfl
   unfold next_hi
   split <;>
-    simp only [word_lo,word_T,UINT_MAX,dimword,float_to_fp64,word_concat,w2n,n2w,
+    simp only [word_lo,word_T,UINT_MAX,dimword,float_to_fp64,_root_.Aux.word_concat_fin,w2n,n2w,
       BitVec.toNat_ofNat,BitVec.toNat_add,one,zero] at * <;>
     simp only [Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64] at * <;>
@@ -1448,7 +1443,7 @@ theorem next_lo_fnext_lo (f : F64) :
   have zero {n : Nat} : (0 : BitVec n).toNat = 0 % 2^n := rfl
   unfold next_lo
   split <;>
-    simp only [word_lo,word_T,UINT_MAX,dimword,float_to_fp64,word_concat,w2n,n2w,
+    simp only [word_lo,word_T,UINT_MAX,dimword,float_to_fp64,_root_.Aux.word_concat_fin,w2n,n2w,
       BitVec.toNat_ofNat,BitVec.toNat_sub,one,zero] at * <;>
     simp only [Aux.dimindex_fin 1 (by decide),Aux.dimindex_fin 11 (by decide),
       Aux.dimindex_fin 12 (by decide),Aux.dimindex_fin 52 (by decide),Aux.dimindex_64] at * <;>

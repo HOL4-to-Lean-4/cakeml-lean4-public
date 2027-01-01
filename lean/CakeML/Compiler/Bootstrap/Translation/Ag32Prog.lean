@@ -440,10 +440,10 @@ theorem ri2bits_eq (ri : reg_immT) :
       | .Reg i => w2w i := by
   cases ri with
   | Imm v =>
-    rw [ri2bits, Aux.M16PartY.concatShift, Aux.dimindex_fin 6 (by decide),
+    rw [ri2bits, Aux.M16PartY.concatShift_fin, Aux.dimindex_fin 6 (by decide),
       Aux.M16PartY.flagOne]
   | Reg i =>
-    rw [ri2bits, Aux.M16PartY.concatShift, Aux.M16PartY.flagZero]
+    rw [ri2bits, Aux.M16PartY.concatShift_fin, Aux.M16PartY.flagZero]
 
 /- HOL4: enc (func,w,a,b,opc') = w2w (ri2bits w) ≪ 25 ‖ w2w (ri2bits a) ≪ 17 ‖ w2w (ri2bits b) ≪ 10 ‖ w2w (n2w (funcT2num func)) ≪ 6 ‖ w2w opc' -/
 theorem enc_eq (func : funcT) (w : reg_immT) (a : reg_immT) (b : reg_immT) (opc' : word (Fin 6)) :
